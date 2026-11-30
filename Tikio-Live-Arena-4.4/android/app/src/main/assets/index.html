@@ -821,6 +821,10 @@ body.world-dark .world-event-badge.crab .world-event-pulse{background:#78d7df;bo
 <div class="modal hidden" id="connectModal"><div class="modal-card connect-card">
   <div class="connect-heading"><div><div class="eyebrow">PAINEL DO STREAMER</div><h2>Conectar TikTok LIVE</h2></div><span class="live-icon">● LIVE</span></div>
   <p class="modal-sub">Conecte pelo nick do criador que está AO VIVO. Assim que a conexão for confirmada, os personagens de demonstração serão removidos e só os espectadores reais entrarão ao comentar.</p>
+  <label class="input-label" for="backendUrl">URL DO BACKEND (API + WEBSOCKET)</label>
+  <input class="field" id="backendUrl" type="url" inputmode="url" placeholder="https://seu-servico.up.railway.app" autocomplete="url" spellcheck="false">
+  <div class="field-hint">No GitHub Pages, cole aqui a URL HTTPS do servidor Node.js. Ela fica salva somente neste navegador. Em localhost, deixe vazio.</div>
+  <div class="modal-actions"><button class="btn" id="saveBackendUrl" type="button">Salvar endereço do servidor</button></div>
   <label class="input-label" for="liveIdentifier">NICK DE QUEM ESTÁ AO VIVO</label>
   <input class="field" id="liveIdentifier" placeholder="Digite @usuario do TikTok" autocomplete="off" spellcheck="false" autocapitalize="off">
   <div class="field-hint" id="identifierHint">Digite somente o @nick da pessoa que está transmitindo. Ex.: @nycolas</div>
@@ -835,6 +839,37 @@ body.world-dark .world-event-badge.crab .world-event-pulse{background:#78d7df;bo
 'use strict';
 document.addEventListener('DOMContentLoaded',()=>{
   const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d',{alpha:false});
+  const BACKEND_URL_KEY='tikio.backendUrl';
+  let backendBaseUrl='';
+  try{
+    const savedBackendUrl=localStorage.getItem(BACKEND_URL_KEY)||'';
+    if(savedBackendUrl)backendBaseUrl=new URL(savedBackendUrl).origin;
+  }catch{backendBaseUrl=''}
+  $('backendUrl').value=backendBaseUrl;
+  function apiUrl(path){
+    const base=(backendBaseUrl||location.origin).replace(/\/+$/,'');
+    return base+(path.startsWith('/')?path:'/'+path);
+  }
+  function backendWebSocketUrl(){
+    const endpoint=new URL(backendBaseUrl||location.origin);
+    if(!['http:','https:'].includes(endpoint.protocol))throw new Error('Informe a URL HTTP/HTTPS do backend.');
+    endpoint.protocol=endpoint.protocol==='https:'?'wss:':'ws:';
+    endpoint.pathname='/ws';endpoint.search='';endpoint.hash='';
+    return endpoint.toString();
+  }
+  function normalizeBackendUrl(raw){
+    const value=String(raw||'').trim();
+    if(!value)return '';
+    let parsed;
+    try{parsed=new URL(value)}catch{throw new Error('URL do backend inválida. Cole o endereço completo, começando com https://.')}
+    if(!['http:','https:'].includes(parsed.protocol)||parsed.username||parsed.password||parsed.pathname!=='/'||parsed.search||parsed.hash){
+      throw new Error('Use somente a origem do servidor, por exemplo https://seu-servico.up.railway.app');
+    }
+    if(parsed.protocol!=='https:'&&!['localhost','127.0.0.1','[::1]'].includes(parsed.hostname)){
+      throw new Error('Hospedagem pública precisa usar HTTPS.');
+    }
+    return parsed.origin;
+  }
   const COLORS=['#ff4d32','#13b9d4','#7046dc','#35bf61','#f4b51f','#2479e8','#ed4b88','#16a3a0','#8554ce','#ff7c32'];
   let mobile=innerWidth<=760||Math.min(innerWidth,innerHeight)<=560;
   const BUCKET=180,MAX_CELL_RADIUS=270;
@@ -1125,18 +1160,18 @@ document.addEventListener('DOMContentLoaded',()=>{
   function adminHeaders(extra={}){const headers={...extra};const token=$('adminToken')?.value?.trim();if(token)headers['x-admin-token']=token;return headers}
   async function refreshFishAudioStatus(){
     try{
-      const response=await fetch('/api/fish-audio/status',{cache:'no-store'});
+      const response=await fetch(apiUrl('/api/fish-audio/status'),{cache:'no-store'});
       if(!response.ok)throw new Error('Não foi possível consultar o servidor de voz.');
       const data=await response.json();fishAudioConfigured=!!data.configured;
       let savedVoice='';try{savedVoice=localStorage.getItem('tikio.fish.voiceId')||''}catch{}if(data.defaultVoiceId&&!savedVoice){fishVoiceId=data.defaultVoiceId;$('fishVoiceId').value=fishVoiceId;}
       if(!fishAudioConfigured)setVoiceStatus('Fish Audio ainda não configurado. Adicione FISH_AUDIO_API_KEY no .env e reinicie o servidor.','bad');
       else setVoiceStatus('Fish Audio conectado ao servidor · '+(data.model||'S2.1 Pro Free')+'. Salve a voz e teste.','ok');
-    }catch(error){fishAudioConfigured=false;setVoiceStatus('Servidor de voz indisponível. Inicie o Node.js e atualize esta tela.','bad')}
+    }catch(error){fishAudioConfigured=false;setVoiceStatus('Servidor de voz indisponível. Confira a URL do backend e tente novamente.','bad')}
   }
   async function requestSpeech(text){
     if(!fishAudioConfigured)throw new Error('Configure FISH_AUDIO_API_KEY no arquivo .env do servidor.');
     if(!/^[A-Za-z0-9_-]{20,80}$/.test(fishVoiceId))throw new Error('Voice ID Fish Audio inválido.');
-    const response=await fetch('/api/fish-audio/speech',{method:'POST',headers:adminHeaders({'Content-Type':'application/json'}),body:JSON.stringify({text,voiceId:fishVoiceId})});
+    const response=await fetch(apiUrl('/api/fish-audio/speech'),{method:'POST',headers:adminHeaders({'Content-Type':'application/json'}),body:JSON.stringify({text,voiceId:fishVoiceId})});
     if(!response.ok){let message='O Fish Audio não conseguiu gerar a fala.';try{const data=await response.json();message=data.error||message}catch{}const error=new Error(message);error.status=response.status;error.retryAfter=Number(response.headers.get('retry-after')||0);throw error}
     return await response.blob();
   }
@@ -1899,11 +1934,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(t-state.lastHud>900){try{refreshLabelPriority();updateHud();renderDrawer()}catch(error){console.warn('HUD update:',error)}state.lastHud=t}
   }
   function startDemo(){if(state.liveConnected||state.liveConnecting){toast('A demonstração fica indisponível durante uma LIVE real');return}if(state.demo){toast('A demonstração já está ativa');return}state.started=true;startMatchClock(true);startMusicFromGesture();state.demo=true;$('demoLaunchBtn').classList.add('active');$('liveBadgeText').textContent='MODO DEMO';$('liveStatus').textContent='DEMONSTRAÇÃO';for(let i=0;i<9;i++)spawnBot();addFeed('🧪','Modo demonstração iniciado','Jogadores fictícios');soundEffect('join');toast('Demonstração offline iniciada');updateHud()}
-  function showConnect(){ $('connectModal').classList.remove('hidden');checkServer() }
+  function showConnect(){ $('backendUrl').value=backendBaseUrl;$('connectModal').classList.remove('hidden');checkServer() }
   function hideConnect(){ $('connectModal').classList.add('hidden') }
   async function checkServer(){
     const dot=$('serverDot'),label=$('serverStatusText');
-    try{const r=await fetch('/api/health',{cache:'no-store'});if(!r.ok)throw new Error('Servidor indisponível');const data=await r.json();serverAuthMode=data.authMode||'unknown';
+    try{const r=await fetch(apiUrl('/api/health'),{cache:'no-store'});if(!r.ok)throw new Error('Servidor indisponível');const data=await r.json();serverAuthMode=data.authMode||'unknown';
       $('adminTokenWrap').classList.toggle('hidden',serverAuthMode==='local');
       if(serverAuthMode==='local'){dot.className='status-dot ok';label.textContent='Servidor local conectado. Você pode usar o identificador sem chave administrativa.'}
       else if(serverAuthMode==='token'){dot.className='status-dot ok';label.textContent='Servidor online. Informe a ADMIN_TOKEN configurada na hospedagem.'}
@@ -1911,12 +1946,13 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(data.status&&data.status!=='idle')setLiveStatus(data.status,data.username||data.identifier||'');
       if(data.viewers!=null)updateAudienceCount(data.viewers);
       if(data.status==='error'&&data.message){dot.className='status-dot bad';label.textContent=data.message}
-    }catch(e){serverAuthMode='offline';dot.className='status-dot bad';label.textContent='Servidor não encontrado. Inicie npm start na pasta do projeto.'}
+    }catch(e){serverAuthMode='offline';dot.className='status-dot bad';label.textContent=backendBaseUrl?'Backend indisponível. Confira a URL e se o serviço Node.js está online.':'Informe a URL HTTPS do backend hospedado e salve o endereço.'}
   }
   function updateIdentifierHint(){$('liveIdentifier').placeholder='@usuario';$('identifierHint').textContent='Digite o @nick da pessoa que está transmitindo agora. Também aceita o link do perfil TikTok.'}
   async function connectLive(){
     const raw=$('liveIdentifier').value.trim();if(!raw){$('liveIdentifier').focus();return}
     startMusicFromGesture();
+    if(serverAuthMode==='offline'){$('backendUrl').focus();toast('Configure e salve a URL do backend antes de conectar a LIVE.');return}
     if(serverAuthMode==='misconfigured'){toast('Configure ADMIN_TOKEN na hospedagem');return}
     if(serverAuthMode==='token'&&!$('adminToken').value.trim()){$('adminToken').focus();toast('Informe a ADMIN_TOKEN do servidor');return}
     const btn=$('doConnect');btn.disabled=true;btn.textContent='Abrindo canal...';$('serverDot').className='status-dot';$('serverStatusText').textContent='Preparando o canal de eventos antes de conectar @'+raw.replace(/^@/,'')+'...';
@@ -1926,7 +1962,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       await liveAdapter.connect();
       btn.textContent='Conectando LIVE...';$('serverStatusText').textContent='Canal pronto. Procurando a LIVE de '+raw+'...';
       const headers={'Content-Type':'application/json'};if($('adminToken').value.trim())headers['x-admin-token']=$('adminToken').value.trim();
-      const r=await fetch('/api/live/connect',{method:'POST',headers,body:JSON.stringify({identifier:raw,identifierType:'username'})});
+      const r=await fetch(apiUrl('/api/live/connect'),{method:'POST',headers,body:JSON.stringify({identifier:raw,identifierType:'username'})});
       let data={};try{data=await r.json()}catch{}if(!r.ok)throw new Error(data.error||'Não foi possível conectar à live.');
       state.started=true;startMatchClock(true);state.demo=false;$('connectModal').classList.add('hidden');
       setLiveStatus(data.status||'connected',data.username||raw);
@@ -1949,15 +1985,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   class TikTokLiveAdapter{
     constructor(){this.socket=null;this.connected=false;this.connectPromise=null;this.intentionalClose=false}
     connect(){
-      if(!['http:','https:'].includes(location.protocol))return Promise.reject(new Error('Abra o Tik.io pelo servidor HTTP local.'));
       if(this.socket&&this.socket.readyState===WebSocket.OPEN&&this.connected)return Promise.resolve(true);
       if(this.connectPromise)return this.connectPromise;
       this.intentionalClose=false;
-      const protocol=location.protocol==='https:'?'wss:':'ws:';
       this.connectPromise=new Promise((resolve,reject)=>{
         let settled=false,timer=null;
         const finish=(error)=>{if(settled)return;settled=true;if(timer)clearTimeout(timer);error?reject(error):resolve(true)};
-        try{this.socket=new WebSocket(`${protocol}//${location.host}/ws`)}catch(error){finish(error);return}
+        try{this.socket=new WebSocket(backendWebSocketUrl())}catch(error){finish(error);return}
         const socket=this.socket;
         timer=setTimeout(()=>{finish(new Error('O canal de eventos não respondeu. Verifique se o servidor está funcionando.'));try{socket.close()}catch{}},6500);
         socket.onopen=()=>{this.connected=true;wsRetry=0;finish();};
@@ -1981,6 +2015,17 @@ document.addEventListener('DOMContentLoaded',()=>{
     disconnect(){this.intentionalClose=true;if(this.socket){this.socket.close();this.socket=null}this.connected=false;this.connectPromise=null}
   }
   const liveAdapter=new TikTokLiveAdapter();function connectSocket(){liveAdapter.connect().catch(error=>console.warn('WebSocket:',error.message))}
+  function saveBackendUrl(){
+    try{
+      backendBaseUrl=normalizeBackendUrl($('backendUrl').value);
+      if(backendBaseUrl)localStorage.setItem(BACKEND_URL_KEY,backendBaseUrl);
+      else localStorage.removeItem(BACKEND_URL_KEY);
+      liveAdapter.disconnect();serverAuthMode='offline';
+      checkServer();refreshFishAudioStatus();connectSocket();
+      toast(backendBaseUrl?'Endereço do backend salvo neste navegador.':'Usando o servidor do endereço atual.');
+    }catch(error){toast(error.message);$('backendUrl').focus()}
+  }
+  $('saveBackendUrl').addEventListener('click',saveBackendUrl);
   function setUIHidden(value){state.uiHidden=!!value;document.body.classList.toggle('ui-hidden',state.uiHidden);if(state.uiHidden){$('simPanel').classList.remove('open');$('audioPanel').classList.remove('open');$('connectModal').classList.add('hidden');$('toastWrap').replaceChildren()}}
   $('connectBtn').addEventListener('click',showConnect);$('soundToggle').addEventListener('click',toggleMusic);$('demoLaunchBtn').addEventListener('click',startDemo);$('doConnect').addEventListener('click',connectLive);$('cancelConnect').addEventListener('click',hideConnect);$('liveIdentifier').addEventListener('keydown',e=>{if(e.key==='Enter')connectLive()});updateIdentifierHint();$('uiToggle').addEventListener('click',()=>setUIHidden(true));$('pauseBtn').addEventListener('click',()=>{state.paused=!state.paused;$('pauseBtn').textContent=state.paused?'▶ Continuar':'Ⅱ Pausar';$('pauseBtn').classList.toggle('active',state.paused);toast(state.paused?'Arena pausada':'Arena retomada')});
   $('cameraBtn').addEventListener('click',()=>{state.directorEnabled=false;state.directorNextSwitch=0;state.camera=state.camera==='overview'?'follow':'overview';if(state.camera==='overview')refreshPowerups();updateDirector(performance.now())});
@@ -1991,7 +2036,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('musicVolume').addEventListener('input',e=>{musicVolume=Number(e.target.value)/100;storyAudio.volume=musicVolume;$('musicVolumeValue').textContent=e.target.value+'%'});$('fxVolume').addEventListener('input',e=>{fxVolume=Number(e.target.value)/100;$('fxVolumeValue').textContent=e.target.value+'%'});
   $('saveVoiceConfig').addEventListener('click',connectVoice);$('testVoiceBtn').addEventListener('click',testVoice);$('narratorToggle').addEventListener('change',e=>toggleNarrator(e.target.checked));
   try{fishVoiceId=localStorage.getItem('tikio.fish.voiceId')||FISH_DEFAULT_VOICE_ID}catch{fishVoiceId=FISH_DEFAULT_VOICE_ID}$('fishVoiceId').value=fishVoiceId;$('narratorToggle').checked=false;refreshFishAudioStatus()
-  $('drawerToggle').addEventListener('click',()=>{$('drawer').classList.toggle('collapsed');$('drawerToggle').classList.toggle('active')});$('simToggle').addEventListener('click',()=>{$('simPanel').classList.toggle('open');$('audioPanel').classList.remove('open')});$('closeSim').addEventListener('click',()=>{$('simPanel').classList.remove('open')});$('disconnectLive').addEventListener('click',async()=>{try{const headers={};if($('adminToken').value.trim())headers['x-admin-token']=$('adminToken').value.trim();const r=await fetch('/api/live/disconnect',{method:'POST',headers});if(!r.ok){const d=await r.json();throw new Error(d.error||'Falha ao desconectar')}setLiveStatus('idle');toast('Transmissão desconectada')}catch(e){toast(e.message)}});
+  $('drawerToggle').addEventListener('click',()=>{$('drawer').classList.toggle('collapsed');$('drawerToggle').classList.toggle('active')});$('simToggle').addEventListener('click',()=>{$('simPanel').classList.toggle('open');$('audioPanel').classList.remove('open')});$('closeSim').addEventListener('click',()=>{$('simPanel').classList.remove('open')});$('disconnectLive').addEventListener('click',async()=>{try{const headers={};if($('adminToken').value.trim())headers['x-admin-token']=$('adminToken').value.trim();const r=await fetch(apiUrl('/api/live/disconnect'),{method:'POST',headers});if(!r.ok){const d=await r.json();throw new Error(d.error||'Falha ao desconectar')}setLiveStatus('idle');toast('Transmissão desconectada')}catch(e){toast(e.message)}});
   document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{state.tab=btn.dataset.tab;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('selected',b===btn));renderDrawer()}));
   const demoNames=['Mars','Sanik','bob','team','Sweden','Earth','Green','Nova'];const giftMap={rose:'Rose',heart:'Heart Me',galaxy:'Galaxy'};
   document.querySelectorAll('[data-action]').forEach(btn=>btn.addEventListener('click',()=>{if(state.liveConnected||state.liveConnecting){toast('A simulação fica bloqueada durante uma LIVE real');return}if(!state.started)startMatchClock(true);state.started=true;if(!state.demo){state.demo=true;$('liveBadgeText').textContent='MODO TESTE'}const names=['viewer_mars','pixelbr','ninjafox','star_girl','neonplayer','cloudbr'];const user=names[(Math.random()*names.length)|0],username=user.replace(/_/g,' ');const action=btn.dataset.action;if(action==='comment')applyLiveEvent({type:'comment',uniqueId:user,username,isDemo:true,text:['!up','!right','!left','!down','boraaa!'][(Math.random()*5)|0]});else applyLiveEvent({type:'gift',uniqueId:user,username,isDemo:true,gift:giftMap[action],repeat:1});renderDrawer()}));

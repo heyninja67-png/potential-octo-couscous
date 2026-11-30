@@ -2,6 +2,63 @@
 
 Projeto web Tik.io com servidor Node.js/Tokio Connector e app Android WebView.
 
+## Publicar o jogo no GitHub Pages
+
+O GitHub Pages hospeda o **frontend estático**. O jogo, a interface, as imagens, os vídeos e as músicas ficam no Pages; a conexão real com TikTok LIVE, o WebSocket e a narração Fish Audio continuam no backend Node.js separado.
+
+O workflow `.github/workflows/deploy-tikio-pages.yml` publica automaticamente o conteúdo de `index.html` e `assets/` quando esses arquivos mudam na branch `main`.
+
+1. No GitHub, abra **Settings → Pages** do repositório.
+2. Em **Build and deployment → Source**, selecione **GitHub Actions**.
+3. Abra a aba **Actions** e acompanhe **Deploy Tik.io to GitHub Pages** até terminar com sucesso.
+
+Endereço previsto do frontend deste repositório:
+
+`https://heyninja67-png.github.io/potential-octo-couscous/`
+
+O Pages não executa `server.mjs`. Para conectar uma LIVE e usar o Fish Audio, hospede o backend descrito abaixo.
+
+## Hospedar o backend Node.js no Railway
+
+O projeto inclui `Tikio-Live-Arena-4.4/Dockerfile`. No Railway, crie um serviço conectado ao repositório `heyninja67-png/potential-octo-couscous` e configure o **Root Directory** como:
+
+`/Tikio-Live-Arena-4.4`
+
+O Railway detectará o Dockerfile nessa pasta e iniciará o serviço com `npm start`. Depois de criar o serviço, gere um domínio público HTTPS nas configurações de rede do serviço.
+
+Configure estas variáveis na área **Variables** do serviço Railway:
+
+| Variável | Valor |
+| --- | --- |
+| `FISH_AUDIO_API_KEY` | Sua chave privada atual do Fish Audio |
+| `FISH_AUDIO_MODEL` | `s2.1-pro-free` |
+| `FISH_AUDIO_VOICE_ID` | O Voice ID que você escolheu no seu arquivo `.env` |
+| `ADMIN_TOKEN` | Um token aleatório longo, gerado por você |
+| `ALLOWED_ORIGINS` | `https://heyninja67-png.github.io,http://localhost:3000,http://127.0.0.1:3000` |
+
+Para gerar um token administrativo no Termux, execute:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Copie o resultado diretamente para a variável `ADMIN_TOKEN` no Railway. Não publique esse token nem a chave Fish Audio no GitHub. Se usar um domínio próprio para o frontend, acrescente somente a origem HTTPS exata desse domínio em `ALLOWED_ORIGINS`, separando as origens por vírgula.
+
+Depois que o backend estiver implantado:
+
+1. Copie o domínio HTTPS do serviço Railway, sem acrescentar caminhos como `/api`.
+2. Abra o Tik.io no GitHub Pages e clique em **Conectar LIVE**.
+3. Cole o domínio no campo **URL DO BACKEND (API + WEBSOCKET)** e clique em **Salvar endereço do servidor**.
+4. Informe o mesmo valor de `ADMIN_TOKEN` no campo de chave administrativa.
+5. Digite o @usuário que está ao vivo e conecte.
+
+A URL do backend é salva somente no armazenamento local desse navegador. O token administrativo é informado no painel e não é incorporado ao frontend.
+
+Para conferir o serviço, abra `https://SEU-DOMINIO-DO-BACKEND/api/health`: a resposta deve indicar `"ok": true` e `"authMode": "token"`. Em `/api/fish-audio/status`, o campo `"configured"` deve ser `true` quando a chave Fish Audio estiver configurada. O jogo converte automaticamente a URL HTTPS do backend em WSS para receber comentários, presentes e estados da LIVE.
+
+**Importante:** o GitHub Pages sozinho permite abrir o jogo e usar a demonstração offline, mas não mantém a conexão TikTok LIVE nem gera áudio. Essas funções dependem do backend Node.js estar online.
+
+
 
 ## Atualização 4.5 — AURA, kill leader e interface revisada
 

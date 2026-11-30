@@ -69,7 +69,7 @@ A conexão real de LIVE não funciona apenas com o APK offline, pois o conector 
 
 1. Envie todo o conteúdo desta pasta para a branch `main` (incluindo `.github/workflows/`).
 2. Abra a aba **Actions** do repositório.
-3. Selecione **Build Tik.io APK + ZIP** e clique em **Run workflow**.
+3. Selecione **Tik.io 4.5 - Build APK and source ZIP** e clique em **Run workflow**.
 4. Baixe o artefato **Tikio-4.5-APK-e-ZIP** quando a execução terminar com sucesso.
 
 O artefato contém o APK debug, o APK release sem assinatura e os ZIPs do código-fonte.

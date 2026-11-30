@@ -15,6 +15,10 @@ const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 const MAX_BODY = 4096;
 const CONFIGURED_ADMIN_TOKEN = String(process.env.ADMIN_TOKEN || '').trim();
+const ALLOWED_ORIGINS = new Set(
+  String(process.env.ALLOWED_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000')
+    .split(',').map(origin => origin.trim()).filter(Boolean)
+);
 const clients = new Set();
 const rateBuckets = new Map();
 let liveConnection = null;
@@ -36,6 +40,18 @@ const json = (res, status, body) => {
   });
   res.end(JSON.stringify(body));
 };
+
+function applyCors(req, res) {
+  const origin = String(req.headers.origin || '');
+  if (!origin) return true;
+  if (!ALLOWED_ORIGINS.has(origin)) return false;
+  res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Admin-Token, X-Audio-Kind, X-Audio-Filename');
+  res.setHeader('Access-Control-Max-Age', '86400');
+  return true;
+}
 
 function isLoopback(req) {
   const address = String(req.socket.remoteAddress || '').toLowerCase();
@@ -447,6 +463,12 @@ const MIME = {
 };
 
 const server = http.createServer(async (req, res) => {
+  if (!applyCors(req, res)) return json(res, 403, { error: 'Origem não autorizada. Confira ALLOWED_ORIGINS no servidor.' });
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204);
+    return res.end();
+  }
+
   let url;
   try { url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`); }
   catch { return json(res, 400, { error: 'URL inválida.' }); }
@@ -645,10 +667,7 @@ server.on('upgrade', (req, socket, head) => {
   catch { socket.destroy(); return; }
   if (url.pathname !== '/ws') { socket.destroy(); return; }
   const origin = req.headers.origin;
-  if (origin) {
-    try { if (new URL(origin).host !== req.headers.host) { socket.destroy(); return; } }
-    catch { socket.destroy(); return; }
-  }
+  if (origin && !ALLOWED_ORIGINS.has(String(origin))) { socket.destroy(); return; }
   wss.handleUpgrade(req, socket, head, ws => wss.emit('connection', ws, req));
 });
 wss.on('connection', socket => {
@@ -660,7 +679,8 @@ wss.on('connection', socket => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Tik.io disponível em http://localhost:${PORT}`);
+  console.log(`Tik.io backend iniciado na porta ${PORT}.`);
+  console.log('Health check: /api/health');
   if (CONFIGURED_ADMIN_TOKEN) {
     console.log('ADMIN_TOKEN está configurado. Insira essa mesma chave no painel do Tik.io.');
   } else {

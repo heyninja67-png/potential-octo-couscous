@@ -760,6 +760,41 @@ hint{background:rgba(12,22,39,.88)!important;color:#a9bdd4!important}
 .event-audio-upload{background:linear-gradient(145deg,#142840,#102035)!important;border-color:rgba(145,173,205,.22)!important}
 .event-audio-upload input[type=file]{background:#0b1729!important;color:#e5efff!important;border-color:#36506c!important}
 
+
+/* Tik.io 4.5.1 — clean broadcast HUD stays dark in every world theme */
+.clean-participate,
+body.ui-hidden .clean-participate{
+  background:linear-gradient(115deg,rgba(10,20,36,.97),rgba(17,31,51,.96))!important;
+  border:1px solid rgba(119,158,196,.28)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.34),inset 0 1px 0 rgba(210,232,255,.06)!important;
+  color:#edf4ff!important;
+}
+.clean-participate strong{color:#edf4ff!important}
+.clean-participate small{color:#a7bad0!important}
+.clean-global-board,
+body.ui-hidden .clean-global-board{
+  background:linear-gradient(145deg,rgba(10,19,33,.98),rgba(16,29,47,.97))!important;
+  border:1px solid rgba(119,158,196,.26)!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.34),inset 0 1px 0 rgba(210,232,255,.05)!important;
+  color:#edf4ff!important;
+}
+.clean-board-head{color:#e8f1fc!important;border-color:rgba(145,173,205,.18)!important}
+.clean-board-head small{color:#9aacc2!important}
+.clean-board-row{color:#e5efff!important}
+.clean-board-row:nth-child(even){background:rgba(112,145,181,.08)!important}
+.clean-board-row.is-leader{
+  background:linear-gradient(105deg,rgba(96,75,31,.34),rgba(27,39,56,.78))!important;
+  border:1px solid rgba(224,184,83,.22)!important;
+  box-shadow:inset 3px 0 #d9ae4a!important;
+}
+.clean-board-name{color:#e8f1fc!important}
+.clean-board-score{color:#b8cbe0!important}
+.clean-current-king{
+  background:linear-gradient(110deg,rgba(77,57,24,.78),rgba(36,38,39,.94))!important;
+  border-color:rgba(220,180,80,.24)!important;
+  color:#f5d98d!important;
+}
+
 </style>
 </head>
 <body>
@@ -1529,7 +1564,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     for(let i=state.particles.length-1;i>=0;i--){const p=state.particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)state.particles.splice(i,1)}
   }
   function leader(){let best=null;for(const c of state.cells)if(!best||c.score>best.score)best=c;return best}
-  function killLeader(){let best=null;for(const c of state.cells)if(!best||(Number(c.kills)||0)>(Number(best.kills)||0))best=c;return best}
+  function killLeader(){const mainLeader=leader();let best=null;for(const c of state.cells){if(c===mainLeader)continue;const kills=Number(c.kills)||0;if(kills<=0)continue;if(!best||kills>(Number(best.kills)||0))best=c}return best}
   function updateDirector(now){
     // Director never runs before a match starts and never pauses the simulation.
     if(state.directorEnabled){

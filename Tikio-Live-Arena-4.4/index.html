@@ -834,7 +834,7 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
 </section>
 <aside class="mini-map" id="miniMap"><div class="mini-map-head"><span>ÁREA EXPLORADA</span><span id="miniMapCount">0</span></div><canvas id="miniMapCanvas" width="180" height="96" aria-label="Mapa da posição dos jogadores"></canvas></aside>
 
-<div class="world-event-badge" id="worldEventBadge" aria-live="polite"><span class="world-event-icon" id="worldEventIcon">☀️</span><span class="world-event-copy"><b id="worldEventTitle">MUNDO CLARO</b><small id="worldEventTimer">Aguardando a partida</small></span><i class="world-event-pulse"></i></div>
+<div class="world-event-badge" id="worldEventBadge" aria-live="polite"><span class="world-event-icon" id="worldEventIcon">☀️</span><span class="world-event-copy"><b id="worldEventTitle">MUNDO INICIAL</b><small id="worldEventTimer">Aguardando a partida</small></span><i class="world-event-pulse"></i></div>
 
 <aside class="drawer" id="drawer"><div class="drawer-head"><b>PLACAR DA LIVE</b><span id="liveStatus">OFFLINE</span></div><div class="tabs"><button class="tab-btn selected" data-tab="ranking">🏆 Ranking</button><button class="tab-btn" data-tab="feed">💬 Atividade</button></div><div class="drawer-content" id="drawerContent"></div></aside>
 <section class="sim-panel" id="simPanel"><div class="sim-title"><span>🧪 MODO DE TESTE</span><button id="closeSim" aria-label="Fechar">×</button></div><p class="sim-desc">Eventos fictícios para testar sem iniciar uma transmissão. Eles não vêm do TikTok.</p><div class="sim-grid"><button class="sim-btn" data-action="comment">💬 Comentário</button><button class="sim-btn" data-action="rose">🌹 Rosa</button><button class="sim-btn" data-action="heart">💗 Heart Me</button><button class="sim-btn" data-action="galaxy">🌌 Galaxy</button><button class="sim-btn wide" id="addBot">＋ Adicionar bot de teste</button><button class="sim-btn wide" id="clearDemo">Limpar arena</button></div></section>
@@ -1029,7 +1029,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function updateWorldEvents(now=Date.now(),force=false){
     if(!state.matchStartedAt){
       state.worldTheme='light';state.worldEvent='none';
-      if(force||now-state.lastWorldUi>1000){$('worldEventIcon').textContent='☀️';$('worldEventTitle').textContent='MUNDO CLARO';$('worldEventTimer').textContent='Evento da Praia em 05:00';$('worldEventBadge').classList.remove('space','crab','treasure','rainbow','night','tacos','childhood','aura');document.body.classList.remove('world-dark','world-night','world-space','world-crab','world-treasure','world-rainbow','world-tacos','world-childhood','world-aura');syncEventVideo('none');syncEventMusic('none',true);state.lastWorldUi=now}
+      if(force||now-state.lastWorldUi>1000){$('worldEventIcon').textContent='☀️';$('worldEventTitle').textContent='MUNDO INICIAL';$('worldEventTimer').textContent='Evento da Praia em 05:00';$('worldEventBadge').classList.remove('space','crab','treasure','rainbow','night','tacos','childhood','aura');document.body.classList.remove('world-dark','world-night','world-space','world-crab','world-treasure','world-rainbow','world-tacos','world-childhood','world-aura');syncEventVideo('none');syncEventMusic('none',true);state.lastWorldUi=now}
       return;
     }
     const elapsed=Math.max(0,now-state.matchStartedAt),hourPhase=elapsed%HOUR,themeIndex=Math.floor(elapsed/THEME_INTERVAL);
@@ -1079,7 +1079,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(active){icon.textContent=active.icon;title.textContent=active.title;timer.textContent='Termina em '+formatClock(active.end-hourPhase)+' · '+active.hint;}
       else{
         const upcoming=WORLD_EVENTS.find(e=>e.start>hourPhase)||WORLD_EVENTS[0],remaining=upcoming.start>hourPhase?upcoming.start-hourPhase:HOUR-hourPhase+upcoming.start;
-        icon.textContent=nextTheme==='dark'?'🌙':'☀️';title.textContent=nextTheme==='dark'?'NOITE':'MUNDO CLARO';timer.textContent='Troca em '+formatClock(THEME_INTERVAL-(elapsed%THEME_INTERVAL))+' · '+upcoming.icon+' '+upcoming.title+' em '+formatClock(remaining);
+        icon.textContent=nextTheme==='dark'?'🌙':'☀️';title.textContent=nextTheme==='dark'?'NOITE':'MUNDO INICIAL';timer.textContent='Troca em '+formatClock(THEME_INTERVAL-(elapsed%THEME_INTERVAL))+' · '+upcoming.icon+' '+upcoming.title+' em '+formatClock(remaining);
       }
       state.lastWorldUi=now;
     }

@@ -795,6 +795,11 @@ body.world-dark .audio-panel-head{background:#fff!important}
 body.world-dark .audio-panel-head b,body.world-dark .audio-block-title{color:#172b3d!important}
 body.world-dark .audio-panel .field{background:#fff!important;color:#172033!important}
 
+
+/* Tik.io 4.5.2 — desktop world/event indicator aligned to the upper-right HUD zone */
+@media (min-width:761px){
+  .world-event-badge{top:68px;left:auto;right:clamp(24px,7vw,112px);min-width:210px;max-width:min(330px,34vw)}
+}
 </style>
 </head>
 <body>
@@ -1142,21 +1147,29 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   function currentTrackData(){return AUDIO_TRACKS[currentTrack]||AUDIO_TRACKS.tiktokClip1}
   async function startCurrentMusic(){stopAllMusic();await startStoryAudio(activeEventAudio||currentTrackData().audio)}
+  let eventMusicRequest=0;
   function syncEventMusic(eventId=state.worldEvent,force=false){
     const eventAudio=EVENT_AUDIO[eventId]||'';
     const eventAudioChanged=eventAudio!==activeEventAudio;
     activeEventAudio=eventAudio;
-    // Custom video events always use their matching extracted audio, both looping independently.
+    // A faixa do evento ativo tem prioridade sobre a trilha padrão de 30/60 segundos.
     const wantsLong=eventId==='space'||(state.worldTheme==='dark'&&eventId!=='rainbow'&&eventId!=='crab'&&eventId!=='tacos'&&eventId!=='childhood');
     const trackId=wantsLong?'tiktokClip2':'tiktokClip1';
     const trackChanged=trackId!==currentTrack;
     if(trackChanged){currentTrack=trackId;try{localStorage.setItem('tikio.musicTrack',trackId)}catch{};$('musicTrackSelect').value=trackId}
     const status=$('musicStatus');
-    const label=eventAudio? (eventId==='tacos'?'Áudio do evento ESTÁ CHOVENDO TACOS':'Áudio do evento CHILDHOOD GAMES') : (wantsLong?'Faixa TikTok de 60 segundos · Noite/Espaço':'Faixa TikTok de 30 segundos · arenas normais');
+    const eventLabels={tacos:'ESTÁ CHOVENDO TACOS',childhood:'CHILDHOOD GAMES',aura:'AURA'};
+    const label=eventAudio?'Áudio próprio do evento '+(eventLabels[eventId]||eventId.toUpperCase()): (wantsLong?'Faixa TikTok de 60 segundos · Noite/Espaço':'Faixa TikTok de 30 segundos · arenas normais');
     if(!musicEnabled){if(status)status.textContent=label+'. Toque em Música para liberar a reprodução.';return}
     if(!force&&!eventAudioChanged&&!trackChanged)return;
-    const url=activeEventAudio||currentTrackData().audio;
-    startStoryAudio(url).then(()=>{if(status)status.textContent=label+' · tocando em loop.'}).catch(error=>{
+    const requestId=++eventMusicRequest;
+    const url=eventAudio||currentTrackData().audio;
+    // Invalidate older pending play() completions so a slow previous track cannot win a later transition.
+    startStoryAudio(url).then(()=>{
+      if(requestId!==eventMusicRequest)return;
+      if(status)status.textContent=label+' · tocando em loop.';
+    }).catch(error=>{
+      if(requestId!==eventMusicRequest)return;
       if(status)status.textContent='Não foi possível trocar a trilha automaticamente. Toque em Música para retomar.';
       console.warn('Troca automática de música:',error);
     });

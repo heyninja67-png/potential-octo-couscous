@@ -923,7 +923,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   ];
   const spaceStars=Array.from({length:220},()=>({x:rand(0,2400),y:rand(0,1800),r:rand(.7,2.0),phase:rand(0,Math.PI*2),tone:Math.random()<.18?'#b8dcff':'#ffffff'}));
   const eventBackgrounds={crab:new Image(),space:new Image(),rainbow:new Image(),night:new Image()};
-  eventBackgrounds.crab.src='/assets/event-beach.webp';eventBackgrounds.space.src='/assets/event-galaxy.webp';eventBackgrounds.rainbow.src='/assets/event-rainbow.webp';eventBackgrounds.night.src='/assets/event-night.webp';
+  eventBackgrounds.crab.src='assets/event-beach.webp';eventBackgrounds.space.src='assets/event-galaxy.webp';eventBackgrounds.rainbow.src='assets/event-rainbow.webp';eventBackgrounds.night.src='assets/event-night.webp';
   function makeEventVideo(src){
     const video=document.createElement('video');
     video.className='event-video-source';video.style.cssText='position:fixed;left:-10000px;top:-10000px;width:1px;height:1px;opacity:0;pointer-events:none;';video.muted=true;video.defaultMuted=true;video.volume=0;
@@ -932,9 +932,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     document.body.appendChild(video);return video;
   }
   const eventVideos={
-    tacos:makeEventVideo('/assets/tacos-background.mp4'),
-    childhood:makeEventVideo('/assets/event-childhood-games.mp4'),
-    aura:makeEventVideo('/assets/event-aura.mp4')
+    tacos:makeEventVideo('assets/tacos-background.mp4'),
+    childhood:makeEventVideo('assets/event-childhood-games.mp4'),
+    aura:makeEventVideo('assets/event-aura.mp4')
   };
   let activeEventVideo=null;
   function syncEventVideo(eventId){
@@ -1072,11 +1072,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   // Cada áudio fica em loop contínuo; não há trilhas sintetizadas ou trocas automáticas por evento.
   let audioContext=null,musicEnabled=false,musicVolume=.35,fxVolume=.70;
   const AUDIO_TRACKS={
-    tiktokClip1:{name:'Áudio TikTok 1 · 30 s',audio:'/assets/tiktok-audio-1.m4a'},
-    tiktokClip2:{name:'Áudio TikTok 2 · 60 s',audio:'/assets/tiktok-audio-2.m4a'}
+    tiktokClip1:{name:'Áudio TikTok 1 · 30 s',audio:'assets/tiktok-audio-1.m4a'},
+    tiktokClip2:{name:'Áudio TikTok 2 · 60 s',audio:'assets/tiktok-audio-2.m4a'}
   };
   let currentTrack='tiktokClip1',activeEventAudio='';
-  const EVENT_AUDIO={tacos:'/assets/tacos-audio.m4a',childhood:'/assets/event-childhood-games-audio.m4a',aura:'/assets/event-aura.m4a'};
+  const EVENT_AUDIO={tacos:'assets/tacos-audio.m4a',childhood:'assets/event-childhood-games-audio.m4a',aura:'assets/event-aura.m4a'};
   try{const savedTrack=localStorage.getItem('tikio.musicTrack');if(AUDIO_TRACKS[savedTrack])currentTrack=savedTrack;else localStorage.setItem('tikio.musicTrack',currentTrack)}catch{}
   const storyAudio=new Audio();storyAudio.loop=true;storyAudio.preload='auto';storyAudio.volume=musicVolume;storyAudio.dataset.trackUrl=currentTrackData().audio;storyAudio.src=currentTrackData().audio;storyAudio.load();
   storyAudio.addEventListener('playing',()=>{const status=$('musicStatus');if(status)status.textContent='Trilha tocando em loop.'});

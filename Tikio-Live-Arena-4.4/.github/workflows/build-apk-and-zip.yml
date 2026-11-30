@@ -1,0 +1,70 @@
+name: Build Tik.io APK + ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Android APK and source ZIP
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js for project validation
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android platform and build tools
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+
+      - name: Check Node server and browser JavaScript
+        run: |
+          node --check server.mjs
+          python3 scripts/check-inline-js.py
+
+      - name: Build installable debug APK and release APK
+        working-directory: android
+        run: gradle --no-daemon --stacktrace clean :app:assembleDebug :app:assembleRelease
+
+      - name: Prepare APK and source ZIP artifacts
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Tikio-4.4.apk
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk dist/Tikio-4.4-release-unsigned.apk
+          zip -qr dist/Tikio-Live-Arena-4.4-Source.zip . \
+            -x '.git/*' 'dist/*' '**/build/*' '**/.gradle/*' 'node_modules/*'
+          cd dist
+          zip -q Tikio-4.4-APK-e-Fonte.zip \
+            Tikio-4.4.apk Tikio-4.4-release-unsigned.apk Tikio-Live-Arena-4.4-Source.zip
+
+      - name: Upload APK and ZIP artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tikio-4.4-APK-e-ZIP
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30

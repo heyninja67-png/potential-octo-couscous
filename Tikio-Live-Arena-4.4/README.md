@@ -20,6 +20,8 @@ O Pages não executa `server.mjs`. Para conectar uma LIVE e usar o Fish Audio, h
 
 ## Hospedar o backend Node.js no Railway
 
+Guia dedicado: [DEPLOY-BACKEND-RAILWAY.md](DEPLOY-BACKEND-RAILWAY.md), com configuração do serviço, variáveis privadas, health check e conexão do jogo.
+
 O projeto inclui `Tikio-Live-Arena-4.4/Dockerfile`. No Railway, crie um serviço conectado ao repositório `heyninja67-png/potential-octo-couscous` e configure o **Root Directory** como:
 
 `/Tikio-Live-Arena-4.4`

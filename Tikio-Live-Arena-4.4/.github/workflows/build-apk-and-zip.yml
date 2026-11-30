@@ -53,18 +53,18 @@ jobs:
       - name: Prepare APK and source ZIP artifacts
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Tikio-4.4.apk
-          cp android/app/build/outputs/apk/release/app-release-unsigned.apk dist/Tikio-4.4-release-unsigned.apk
-          zip -qr dist/Tikio-Live-Arena-4.4-Source.zip . \
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Tikio-4.5.apk
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk dist/Tikio-4.5-release-unsigned.apk
+          zip -qr dist/Tikio-Live-Arena-4.5-Source.zip . \
             -x '.git/*' 'dist/*' '**/build/*' '**/.gradle/*' 'node_modules/*'
           cd dist
-          zip -q Tikio-4.4-APK-e-Fonte.zip \
+          zip -q Tikio-4.5-APK-e-Fonte.zip \
             Tikio-4.4.apk Tikio-4.4-release-unsigned.apk Tikio-Live-Arena-4.4-Source.zip
 
       - name: Upload APK and ZIP artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Tikio-4.4-APK-e-ZIP
+          name: Tikio-4.5-APK-e-ZIP
           path: dist/*
           if-no-files-found: error
           retention-days: 30

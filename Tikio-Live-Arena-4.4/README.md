@@ -10,7 +10,7 @@ O workflow `.github/workflows/deploy-tikio-pages.yml` publica automaticamente o 
 
 1. No GitHub, abra **Settings → Pages** do repositório.
 2. Em **Build and deployment → Source**, selecione **GitHub Actions**.
-3. Abra a aba **Actions** e acompanhe **Deploy Tik.io to GitHub Pages** até terminar com sucesso.
+3. Abra **Actions → Deploy Tik.io to GitHub Pages → Run workflow**, selecione a branch `main` e clique em **Run workflow**. Aguarde a execução terminar com sucesso.
 
 Endereço previsto do frontend deste repositório:
 

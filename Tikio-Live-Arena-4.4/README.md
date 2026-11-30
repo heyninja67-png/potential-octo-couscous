@@ -5,7 +5,7 @@ Projeto web Tik.io com servidor Node.js/Tokio Connector e app Android WebView.
 
 ## Atualização 4.5 — AURA, kill leader e interface revisada
 
-- Adicionado o evento **AURA** (57–62 minutos do ciclo), com o vídeo `event-aura.mp4` e a trilha `event-aura.m4a`, ambos em loop.
+- Adicionado o evento **AURA** (57–60 minutos do ciclo), com o vídeo `event-aura.mp4` e a trilha `event-aura.m4a`, ambos em loop.
 - Removida a tela de introdução dos eventos: as mudanças de atmosfera acontecem diretamente na arena.
 - Cada jogador agora acumula eliminações próprias. Quem lidera em kills recebe uma aura animada vermelha/preta e uma coroa vermelha acima da célula.
 - Ampliada a leitura de campos de avatar do TikTok e adicionado fallback visual quando uma imagem falha.

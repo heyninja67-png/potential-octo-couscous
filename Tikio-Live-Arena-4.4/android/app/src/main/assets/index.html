@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f8fafc">
-<title>Tik.io — Live Arena 4.4</title>
+<title>Tik.io — Live Arena 4.5</title>
 <style>
 :root{color-scheme:light;--ink:#172033;--muted:#64748b;--line:#dce3eb;--panel:rgba(255,255,255,.94);--blue:#149ed1;--pink:#ec4899;--gold:#d69b19;--green:#16a36a}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f8fafc;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
@@ -715,22 +715,26 @@ body:before{content:"";position:fixed;z-index:2;inset:0;pointer-events:none;back
 @media(prefers-reduced-motion:no-preference){.control,.drawer,.king,.audio-panel,.clean-global-board{transition:box-shadow .22s ease,border-color .22s ease,background .22s ease}.brand-mark{animation:brandPulse 5s ease-in-out infinite alternate}@keyframes brandPulse{to{box-shadow:0 0 28px rgba(69,213,237,.45),inset 0 1px rgba(255,255,255,.55);filter:saturate(1.2)}}}
 @media(prefers-reduced-motion:reduce){body:before,.brand-mark{animation:none!important}}
 
+
+/* Tik.io 4.5 — consistent dark UI and AURA event */
+body.world-dark .brand,body.world-dark .live-pill,body.world-dark .stat,body.world-dark .control,body.world-dark .drawer,body.world-dark .king,body.world-dark .sim-panel,body.world-dark .modal-card,body.world-dark .world-event-badge,body.world-dark .clean-global-board{background:rgba(13,19,31,.94);border-color:#35445b;color:#e6edf7;box-shadow:0 8px 26px rgba(0,0,0,.24)}
+body.world-dark .brand-name,body.world-dark .stat strong,body.world-dark .drawer-head b,body.world-dark .rank-info b,body.world-dark .king-name,body.world-dark .clean-board-name{color:#edf4ff}
+body.world-dark .stat small,body.world-dark .drawer-head span,body.world-dark .rank-info small,body.world-dark .king-meta,body.world-dark .clean-board-head small{color:#9aabc2}
+body.world-dark .control{background:#202c40;color:#e4edf8}body.world-dark .control.primary{background:linear-gradient(135deg,#149fc9,#0878aa);color:#fff}
+body.world-dark .tab-btn{background:#202c40;color:#c6d4e5}body.world-dark .tab-btn.selected{background:#123c52;border-color:#1d7899;color:#9be6ff}
+body.world-dark .rank-row,body.world-dark .feed-row,body.world-dark .clean-board-head{border-color:#2b3a50}
+body.world-dark .clean-current-king{background:linear-gradient(110deg,#382c19,#292318);color:#ffd77b}
+body.world-dark .modal-card h1,body.world-dark .modal-card h2{color:#f1f6ff}body.world-dark .modal-sub,body.world-dark .warning,body.world-dark .input-label{color:#aebbd0}
+body.world-dark .field{background:#101a2b;border-color:#3a4b63;color:#f0f6ff}body.world-dark .btn{background:#26344a;border-color:#40516a;color:#e7effa}
+.world-aura .arena-vignette{background:radial-gradient(ellipse at 50% 48%,transparent 34%,rgba(18,0,8,.28) 100%),radial-gradient(ellipse at 20% 20%,rgba(255,20,45,.13),transparent 42%),radial-gradient(ellipse at 82% 78%,rgba(0,0,0,.28),transparent 46%)}
+.world-event-badge.aura .world-event-icon{background:rgba(255,30,55,.18)}.world-event-badge.aura .world-event-copy b{color:#ff344d}.world-event-badge.aura .world-event-pulse{background:#ff263f;box-shadow:0 0 0 4px rgba(255,38,63,.2)}
+
 </style>
 </head>
 <body>
 <canvas id="game" aria-label="Arena Tik.io"></canvas>
 <div class="arena-vignette" aria-hidden="true"></div>
 <div class="event-atmosphere" id="eventAtmosphere" aria-hidden="true"></div>
-<section class="event-intro" id="eventIntro" aria-hidden="true">
-  <div class="event-intro-particles" id="eventIntroParticles"></div>
-  <div class="event-intro-card">
-    <div class="event-intro-kicker" id="eventIntroKicker">EVENTO ESPECIAL</div>
-    <div class="event-intro-icon" id="eventIntroIcon">✦</div>
-    <h2 class="event-intro-title" id="eventIntroTitle">UM NOVO EVENTO CHEGOU</h2>
-    <p class="event-intro-subtitle" id="eventIntroSubtitle">Prepare-se para uma nova experiência na arena.</p>
-    <div class="event-intro-bottom"><span class="event-intro-line"></span><span>O EVENTO COMEÇA AGORA</span><span class="event-intro-line"></span></div>
-  </div>
-</section>
 <header class="topbar">
   <div class="brand"><div class="brand-mark">T</div><div class="brand-name">Tik.io</div></div>
   <div class="live-pill"><i class="pulse"></i><span id="liveBadgeText">AGUARDANDO LIVE</span></div>
@@ -848,7 +852,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
     if(Array.isArray(value)){for(const item of value){const found=firstImageUrl(item,depth+1,seen);if(found)return found}return ''}
     if(typeof value!=='object'||seen.has(value))return '';seen.add(value);
-    const preferred=['urlList','url_list','urls','urlsList','urls_list','url','uri','src','profilePictureUrls','profile_picture_urls','avatarLarger','avatarMedium','avatarThumb','avatar_larger','avatar_medium','avatar_thumb'];
+    const preferred=['urlList','url_list','urls','urlsList','urls_list','url','uri','src','profilePictureUrls','profile_picture_urls','avatarLarger','avatarMedium','avatarThumb','avatar_larger','avatar_medium','avatar_thumb','avatarUrl','avatar_url','profilePicture','profile_picture','profilePic','picture','image','userAvatar'];
     for(const key of preferred){if(key in value){const found=firstImageUrl(value[key],depth+1,seen);if(found)return found}}
     for(const [key,item] of Object.entries(value)){if(preferred.includes(key))continue;const found=firstImageUrl(item,depth+1,seen);if(found)return found}
     return '';
@@ -864,7 +868,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     {id:'treasure',start:15*60*1000,end:20*60*1000,icon:'⚡',title:'POWER-UP RUSH',hint:'Mais poderes na arena',toast:'⚡ POWER-UP RUSH! Poderes especiais apareceram pela arena'},
     {id:'childhood',start:20*60*1000,end:25*60*1000,icon:'🎮',title:'CHILDHOOD GAMES',hint:'Vídeo nostálgico e áudio em loop',toast:'🎮 CHILDHOOD GAMES começou! Prepare-se para viajar no tempo.'},
     {id:'space',start:SPACE_EVENT_START,end:SPACE_EVENT_END,icon:'🌌',title:'EVENTO ESPACIAL',hint:'Turbo + crescimento extra',toast:'🌌 EVENTO ESPACIAL INICIADO! Velocidade e comida aumentadas'},
-    {id:'rainbow',start:52*60*1000,end:57*60*1000,icon:'🌈',title:'RAINBOW RUSH',hint:'Trilhas coloridas + crescimento',toast:'🌈 RAINBOW RUSH! Efeitos coloridos e crescimento extra'}
+    {id:'rainbow',start:52*60*1000,end:57*60*1000,icon:'🌈',title:'RAINBOW RUSH',hint:'Trilhas coloridas + crescimento',toast:'🌈 RAINBOW RUSH! Efeitos coloridos e crescimento extra'},
+    {id:'aura',start:57*60*1000,end:62*60*1000,icon:'🔴',title:'AURA',hint:'Vídeo e trilha AURA em loop',toast:'🔴 AURA chegou à arena!'}
   ];
   const spaceStars=Array.from({length:220},()=>({x:rand(0,2400),y:rand(0,1800),r:rand(.7,2.0),phase:rand(0,Math.PI*2),tone:Math.random()<.18?'#b8dcff':'#ffffff'}));
   const eventBackgrounds={crab:new Image(),space:new Image(),rainbow:new Image(),night:new Image()};
@@ -878,7 +883,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   const eventVideos={
     tacos:makeEventVideo('/assets/tacos-background.mp4'),
-    childhood:makeEventVideo('/assets/event-childhood-games.mp4')
+    childhood:makeEventVideo('/assets/event-childhood-games.mp4'),
+    aura:makeEventVideo('/assets/event-aura.mp4')
   };
   let activeEventVideo=null;
   function syncEventVideo(eventId){
@@ -893,47 +899,12 @@ document.addEventListener('DOMContentLoaded',()=>{
     tacos:{theme:'tacos',kicker:'ALERTA DE FESTA',subtitle:'Olhe para o céu: tacos estão tomando conta da arena! Entre na chuva e aproveite a festa.',particles:['🌮','✨','🌮','⭐','🔥']},
     treasure:{theme:'treasure',kicker:'CAÇADA DE ENERGIA',subtitle:'Os poderes especiais foram liberados. Corra pela arena e aproveite a onda de power-ups!',particles:['⚡','💎','✦','🟡','⚡']},
     childhood:{theme:'childhood',kicker:'VOLTANDO NO TEMPO',subtitle:'Insira a ficha, aperte START e viaje pela nostalgia dos jogos que marcaram época.',particles:['👾','🎮','★','◆','🕹️','✦']},
+    aura:{theme:'aura',kicker:'AURA EVENT',subtitle:'Uma experiência visual intensa com vídeo e trilha em loop.',particles:['🔴','✦','⚫','✨']},
     space:{theme:'space',kicker:'SINAL DE OUTRA GALÁXIA',subtitle:'A arena atravessou o espaço. Estrelas, velocidade e uma nova dimensão estão esperando.',particles:['✦','☄️','✧','🌌','·']},
     rainbow:{theme:'rainbow',kicker:'MODO ARCO-ÍRIS',subtitle:'Cores, brilho e energia invadiram a arena. A festa mais vibrante acaba de começar!',particles:['🌈','✦','💖','⭐','🫧']},
     night:{theme:'night',kicker:'A ARENA ENTROU NA NOITE',subtitle:'As luzes diminuíram, as estrelas apareceram e uma nova atmosfera tomou conta do jogo.',particles:['🌙','✦','✨','🌌','·']},
     day:{theme:'day',kicker:'UM NOVO DIA COMEÇOU',subtitle:'O horizonte clareou. A arena está renovada e pronta para mais uma rodada de emoção.',particles:['☀️','✦','🫧','🌤️','✨']}
   };
-  let eventIntroTimer=0;
-  function setEventAtmosphere(eventId){
-    const layer=$('eventAtmosphere'),visual=EVENT_PRESENTATION[eventId];
-    if(!visual){layer.className='event-atmosphere';layer.replaceChildren();return}
-    const symbols=visual.particles,items=[];
-    for(let i=0;i<22;i++){
-      const particle=document.createElement('span');
-      particle.className='event-float';particle.textContent=symbols[i%symbols.length];
-      particle.style.setProperty('--x',`${(i*47+13)%100}%`);
-      particle.style.setProperty('--y',`${(i*31+7)%100}%`);
-      particle.style.setProperty('--size',`${13+(i%5)*5}px`);
-      particle.style.setProperty('--duration',`${7+(i%6)*1.35}s`);
-      particle.style.setProperty('--delay',`${-(i%9)*.85}s`);
-      particle.style.setProperty('--alpha',`${.20+(i%4)*.09}`);
-      items.push(particle);
-    }
-    layer.className=`event-atmosphere active ${visual.theme}`;layer.replaceChildren(...items);
-  }
-  function showEventIntro(event){
-    if(!event)return;
-    const visual=EVENT_PRESENTATION[event.id]||{theme:'space',kicker:'EVENTO ESPECIAL',subtitle:event.hint,particles:['✦','⭐']};
-    const intro=$('eventIntro'),symbols=visual.particles,particles=$('eventIntroParticles'),items=[];
-    $('eventIntroKicker').textContent=visual.kicker;
-    $('eventIntroIcon').textContent=event.icon;
-    $('eventIntroTitle').textContent=event.title;
-    $('eventIntroSubtitle').textContent=visual.subtitle;
-    for(let i=0;i<18;i++){
-      const particle=document.createElement('span');particle.className='event-intro-particle';particle.textContent=symbols[i%symbols.length];
-      particle.style.setProperty('--x',`${(i*53+4)%100}%`);particle.style.setProperty('--y',`${(i*37+8)%100}%`);
-      particle.style.setProperty('--size',`${12+(i%5)*7}px`);particle.style.setProperty('--duration',`${1.9+(i%5)*.55}s`);
-      particle.style.setProperty('--delay',`${(i%7)*.11}s`);particle.style.setProperty('--dx',`${((i%2)?1:-1)*(18+(i%5)*11)}px`);items.push(particle);
-    }
-    particles.replaceChildren(...items);
-    intro.className=`event-intro ${visual.theme}`;intro.setAttribute('aria-hidden','false');void intro.offsetWidth;intro.classList.add('show');
-    clearTimeout(eventIntroTimer);eventIntroTimer=setTimeout(()=>{intro.classList.remove('show');intro.setAttribute('aria-hidden','true')},4400);
-  }
   const formatClock=ms=>{const sec=Math.max(0,Math.ceil(ms/1000));return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`};
   function startMatchClock(reset=false){
     if(reset||!state.matchStartedAt){
@@ -947,7 +918,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function updateWorldEvents(now=Date.now(),force=false){
     if(!state.matchStartedAt){
       state.worldTheme='light';state.worldEvent='none';
-      if(force||now-state.lastWorldUi>1000){$('worldEventIcon').textContent='☀️';$('worldEventTitle').textContent='MUNDO CLARO';$('worldEventTimer').textContent='Evento da Praia em 05:00';$('worldEventBadge').classList.remove('space','crab','treasure','rainbow','night','tacos','childhood');document.body.classList.remove('world-dark','world-night','world-space','world-crab','world-treasure','world-rainbow','world-tacos','world-childhood');syncEventVideo('none');syncEventMusic('none',true);state.lastWorldUi=now}
+      if(force||now-state.lastWorldUi>1000){$('worldEventIcon').textContent='☀️';$('worldEventTitle').textContent='MUNDO CLARO';$('worldEventTimer').textContent='Evento da Praia em 05:00';$('worldEventBadge').classList.remove('space','crab','treasure','rainbow','night','tacos','childhood','aura');document.body.classList.remove('world-dark','world-night','world-space','world-crab','world-treasure','world-rainbow','world-tacos','world-childhood','world-aura');syncEventVideo('none');syncEventMusic('none',true);state.lastWorldUi=now}
       return;
     }
     const elapsed=Math.max(0,now-state.matchStartedAt),hourPhase=elapsed%HOUR,themeIndex=Math.floor(elapsed/THEME_INTERVAL);
@@ -963,6 +934,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     document.body.classList.toggle('world-rainbow',nextEvent==='rainbow');
     document.body.classList.toggle('world-tacos',nextEvent==='tacos');
     document.body.classList.toggle('world-childhood',nextEvent==='childhood');
+    document.body.classList.toggle('world-aura',nextEvent==='aura');
     syncEventVideo(nextEvent);
     if(changed)setEventAtmosphere(nextEvent!=='none'?nextEvent:(nightTheme?'night':'day'));
     $('worldEventBadge').classList.toggle('space',nextEvent==='space');
@@ -971,21 +943,22 @@ document.addEventListener('DOMContentLoaded',()=>{
     $('worldEventBadge').classList.toggle('rainbow',nextEvent==='rainbow');
     $('worldEventBadge').classList.toggle('tacos',nextEvent==='tacos');
     $('worldEventBadge').classList.toggle('childhood',nextEvent==='childhood');
+    $('worldEventBadge').classList.toggle('aura',nextEvent==='aura');
     $('worldEventBadge').classList.toggle('night',nightTheme&&nextEvent==='none');
     if(changed){
       syncEventMusic(nextEvent,true);
       if(nextEvent!=='none'){
-        const info=WORLD_EVENTS.find(e=>e.id===nextEvent);if(state.started){showEventIntro(info);toast(info.toast,true);soundEffect('gift');speakAnnouncement(`${info.title} começou! ${info.hint}.`,false,3)}
+        const info=WORLD_EVENTS.find(e=>e.id===nextEvent);if(state.started){toast(info.toast,true);soundEffect('gift');speakAnnouncement(`${info.title} começou! ${info.hint}.`,false,3)}
         if(state.camera==='overview')refreshPowerups();
       }else if(previousEvent!=='none'){
         if(state.started){
           const ended=WORLD_EVENTS.find(e=>e.id===previousEvent);toast('✨ '+(ended?.title||'Evento')+' encerrado');speakAnnouncement(`${ended?.title||'O evento'} terminou!`,false,1);
-          if(nextTheme!==previousTheme){const transitionEvent=nextTheme==='dark'?{id:'night',title:'NOITE CHEGOU',icon:'🌙',hint:'A arena entrou na noite'}:{id:'day',title:'UM NOVO DIA COMEÇOU',icon:'☀️',hint:'A arena amanheceu'};showEventIntro(transitionEvent)}
+          if(nextTheme!==previousTheme){const transitionEvent=nextTheme==='dark'?{id:'night',title:'NOITE CHEGOU',icon:'🌙',hint:'A arena entrou na noite'}:{id:'day',title:'UM NOVO DIA COMEÇOU',icon:'☀️',hint:'A arena amanheceu'};}
         }
         if(state.camera==='overview')refreshPowerups();
       }else if(nextTheme!==previousTheme&&state.started){
         const transitionEvent=nextTheme==='dark'?{id:'night',title:'NOITE CHEGOU',icon:'🌙',hint:'A arena entrou na noite'}:{id:'day',title:'UM NOVO DIA COMEÇOU',icon:'☀️',hint:'A arena amanheceu'};
-        showEventIntro(transitionEvent);toast(nextTheme==='dark'?'🌙 A NOITE CHEGOU':'☀️ O DIA COMEÇOU');
+        ;toast(nextTheme==='dark'?'🌙 A NOITE CHEGOU':'☀️ O DIA COMEÇOU');
       }
     }else if(force){
       syncEventMusic(nextEvent,true);
@@ -1053,7 +1026,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     tiktokClip2:{name:'Áudio TikTok 2 · 60 s',audio:'/assets/tiktok-audio-2.m4a'}
   };
   let currentTrack='tiktokClip1',activeEventAudio='';
-  const EVENT_AUDIO={tacos:'/assets/tacos-audio.m4a',childhood:'/assets/event-childhood-games-audio.m4a'};
+  const EVENT_AUDIO={tacos:'/assets/tacos-audio.m4a',childhood:'/assets/event-childhood-games-audio.m4a',aura:'/assets/event-aura.m4a'};
   try{const savedTrack=localStorage.getItem('tikio.musicTrack');if(AUDIO_TRACKS[savedTrack])currentTrack=savedTrack;else localStorage.setItem('tikio.musicTrack',currentTrack)}catch{}
   const storyAudio=new Audio();storyAudio.loop=true;storyAudio.preload='auto';storyAudio.volume=musicVolume;storyAudio.dataset.trackUrl=currentTrackData().audio;storyAudio.src=currentTrackData().audio;storyAudio.load();
   storyAudio.addEventListener('playing',()=>{const status=$('musicStatus');if(status)status.textContent='Trilha tocando em loop.'});
@@ -1255,7 +1228,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const skin=skinFor(username),skinColors={mars:'#ee4a25',sweden:'#254dbe',earth:'#225bc6',eight:'#181818'},color=skinColors[skin]||colorFor(id);
     const anchor=leader()||{x:state.cameraX,y:state.cameraY};
     const spawn=findSafeSpawn(anchor.x,anchor.y,radius);
-    c={id,username:username||'Espectador',handle:normalizeHandle(handle||username||id),avatar,color,skin,light:shade(color,52),dark:shade(color,-48),isBot,isDemo,x:spawn.x,y:spawn.y,vx:0,vy:0,dx:rand(-1,1),dy:rand(-1,1),radius,mass:Math.round(radius*radius/4),score:0,powerups:0,shieldUntil:0,magnetUntil:0,spawnUntil:performance.now()+650,powerUntil:0,boostUntil:0,lastSeen:performance.now(),turnAt:performance.now()+rand(1800,4200),lastMovedAt:performance.now(),lastX:spawn.x,lastY:spawn.y,stoppedUntil:0,flash:0,joinAt:performance.now()};
+    c={id,username:username||'Espectador',handle:normalizeHandle(handle||username||id),avatar,color,skin,light:shade(color,52),dark:shade(color,-48),isBot,isDemo,x:spawn.x,y:spawn.y,vx:0,vy:0,dx:rand(-1,1),dy:rand(-1,1),radius,mass:Math.round(radius*radius/4),score:0,kills:0,powerups:0,shieldUntil:0,magnetUntil:0,spawnUntil:performance.now()+650,powerUntil:0,boostUntil:0,lastSeen:performance.now(),turnAt:performance.now()+rand(1800,4200),lastMovedAt:performance.now(),lastX:spawn.x,lastY:spawn.y,stoppedUntil:0,flash:0,joinAt:performance.now()};
     const len=Math.hypot(c.dx,c.dy)||1;c.dx/=len;c.dy/=len;state.cells.push(c);
     // Keep food globally distributed. A joining spectator must not create a dense local clump.
     ensureFood(lastFoodView?.bounds||cameraFoodBounds(1.24));if(state.camera==='overview')refreshPowerups();
@@ -1367,7 +1340,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!rawId)return;
     const uid=String(rawId).toLowerCase().slice(0,100);
     const name=String(event.username||event.nickname||event.displayId||'Espectador').slice(0,50);
-    const avatar=firstImageUrl(event.avatar||event.profilePictureUrl||event.profile_picture_url||event.avatarUrl||event.avatarThumb||event.avatarMedium||event.avatarLarger||event.userDetails?.profilePictureUrls||'');
+    const avatar=firstImageUrl(event.avatar||event.profilePictureUrl||event.profile_picture_url||event.avatarUrl||event.avatarThumb||event.avatarMedium||event.avatarLarger||event.userDetails?.profilePictureUrls||event.user?.avatar||event.user?.profilePictureUrl||event.user?.profilePicture||event.profilePicture||event.profilePic||event.picture||event.image||'');
     const publicHandle=event.uniqueId||event.unique_id||event.displayId||event.display_id||event.handle||event.nickname||name;
     const c=createCell({id:'viewer-'+uid,username:name,handle:publicHandle,avatar,isDemo:!!event.isDemo});
     c.lastSeen=performance.now();
@@ -1512,7 +1485,7 @@ document.addEventListener('DOMContentLoaded',()=>{
           continue;
         }
         const vi=victim===a?i:j;if(removed[vi])continue;
-        removed[vi]=1;removedCount++;state.kills++;
+        removed[vi]=1;removedCount++;state.kills++;eater.kills=(Number(eater.kills)||0)+1;
         const oldRadius=eater.radius;
         eater.radius=Math.min(MAX_CELL_RADIUS,Math.sqrt(oldRadius*oldRadius+victim.radius*victim.radius*.62));
         eater.mass=Math.round(eater.radius*eater.radius/4);eater.score+=Math.max(15,Math.round(victim.score*.65+victim.radius*2));eater.flash=1;
@@ -1525,6 +1498,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     for(let i=state.particles.length-1;i>=0;i--){const p=state.particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)state.particles.splice(i,1)}
   }
   function leader(){let best=null;for(const c of state.cells)if(!best||c.score>best.score)best=c;return best}
+  function killLeader(){let best=null;for(const c of state.cells)if(!best||(Number(c.kills)||0)>(Number(best.kills)||0))best=c;return best}
   function updateDirector(now){
     // Director never runs before a match starts and never pauses the simulation.
     if(state.directorEnabled){
@@ -1767,8 +1741,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     for(const c of ranked.slice(0,mobile?8:12))state.labelIds.add(c.id);
     if(lead)state.labelIds.add(lead.id);
   }
-  function drawCell(c,now,best){
-    const isLeader=c===best;
+  function drawCell(c,now,best,killBest){
+    const isLeader=c===best,isKillLeader=c===killBest&&(Number(c.kills)||0)>0;
     const x=(c.x-state.cameraX)*state.zoom+W/2,y=(c.y-state.cameraY)*state.zoom+H/2,r=cellDisplayRadius(c,isLeader);
     if(x<-r-34||x>W+r+34||y<-r-38||y>H+r+38)return;
     ctx.save();ctx.translate(x,y);
@@ -1778,7 +1752,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     ctx.scale(breathe,breathe);
     // Premium leader spotlight: soft radial bloom and tiny drifting sparkles, never an avatar ring.
     const faceR=Math.max(6,Math.min(r*.94,Math.max(7.5,r*.94)));
-    if(isLeader){
+    if(isKillLeader){ctx.save();const pulse=.5+.5*Math.sin(now*.006+phase),radiusAura=faceR*(2.25+.18*pulse),aura=ctx.createRadialGradient(0,0,faceR*.72,0,0,radiusAura);aura.addColorStop(0,'rgba(255,25,45,.10)');aura.addColorStop(.48,`rgba(255,20,38,${.25+.12*pulse})`);aura.addColorStop(.76,`rgba(12,12,18,${.22+.10*(1-pulse)})`);aura.addColorStop(1,'rgba(255,0,30,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,radiusAura,0,6.283);ctx.fill();ctx.lineWidth=Math.max(2,faceR*.075);ctx.strokeStyle=`rgba(255,35,52,${.58+.3*pulse})`;ctx.shadowColor='#ff142f';ctx.shadowBlur=10+12*pulse;ctx.setLineDash([faceR*.32,faceR*.17]);ctx.lineDashOffset=-now*.035;ctx.beginPath();ctx.arc(0,0,faceR*(1.22+.07*pulse),0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.restore();}
+    if(isLeader&&!isKillLeader){
       ctx.save();
       const glow=ctx.createRadialGradient(0,0,faceR*.28,0,0,faceR*2.15);
       glow.addColorStop(0,'rgba(255,220,126,.25)');glow.addColorStop(.42,'rgba(255,195,78,.15)');glow.addColorStop(1,'rgba(255,192,74,0)');
@@ -1805,11 +1780,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
     ctx.restore();
     // Leader identity: a small animated crown above the photo; no ring or avatar border.
-    if(isLeader){
+    if(isLeader||isKillLeader){
       ctx.save();
       const crownW=clamp(faceR*.92,17,27),crownH=crownW*.62,cy=-faceR-crownH*.58-4+Math.sin(now*.003+phase)*1.1;
-      ctx.translate(0,cy);ctx.shadowColor='rgba(172,119,20,.38)';ctx.shadowBlur=6;ctx.shadowOffsetY=2;
-      const gold=ctx.createLinearGradient(0,-crownH/2,0,crownH/2);gold.addColorStop(0,'#fff1a7');gold.addColorStop(.48,'#f5c64f');gold.addColorStop(1,'#c98a20');
+      ctx.translate(0,cy);ctx.shadowColor=isKillLeader?'rgba(255,20,45,.72)':'rgba(172,119,20,.38)';ctx.shadowBlur=isKillLeader?12:6;ctx.shadowOffsetY=2;
+      const gold=ctx.createLinearGradient(0,-crownH/2,0,crownH/2);if(isKillLeader){gold.addColorStop(0,'#ff9ba5');gold.addColorStop(.48,'#ff263f');gold.addColorStop(1,'#8e071d')}else{gold.addColorStop(0,'#fff1a7');gold.addColorStop(.48,'#f5c64f');gold.addColorStop(1,'#c98a20')}
       ctx.fillStyle=gold;ctx.beginPath();ctx.moveTo(-crownW*.5,crownH*.36);ctx.lineTo(-crownW*.48,-crownH*.28);ctx.lineTo(-crownW*.18,crownH*.02);ctx.lineTo(0,-crownH*.55);ctx.lineTo(crownW*.19,crownH*.02);ctx.lineTo(crownW*.49,-crownH*.28);ctx.lineTo(crownW*.5,crownH*.36);ctx.closePath();ctx.fill();
       ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,.8)';for(const dx of [-.34,0,.34]){ctx.beginPath();ctx.arc(dx*crownW,-crownH*.18,Math.max(1,crownW*.045),0,6.283);ctx.fill()}
       ctx.fillStyle='#b87818';ctx.fillRect(-crownW*.51,crownH*.35,crownW*1.02,crownH*.16);ctx.restore();
@@ -1878,7 +1853,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       }
     }
   }
-  function render(now){drawBackground(now);drawPowerups(now);drawFood(now);const best=leader();for(const c of state.cells)drawCell(c,now,best);drawParticles();drawDeathEffects(now);drawOffscreen()}
+  function render(now){drawBackground(now);drawPowerups(now);drawFood(now);const best=leader(),killBest=killLeader();for(const c of state.cells)drawCell(c,now,best,killBest);drawParticles();drawDeathEffects(now);drawOffscreen()}
   function updateHud(){const l=leader();$('cellCount').textContent=state.cells.length;$('killCount').textContent=state.kills.toLocaleString('pt-BR');$('foodCount').textContent=state.foods.length.toLocaleString('pt-BR');$('powerupCount').textContent=state.powerupsCollected.toLocaleString('pt-BR');$('leaderName').textContent=l?l.username:'—';if(!l){state.lastLeaderId='';$('kingName').textContent='Aguardando espectadores...';$('kingMeta').textContent='Comente na live para entrar na arena';$('kingScore').textContent='—';$('kingAvatar').textContent='?';$('kingAvatar').style.background='#aab5c1';renderCleanHud();drawMiniMap();return}if(l.id!==state.lastLeaderId){state.lastLeaderId=l.id;announceLeader(l)}$('kingName').textContent=l.username;$('kingMeta').textContent=`Massa ${Math.round(l.mass).toLocaleString('pt-BR')} • raio ${Math.round(l.radius)}`;$('kingScore').textContent=Math.round(l.score).toLocaleString('pt-BR');$('kingAvatar').innerHTML=l.avatar?`<img src="${safe(l.avatar)}" alt="" referrerpolicy="no-referrer">`:safe(initials(l.username));$('kingAvatar').style.background=l.color;renderCleanHud();drawMiniMap()}
   function renderCleanHud(){
     const topLimit=(mobile&&H>W)?5:7;const list=[...state.cells].sort((a,b)=>b.score-a.score||b.mass-a.mass).slice(0,topLimit);
@@ -1889,7 +1864,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const pct=Math.max(4,Math.round((Math.max(0,Number(c.score)||0)/maxScore)*100));
       return `<div class="clean-board-row rank-${i+1} ${i===0?'is-leader':''}" style="--rank-pct:${pct}%"><span class="clean-board-pos">${medals[i]||i+1}</span><span class="clean-board-face" style="background:${c.color}">${c.avatar?`<img src="${safe(c.avatar)}" alt="" referrerpolicy="no-referrer">`:safe(initials(c.username))}</span><span class="clean-board-name">${safe(c.username)}</span><span class="clean-board-score">${Math.round(c.score).toLocaleString('pt-BR')}</span><i class="clean-board-meter" aria-hidden="true"></i></div>`;
     }).join(''):'<div class="clean-board-row"><span class="clean-board-name">Aguardando comentários...</span></div>';
-    $('cleanCurrentKing').textContent=list.length?`👑 LÍDER GLOBAL: ${list[0].username} · ${Math.round(list[0].score).toLocaleString('pt-BR')} pts`:'👑 Aguardando o primeiro líder';
+    const killer=killLeader();$('cleanCurrentKing').textContent=killer&&(Number(killer.kills)||0)>0?`🔴 KILL LEADER: ${killer.username} · ${killer.kills} kills`:(list.length?`👑 LÍDER GLOBAL: ${list[0].username} · ${Math.round(list[0].score).toLocaleString('pt-BR')} pts`:'👑 Aguardando o primeiro líder');
   }
   function renderDrawer(){const el=$('drawerContent');if(state.tab==='ranking'){const list=[...state.cells].sort((a,b)=>b.score-a.score).slice(0,12);el.innerHTML=list.length?list.map((c,i)=>`<div class="rank-row"><div class="rank-num">${i+1}</div><div class="mini-avatar" style="background:${c.color}">${c.avatar?`<img src="${safe(c.avatar)}" alt="" referrerpolicy="no-referrer">`:safe(initials(c.username))}</div><div class="rank-info"><b>${safe(c.username)}</b><small>${c.isBot?'BOT DE TESTE':'ESPECTADOR'} · massa ${Math.round(c.mass)} · ⚡ ${c.powerups||0}</small></div><div class="rank-score">${Math.round(c.score)}</div></div>`).join(''):'<p style="color:#8391a1;font-size:10px;text-align:center;padding:25px 5px">Aguardando espectadores...</p>'}else{el.innerHTML=state.feed.length?state.feed.map(f=>`<div class="feed-row">${f.avatar?`<div class="feed-avatar"><img src="${safe(f.avatar)}" alt="" referrerpolicy="no-referrer"></div>`:`<div class="feed-icon">${f.icon}</div>`}<div class="feed-text"><b>${safe(f.title)}</b><small>${safe(f.detail)} · ${new Date(f.at).toLocaleTimeString('pt-BR')}</small></div></div>`).join(''):'<p style="color:#8391a1;font-size:10px;text-align:center;padding:25px 5px">Aguardando comentários e presentes...</p>'}}
   function frame(t){

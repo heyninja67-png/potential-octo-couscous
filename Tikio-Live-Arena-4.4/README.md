@@ -1,7 +1,16 @@
-# Tik.io Live Arena 4.4
+# Tik.io Live Arena 4.5
 
 Projeto web Tik.io com servidor Node.js/Tokio Connector e app Android WebView.
 
+
+## Atualização 4.5 — AURA, kill leader e interface revisada
+
+- Adicionado o evento **AURA** (57–62 minutos do ciclo), com o vídeo `event-aura.mp4` e a trilha `event-aura.m4a`, ambos em loop.
+- Removida a tela de introdução dos eventos: as mudanças de atmosfera acontecem diretamente na arena.
+- Cada jogador agora acumula eliminações próprias. Quem lidera em kills recebe uma aura animada vermelha/preta e uma coroa vermelha acima da célula.
+- Ampliada a leitura de campos de avatar do TikTok e adicionado fallback visual quando uma imagem falha.
+- Unificadas as superfícies da interface escura, mantendo a versão clara para o tema diurno.
+- HTML web e HTML Android sincronizados; versão do APK e do pacote atualizada para 4.5.
 
 ## Atualização 4.4 — sem tela inicial e narrador Fish Audio
 
@@ -24,9 +33,9 @@ A voz padrão é a página da biblioteca Fish Audio [Narrador Brooklyn — Todo 
 
 ## Atualização 4.3 — entradas cinematográficas e atmosfera dos eventos
 
-- Cada evento agendado agora tem uma entrada em tela cheia, com título, ícone, frase temática, brilho, varredura de luz, partículas e animação de chegada.
+- Os eventos mantêm atmosferas animadas próprias durante toda a duração, sem uma tela de introdução bloqueando a arena.
 - Os eventos têm atmosferas animadas próprias durante toda a duração: Praia (bolhas e ondas), Estás Chovendo Tacos (chuva de tacos e brilho quente), Power-Up Rush (faíscas de energia), Childhood Games (pixels e estética retrô/CRT), Espaço (estrelas e partículas cósmicas), Rainbow Rush (luz multicolorida) e as transições de Dia/Noite.
-- A introdução é apenas visual e não bloqueia cliques nem controles do jogo. A física, a câmera, o Canvas e a conexão com o TikTok continuam rodando durante a apresentação.
+- A física, a câmera, o Canvas e a conexão com o TikTok continuam rodando durante a transição direta dos eventos.
 - Animações respeitam a configuração do sistema `prefers-reduced-motion`.
 - O HTML principal e a cópia incluída no APK Android foram atualizados juntos.
 
@@ -61,7 +70,7 @@ A conexão real de LIVE não funciona apenas com o APK offline, pois o conector 
 1. Envie todo o conteúdo desta pasta para a branch `main` (incluindo `.github/workflows/`).
 2. Abra a aba **Actions** do repositório.
 3. Selecione **Build Tik.io APK + ZIP** e clique em **Run workflow**.
-4. Baixe o artefato **Tikio-4.4-APK-e-ZIP** quando a execução terminar com sucesso.
+4. Baixe o artefato **Tikio-4.5-APK-e-ZIP** quando a execução terminar com sucesso.
 
 O artefato contém o APK debug, o APK release sem assinatura e os ZIPs do código-fonte.
 

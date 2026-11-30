@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#0b1424">
+<meta name="theme-color" content="#f8fafc">
 <title>Tik.io — Live Arena 4.5</title>
 <style>
 :root{color-scheme:light;--ink:#172033;--muted:#64748b;--line:#dce3eb;--panel:rgba(255,255,255,.94);--blue:#149ed1;--pink:#ec4899;--gold:#d69b19;--green:#16a36a}
@@ -730,70 +730,19 @@ body.world-dark .field{background:#101a2b;border-color:#3a4b63;color:#f0f6ff}bod
 .world-event-badge.aura .world-event-icon{background:rgba(255,30,55,.18)}.world-event-badge.aura .world-event-copy b{color:#ff344d}.world-event-badge.aura .world-event-pulse{background:#ff263f;box-shadow:0 0 0 4px rgba(255,38,63,.2)}
 
 
-/* Tik.io 4.5 UI consistency patch: keep interface dark independently of arena day/night cycle */
-:root{color-scheme:dark;--ink:#edf4ff;--muted:#9aacc2;--line:rgba(145,173,205,.2);--panel:rgba(12,22,39,.94);--tiki-ink:#edf4ff;--tiki-muted:#9aacc2;--tiki-surface:rgba(12,22,39,.94)}
-.brand,.live-pill,.stat,.control,.drawer,.king,.modal-card,.sim-panel,
-.clean-board,.clean-board-card,.clean-current-king,.gift-alert,.gift-alert-card,
-.audio-panel,.connect-card,.panel,.settings-panel,.leaderboard,.event-panel{
- background:rgba(12,22,39,.95)!important;color:#edf4ff!important;border-color:rgba(145,173,205,.22)!important;
- box-shadow:0 12px 34px rgba(0,0,0,.28)!important
-}
-.brand-name,.stat strong,.drawer-head b,.rank-info b,.feed-text,.king-name,
-.clean-board-name,.gift-alert-copy strong,.audio-block-title,.connect-heading h2,
-.modal-card h1,.modal-card h2,.input-label,.start-card h1{color:#edf4ff!important}
-.stat small,.drawer-head span,.rank-info small,.feed-row small,.king-meta,
-.clean-board-head small,.clean-board-empty,.gift-alert-copy span,.modal-sub,
-.field-hint,.warning,.audio-footnote,.voice-toggle-row{color:#9aacc2!important}
-.drawer-head,.rank-row,.feed-row,.audio-block{border-color:rgba(145,173,205,.16)!important}
-.tab-btn,.btn,.field,.command-list code,.feed-icon,.howto,.status-line,.voice-status{
- background:#172840!important;color:#e5efff!important;border-color:rgba(145,173,205,.22)!important
-}
-.tab-btn.selected{background:#173b55!important;color:#8ee5ff!important;border-color:#267c9d!important}
-.control,.control:hover{background:#172840!important;color:#e5efff!important;border-color:rgba(145,173,205,.25)!important}
-.control.primary,.btn-main{background:linear-gradient(120deg,#1499c7,#4767dd 65%,#795ce0)!important;color:#fff!important}
-.field{background:#0b1729!important;color:#edf4ff!important}
-.field::placeholder{color:#71869f!important}
-.modal{background:rgba(2,8,18,.78)!important}
-.toast{background:#12243b!important;color:#edf4ff!important;border-color:rgba(145,173,205,.25)!important}
-hint{background:rgba(12,22,39,.88)!important;color:#a9bdd4!important}
-.clean-current-king{background:linear-gradient(110deg,#392f19,#25251e)!important;color:#f5d77a!important}
-.event-audio-upload{background:linear-gradient(145deg,#142840,#102035)!important;border-color:rgba(145,173,205,.22)!important}
-.event-audio-upload input[type=file]{background:#0b1729!important;color:#e5efff!important;border-color:#36506c!important}
 
-
-/* Tik.io 4.5.1 — clean broadcast HUD stays dark in every world theme */
-.clean-participate,
-body.ui-hidden .clean-participate{
-  background:linear-gradient(115deg,rgba(10,20,36,.97),rgba(17,31,51,.96))!important;
-  border:1px solid rgba(119,158,196,.28)!important;
-  box-shadow:0 12px 34px rgba(0,0,0,.34),inset 0 1px 0 rgba(210,232,255,.06)!important;
-  color:#edf4ff!important;
+/* Tik.io 4.5 — keep the beach-event label readable in both world themes */
+.world-event-badge.crab .world-event-copy b{color:#24576b!important}
+.world-event-badge.crab .world-event-copy small{color:#55798a!important}
+body.world-dark .world-event-badge.crab{
+  background:linear-gradient(115deg,rgba(15,35,51,.97),rgba(20,48,61,.95))!important;
+  border-color:rgba(104,190,202,.52)!important;
+  box-shadow:0 9px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(215,250,255,.07)!important
 }
-.clean-participate strong{color:#edf4ff!important}
-.clean-participate small{color:#a7bad0!important}
-.clean-global-board,
-body.ui-hidden .clean-global-board{
-  background:linear-gradient(145deg,rgba(10,19,33,.98),rgba(16,29,47,.97))!important;
-  border:1px solid rgba(119,158,196,.26)!important;
-  box-shadow:0 12px 34px rgba(0,0,0,.34),inset 0 1px 0 rgba(210,232,255,.05)!important;
-  color:#edf4ff!important;
-}
-.clean-board-head{color:#e8f1fc!important;border-color:rgba(145,173,205,.18)!important}
-.clean-board-head small{color:#9aacc2!important}
-.clean-board-row{color:#e5efff!important}
-.clean-board-row:nth-child(even){background:rgba(112,145,181,.08)!important}
-.clean-board-row.is-leader{
-  background:linear-gradient(105deg,rgba(96,75,31,.34),rgba(27,39,56,.78))!important;
-  border:1px solid rgba(224,184,83,.22)!important;
-  box-shadow:inset 3px 0 #d9ae4a!important;
-}
-.clean-board-name{color:#e8f1fc!important}
-.clean-board-score{color:#b8cbe0!important}
-.clean-current-king{
-  background:linear-gradient(110deg,rgba(77,57,24,.78),rgba(36,38,39,.94))!important;
-  border-color:rgba(220,180,80,.24)!important;
-  color:#f5d98d!important;
-}
+body.world-dark .world-event-badge.crab .world-event-icon{background:rgba(87,185,201,.18)!important}
+body.world-dark .world-event-badge.crab .world-event-copy b{color:#e8fbff!important}
+body.world-dark .world-event-badge.crab .world-event-copy small{color:#b4d8e2!important}
+body.world-dark .world-event-badge.crab .world-event-pulse{background:#78d7df;box-shadow:0 0 0 4px rgba(120,215,223,.16)}
 
 </style>
 </head>

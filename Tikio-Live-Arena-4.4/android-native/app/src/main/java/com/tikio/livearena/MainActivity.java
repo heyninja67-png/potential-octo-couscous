@@ -746,6 +746,7 @@ public final class MainActivity extends Activity {
                 return;
             }
             fishVoiceId = entered;
+            narratorToggle.setChecked(true);
             enqueueNarration("Olá! Este é o narrador do Tik.io.");
             if (!liveConnected) voiceStatus.setText("Conecte uma LIVE pelo aplicativo para autorizar o teste de voz.");
             else voiceStatus.setText("Solicitando áudio ao Fish Audio...");
@@ -826,14 +827,19 @@ public final class MainActivity extends Activity {
             @Override public void onError(String message) {
                 mainHandler.post(() -> {
                     speechGenerating = false;
+                    synchronized (narrationQueue) { narrationQueue.clear(); }
                     if (voiceStatus != null) voiceStatus.setText(message);
-                    drainNarrationQueue();
                 });
             }
         });
     }
 
     private void saveAndPlayNarration(byte[] audio) {
+        if (!narratorEnabled || !liveConnected) {
+            speechGenerating = false;
+            drainNarrationQueue();
+            return;
+        }
         imageExecutor.execute(() -> {
             File output = new File(getCacheDir(), "tikio-narrator.mp3");
             try (FileOutputStream stream = new FileOutputStream(output)) {

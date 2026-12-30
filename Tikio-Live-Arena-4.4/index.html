@@ -978,8 +978,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     {id:'aura',start:57*60*1000,end:60*60*1000,icon:'AURA',title:'AURA',hint:'Vídeo e trilha AURA em loop',toast:'AURA chegou à arena!'}
   ];
   const spaceStars=Array.from({length:220},()=>({x:rand(0,2400),y:rand(0,1800),r:rand(.7,2.0),phase:rand(0,Math.PI*2),tone:Math.random()<.18?'#b8dcff':'#ffffff'}));
-  const eventBackgrounds={crab:new Image(),space:new Image(),rainbow:new Image(),night:new Image()};
-  eventBackgrounds.crab.src='assets/event-beach.webp';eventBackgrounds.space.src='assets/event-galaxy.webp';eventBackgrounds.rainbow.src='assets/event-rainbow.webp';eventBackgrounds.night.src='assets/event-night.webp';
+  const eventBackgrounds={crab:new Image(),space:new Image(),rainbow:new Image(),night:new Image(),treasure:new Image()};
+  eventBackgrounds.crab.src='assets/event-beach.webp?v=4.8';eventBackgrounds.space.src='assets/event-galaxy.webp?v=4.8';eventBackgrounds.rainbow.src='assets/event-rainbow.webp?v=4.8';eventBackgrounds.night.src='assets/event-night.webp?v=4.8';eventBackgrounds.treasure.src='assets/event-treasure.webp?v=4.8';
   function makeEventVideo(src){
     const video=document.createElement('video');
     video.className='event-video-source';video.style.cssText='position:fixed;left:-10000px;top:-10000px;width:1px;height:1px;opacity:0;pointer-events:none;';video.muted=true;video.defaultMuted=true;video.volume=0;
@@ -1085,9 +1085,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     const wasMobile=mobile;mobile=W<=760||Math.min(W,H)<=560;
     FOOD_TARGET=mobile?(lowEndDevice?760:1050):(lowEndDevice?1450:1900);
     MAX_CELLS=mobile?115:190;FPS=(mobile||lowEndDevice)?30:45;FRAME_MS=1000/FPS;
-    dpr=Math.min(devicePixelRatio||1,mobile?1.15:1.4);
+    dpr=Math.min(devicePixelRatio||1,mobile?(lowEndDevice?1.35:1.65):1.85);
     canvas.width=Math.max(1,Math.floor(W*dpr));canvas.height=Math.max(1,Math.floor(H*dpr));
-    canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+    canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
     if(wasMobile!==mobile){if(mobile)$('drawer').classList.add('collapsed');else $('drawer').classList.remove('collapsed');state.lastFrame=0}
     if(state.foods.length>FOOD_TARGET)state.foods.length=FOOD_TARGET;
     if(state.powerups.length>POWERUP_TARGET*2)state.powerups.length=POWERUP_TARGET*2;
@@ -1457,7 +1457,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!rawId)return;
     const uid=String(rawId).toLowerCase().slice(0,100);
     const name=String(event.username||event.nickname||event.displayId||'Espectador').slice(0,50);
-    const avatar=firstImageUrl(event.avatar||event.profilePictureUrl||event.profile_picture_url||event.avatarUrl||event.avatarThumb||event.avatarMedium||event.avatarLarger||event.userDetails?.profilePictureUrls||event.user?.avatar||event.user?.profilePictureUrl||event.user?.profilePicture||event.profilePicture||event.profilePic||event.picture||event.image||'');
+    const avatar=firstImageUrl(event.profilePictureUrls||event.profile_picture_urls||event.avatarLarger||event.avatar_larger||event.profilePictureUrl||event.profile_picture_url||event.avatarMedium||event.avatar_medium||event.userDetails?.profilePictureUrls||event.user?.profilePictureUrl||event.user?.profilePicture||event.profilePicture||event.avatarUrl||event.avatar||event.avatarThumb||event.picture||event.image||'');
     const publicHandle=event.uniqueId||event.unique_id||event.displayId||event.display_id||event.handle||event.nickname||name;
     const c=createCell({id:'viewer-'+uid,username:name,handle:publicHandle,avatar,isDemo:!!event.isDemo});
     c.lastSeen=performance.now();
@@ -1511,21 +1511,23 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   // Jelly deformation affects only the rendered contour. Gameplay hitboxes remain circular.
   function markJellyContact(cell,angle,strength,now){
-    const value=clamp(strength,0,.88);
-    if(value>(cell.jellyStrength||0)){cell.jellyStrength=value;cell.jellyAngle=angle}
+    const value=clamp(strength,0,.96);
+    const current=cell.jellyStrength||0;
+    cell.jellyStrength=clamp(Math.max(current*.78,value)+Math.min(.10,value*.16),0,.96);
+    cell.jellyAngle=angle;
     cell.jellyAt=now;
   }
   function traceJellyShape(radius,angle,strength,now,seed){
-    const amount=clamp(strength||0,0,.88);
+    const amount=clamp(strength||0,0,.96);
     if(amount<.018){ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);return}
     const steps=40;
     for(let i=0;i<=steps;i++){
       const a=i/steps*Math.PI*2;
       const facing=Math.max(0,Math.cos(a-angle));
       const flank=Math.pow(Math.abs(Math.sin(a-angle)),5);
-      const ripple=(Math.sin(a*16+now*.016+seed)*.012+Math.sin(a*23-now*.011+seed*.7)*.006)*amount;
-      const dent=radius*amount*.22*Math.pow(facing,4);
-      const bulge=radius*amount*.055*flank;
+      const ripple=(Math.sin(a*16+now*.016+seed)*.022+Math.sin(a*23-now*.011+seed*.7)*.012)*amount;
+      const dent=radius*amount*.40*Math.pow(facing,4);
+      const bulge=radius*amount*.13*flank;
       const rr=Math.max(radius*.72,radius-dent+bulge+radius*ripple);
       const px=Math.cos(a)*rr,py=Math.sin(a)*rr;
       if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
@@ -1553,7 +1555,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const moved=Math.hypot(c.x-(c.lastX??c.x),c.y-(c.lastY??c.y));
       if(moved>.18){c.lastMovedAt=now;c.lastX=c.x;c.lastY=c.y;}
       c.flash=Math.max(0,c.flash-dt);
-      c.jellyStrength=(c.jellyStrength||0)*Math.exp(-dt*7.5);
+      c.jellyStrength=(c.jellyStrength||0)*Math.exp(-dt*4.4);
     }
 
     // Food grid: only inspect nearby buckets instead of testing every pellet against every cell.
@@ -1608,8 +1610,8 @@ document.addEventListener('DOMContentLoaded',()=>{
         const b=state.cells[j],dx=b.x-a.x,dy=b.y-a.y,sum=a.radius+b.radius,d2=dx*dx+dy*dy;
         const centerDistance=Math.sqrt(d2);
         // Edge pressure is visual only: radius, hitbox, and death conditions are unchanged.
-        if(centerDistance<sum+14){
-          const pressure=clamp((sum+14-centerDistance)/Math.max(22,Math.min(a.radius,b.radius)*.48),0,.84);
+        if(centerDistance<sum+22){
+          const pressure=clamp((sum+22-centerDistance)/Math.max(18,Math.min(a.radius,b.radius)*.34),0,.96);
           const angle=Math.atan2(dy,dx);
           markJellyContact(a,angle,pressure,now);
           markJellyContact(b,angle+Math.PI,pressure,now);
@@ -1747,7 +1749,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function worldToScreen(x,y){return {x:(x-state.cameraX)*state.zoom+W/2,y:(y-state.cameraY)*state.zoom+H/2}}
   function drawBackground(now=0){
     const space=state.worldEvent==='space',crab=state.worldEvent==='crab',treasure=state.worldEvent==='treasure',rainbow=state.worldEvent==='rainbow',tacos=state.worldEvent==='tacos',childhood=state.worldEvent==='childhood',night=state.worldTheme==='dark'&&!space&&!crab&&!rainbow&&!tacos&&!childhood,dark=night;
-    const sceneImage=space?eventBackgrounds.space:crab?eventBackgrounds.crab:rainbow?eventBackgrounds.rainbow:night?eventBackgrounds.night:null;
+    const sceneImage=space?eventBackgrounds.space:crab?eventBackgrounds.crab:treasure?eventBackgrounds.treasure:rainbow?eventBackgrounds.rainbow:night?eventBackgrounds.night:null;
     if(activeEventVideo&&activeEventVideo.readyState>=2&&activeEventVideo.videoWidth>0){
       const scale=Math.max(W/activeEventVideo.videoWidth,H/activeEventVideo.videoHeight),iw=activeEventVideo.videoWidth*scale,ih=activeEventVideo.videoHeight*scale;
       ctx.drawImage(activeEventVideo,(W-iw)/2,(H-ih)/2,iw,ih);

@@ -66,7 +66,7 @@ public final class ArenaRenderer implements GLSurfaceView.Renderer {
     }
 
     private static final int SEGMENTS = 48;
-    private static final int FOOD_TARGET = 420;
+    private static final int FOOD_TARGET = 560;
     private static final int POWERUP_TARGET = 10;
     private static final int MAX_CELLS = 115;
     private static final float MAX_RADIUS = 270f;
@@ -135,6 +135,7 @@ public final class ArenaRenderer implements GLSurfaceView.Renderer {
         GLES20.glClearColor(0.975f, 0.982f, 0.986f, 1f);
         GLES20.glEnable(GLES20.GL_BLEND);
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
+        backgroundTexture = 0;
         textureProgram = createProgram(
                 "attribute vec2 aPosition;attribute vec2 aUv;varying vec2 vUv;void main(){gl_Position=vec4(aPosition,0.0,1.0);vUv=aUv;}",
                 "precision mediump float;uniform sampler2D uTexture;varying vec2 vUv;void main(){gl_FragColor=texture2D(uTexture,vUv);}"
@@ -455,6 +456,19 @@ public final class ArenaRenderer implements GLSurfaceView.Renderer {
             if (Math.hypot(p.x - p.lastX, p.y - p.lastY) > 0.18) { p.lastMovedAt = now; p.lastX = p.x; p.lastY = p.y; }
             p.flash = Math.max(0f, p.flash - dt);
             p.jellyStrength *= Math.exp(-dt * 4.4);
+        }
+
+        for (Player p : players.values()) {
+            if (now >= p.magnetUntil) continue;
+            for (Food f : foods) {
+                float dx = p.x - f.x, dy = p.y - f.y;
+                float d2 = dx * dx + dy * dy;
+                if (d2 > 1f && d2 < 440f * 440f) {
+                    float d = (float) Math.sqrt(d2);
+                    f.x += dx / d * dt * 115f;
+                    f.y += dy / d * dt * 115f;
+                }
+            }
         }
 
         for (Player p : players.values()) {

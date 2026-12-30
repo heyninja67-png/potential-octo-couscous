@@ -234,19 +234,19 @@ function userData(user, fallback = {}) {
   const uniqueId = String(u.uniqueId || u.unique_id || u.displayId || u.display_id || u.userId || u.user_id || u.id || u.secUid || u.sec_uid || u.nickname || fallback.uniqueId || fallback.unique_id || fallback.displayId || fallback.display_id || fallback.userId || fallback.user_id || fallback.id || '');
   const username = String(u.nickname || u.displayName || u.display_name || u.displayId || u.uniqueId || fallback.nickname || fallback.displayName || fallback.display_name || fallback.displayId || fallback.uniqueId || 'Espectador').slice(0, 50);
   const candidates = [
-    u.profilePictureUrl, u.profile_picture_url, u.profilePictureUrls, u.profile_picture_urls,
-    u.profilePicture, u.profile_picture, u.avatarUrl, u.avatar_url, u.avatar,
-    u.avatarThumb?.urlList, u.avatarThumb?.url_list, u.avatarThumb, u.avatar_thumb?.urlList, u.avatar_thumb?.url_list, u.avatar_thumb,
-    u.avatarMedium?.urlList, u.avatarMedium?.url_list, u.avatarMedium, u.avatar_medium?.urlList, u.avatar_medium?.url_list, u.avatar_medium,
     u.avatarLarger?.urlList, u.avatarLarger?.url_list, u.avatarLarger, u.avatar_larger?.urlList, u.avatar_larger?.url_list, u.avatar_larger,
-    u.userDetails?.profilePictureUrls, u.user_details?.profile_picture_urls, u.userDetails, u.user_details,
-    fallback.profilePictureUrl, fallback.profile_picture_url, fallback.profilePictureUrls, fallback.profile_picture_urls,
-    fallback.profilePicture, fallback.profile_picture, fallback.avatarUrl, fallback.avatar_url, fallback.avatar,
-    fallback.avatarThumb?.urlList, fallback.avatarThumb?.url_list, fallback.avatarThumb,
-    fallback.avatarMedium?.urlList, fallback.avatarMedium?.url_list, fallback.avatarMedium,
+    u.profilePictureUrls, u.profile_picture_urls, u.profilePictureUrl, u.profile_picture_url,
+    u.userDetails?.profilePictureUrls, u.user_details?.profile_picture_urls,
+    u.avatarMedium?.urlList, u.avatarMedium?.url_list, u.avatarMedium, u.avatar_medium?.urlList, u.avatar_medium?.url_list, u.avatar_medium,
+    u.profilePicture, u.profile_picture, u.avatarUrl, u.avatar_url,
+    u.avatarThumb?.urlList, u.avatarThumb?.url_list, u.avatarThumb, u.avatar_thumb?.urlList, u.avatar_thumb?.url_list, u.avatar_thumb,
     fallback.avatarLarger?.urlList, fallback.avatarLarger?.url_list, fallback.avatarLarger,
+    fallback.profilePictureUrls, fallback.profile_picture_urls, fallback.profilePictureUrl, fallback.profile_picture_url,
     fallback.userDetails?.profilePictureUrls, fallback.user_details?.profile_picture_urls,
-    u, fallback
+    fallback.avatarMedium?.urlList, fallback.avatarMedium?.url_list, fallback.avatarMedium,
+    fallback.profilePicture, fallback.profile_picture, fallback.avatarUrl, fallback.avatar_url,
+    fallback.avatarThumb?.urlList, fallback.avatarThumb?.url_list, fallback.avatarThumb,
+    u.avatar, fallback.avatar, u, fallback
   ];
   let avatar = '';
   for (const candidate of candidates) {

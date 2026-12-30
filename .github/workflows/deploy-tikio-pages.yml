@@ -8,7 +8,6 @@ on:
       - 'Tikio-Live-Arena-4.4/index.html'
       - 'Tikio-Live-Arena-4.4/retro.css'
       - 'Tikio-Live-Arena-4.4/assets/**'
-      - '.github/workflows/deploy-tikio-pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -24,7 +23,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deploy_retry_2.outputs.page_url || steps.deploy_retry_1.outputs.page_url || steps.deploy_primary.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -51,8 +50,29 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
+          name: github-pages
           path: _site
 
       - name: Deploy to GitHub Pages
-        id: deployment
+        id: deploy_primary
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Wait for Pages artifact metadata
+        if: steps.deploy_primary.outcome == 'failure'
+        run: sleep 15
+
+      - name: Retry deployment once
+        id: deploy_retry_1
+        if: steps.deploy_primary.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Wait before final deployment retry
+        if: steps.deploy_primary.outcome == 'failure' && steps.deploy_retry_1.outcome == 'failure'
+        run: sleep 20
+
+      - name: Retry deployment a final time
+        id: deploy_retry_2
+        if: steps.deploy_primary.outcome == 'failure' && steps.deploy_retry_1.outcome == 'failure'
         uses: actions/deploy-pages@v4

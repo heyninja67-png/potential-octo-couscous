@@ -806,6 +806,7 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
   .world-event-pulse{width:8px;height:8px}
 }
 </style>
+<link rel="stylesheet" href="retro.css">
 </head>
 <body>
 <canvas id="game" aria-label="Arena Tik.io"></canvas>
@@ -816,28 +817,28 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
   <div class="live-pill"><i class="pulse"></i><span id="liveBadgeText">AGUARDANDO LIVE</span></div>
   <div class="stats"><div class="stat"><small>Jogadores</small><strong id="cellCount">0</strong></div><div class="stat"><small>Líder</small><strong id="leaderName">—</strong></div><div class="stat stat-accent"><small>Eliminações</small><strong id="killCount">0</strong></div><div class="stat stat-food"><small>Comida ativa</small><strong id="foodCount">0</strong></div><div class="stat stat-powerups"><small>⚡ Power-ups</small><strong id="powerupCount">0</strong></div></div>
   <div class="actions">
-    <button class="control primary" id="connectBtn">＋ Conectar LIVE</button>
-    <button class="control" id="demoLaunchBtn">▶ Demo</button>
-    <button class="control" id="pauseBtn" title="Pausar animação">Ⅱ Pausar</button>
+    <button class="control primary" id="connectBtn">CONECTAR LIVE</button>
+    <button class="control" id="demoLaunchBtn">DEMO</button>
+    <button class="control" id="pauseBtn" title="Pausar animação">PAUSAR</button>
     <button class="control" id="cameraBtn">Visão geral</button>
-    <button class="control active" id="directorToggle" aria-pressed="true" title="Alternar 30 segundos no líder e 30 segundos na visão geral">🎬 Diretor</button>
-    <button class="control" id="uiToggle" aria-pressed="false" title="Esconder toda a interface">Esconder UI</button>
-    <button class="control" id="drawerToggle">Placar</button>
-    <button class="control" id="simToggle">Teste</button>
-    <button class="control sound-control" id="soundToggle" type="button" aria-pressed="false" title="Ativar música e efeitos sonoros">♫ Música: OFF</button>
-    <button class="control" id="audioSettingsBtn" type="button">🎚 Áudio / Voz</button>
+    <button class="control active" id="directorToggle" aria-pressed="true" title="Alternar 30 segundos no líder e 30 segundos na visão geral">DIRETOR</button>
+    <button class="control" id="uiToggle" aria-pressed="false" title="Esconder toda a interface">OCULTAR UI</button>
+    <button class="control" id="drawerToggle">PLACAR</button>
+    <button class="control" id="simToggle">TESTE</button>
+    <button class="control sound-control" id="soundToggle" type="button" aria-pressed="false" title="Ativar música e efeitos sonoros">MÚSICA: OFF</button>
+    <button class="control" id="audioSettingsBtn" type="button">ÁUDIO / VOZ</button>
   </div>
 </header>
 <section class="clean-mode-hud" id="cleanModeHud" aria-live="polite">
   <div class="clean-participate"><span class="clean-live-dot"></span><div><strong>PARA PARTICIPAR, BASTA COMENTAR E VOCÊ ESTARÁ NO JOGO!</strong><small>Entre na live, comente e sua célula aparecerá na arena</small></div></div>
-  <aside class="clean-global-board"><div class="clean-board-head"><span>🏆 TOP DA LIVE</span><small><span id="cleanPlayerCount">0 jogadores</span><span id="cleanAudienceCount"></span></small></div><div id="cleanLeaderboardList" class="clean-board-list"></div><div class="clean-current-king" id="cleanCurrentKing">👑 Aguardando o primeiro líder</div></aside>
+  <aside class="clean-global-board"><div class="clean-board-head"><span>TOP DA LIVE</span><small><span id="cleanPlayerCount">0 jogadores</span><span id="cleanAudienceCount"></span></small></div><div id="cleanLeaderboardList" class="clean-board-list"></div><div class="clean-current-king" id="cleanCurrentKing">👑 Aguardando o primeiro líder</div></aside>
 </section>
 <aside class="mini-map" id="miniMap"><div class="mini-map-head"><span>ÁREA EXPLORADA</span><span id="miniMapCount">0</span></div><canvas id="miniMapCanvas" width="180" height="96" aria-label="Mapa da posição dos jogadores"></canvas></aside>
 
-<div class="world-event-badge" id="worldEventBadge" aria-live="polite"><span class="world-event-icon" id="worldEventIcon">☀️</span><span class="world-event-copy"><b id="worldEventTitle">MUNDO INICIAL</b><small id="worldEventTimer">Aguardando a partida</small></span><i class="world-event-pulse"></i></div>
+<div class="world-event-badge" id="worldEventBadge" aria-live="polite"><span class="world-event-icon" id="worldEventIcon">START</span><span class="world-event-copy"><b id="worldEventTitle">MUNDO INICIAL</b><small id="worldEventTimer">Aguardando a partida</small></span><i class="world-event-pulse"></i></div>
 
-<aside class="drawer" id="drawer"><div class="drawer-head"><b>PLACAR DA LIVE</b><span id="liveStatus">OFFLINE</span></div><div class="tabs"><button class="tab-btn selected" data-tab="ranking">🏆 Ranking</button><button class="tab-btn" data-tab="feed">💬 Atividade</button></div><div class="drawer-content" id="drawerContent"></div></aside>
-<section class="sim-panel" id="simPanel"><div class="sim-title"><span>🧪 MODO DE TESTE</span><button id="closeSim" aria-label="Fechar">×</button></div><p class="sim-desc">Eventos fictícios para testar sem iniciar uma transmissão. Eles não vêm do TikTok.</p><div class="sim-grid"><button class="sim-btn" data-action="comment">💬 Comentário</button><button class="sim-btn" data-action="rose">🌹 Rosa</button><button class="sim-btn" data-action="heart">💗 Heart Me</button><button class="sim-btn" data-action="galaxy">🌌 Galaxy</button><button class="sim-btn wide" id="addBot">＋ Adicionar bot de teste</button><button class="sim-btn wide" id="clearDemo">Limpar arena</button></div></section>
+<aside class="drawer" id="drawer"><div class="drawer-head"><b>PLACAR DA LIVE</b><span id="liveStatus">OFFLINE</span></div><div class="tabs"><button class="tab-btn selected" data-tab="ranking">RANKING</button><button class="tab-btn" data-tab="feed">ATIVIDADE</button></div><div class="drawer-content" id="drawerContent"></div></aside>
+<section class="sim-panel" id="simPanel"><div class="sim-title"><span>MODO DE TESTE</span><button id="closeSim" aria-label="Fechar">×</button></div><p class="sim-desc">Eventos fictícios para testar sem iniciar uma transmissão. Eles não vêm do TikTok.</p><div class="sim-grid"><button class="sim-btn" data-action="comment">COMENTÁRIO</button><button class="sim-btn" data-action="rose">ROSA</button><button class="sim-btn" data-action="heart">HEART ME</button><button class="sim-btn" data-action="galaxy">GALAXY</button><button class="sim-btn wide" id="addBot">ADICIONAR BOT DE TESTE</button><button class="sim-btn wide" id="clearDemo">Limpar arena</button></div></section>
 <section class="audio-panel" id="audioPanel" aria-label="Configurações de música e narração">
   <div class="audio-panel-head"><div><small>PERSONALIZAR TRANSMISSÃO</small><b>Áudio & narração</b></div><button class="audio-panel-close" id="closeAudioPanel" aria-label="Fechar painel">×</button></div>
   <div class="audio-block">
@@ -848,7 +849,7 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
       <option value="tiktokClip2">Áudio TikTok 2 · 60 segundos</option>
     </select>
     <small class="audio-footnote">Noite e Espaço usam a faixa TikTok de 60 segundos; os demais cenários usam a faixa de 30 segundos. ESTÁ CHOVENDO TACOS e CHILDHOOD GAMES usam seus próprios áudios, separados dos vídeos, e ambos repetem em loop. Toque em Música uma vez para liberar o áudio no navegador.</small>
-    <div class="modal-actions"><button class="btn btn-main" id="musicPanelToggle">▶ Tocar trilha</button></div>
+    <div class="modal-actions"><button class="btn btn-main" id="musicPanelToggle">TOCAR TRILHA</button></div>
     <div class="voice-status" id="musicStatus">Trilha pronta. Toque uma vez em Música para iniciar.</div>
     <label class="audio-range-row" for="musicVolume"><span>Volume da música</span><b id="musicVolumeValue">35%</b><input id="musicVolume" type="range" min="0" max="100" value="35" step="1"></label>
     <label class="audio-range-row" for="fxVolume"><span>Volume dos efeitos</span><b id="fxVolumeValue">70%</b><input id="fxVolume" type="range" min="0" max="100" value="70" step="1"></label>
@@ -856,7 +857,7 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
   <div class="audio-block">
     <div class="audio-block-title"><span>🎙 NARRADOR FISH AUDIO</span><small>Português brasileiro</small></div>
     <div class="fish-voice-card">
-      <div class="fish-voice-avatar">🎙</div>
+      <div class="fish-voice-avatar">VOICE</div>
       <div class="fish-voice-copy"><b>Narrador Brooklyn — Todo Mundo Odeia o Chris</b><small>Voz da comunidade Fish Audio · predefinida no Tik.io</small></div>
       <span class="fish-voice-tag">PT-BR</span>
     </div>
@@ -870,13 +871,13 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
     <div class="audio-footnote">O servidor usa o modelo Fish Audio S2.1 Pro Free por padrão para testes. A geração de cada fala consome a cota/limites da sua conta. Para produção, configure FISH_AUDIO_MODEL=s2.1-pro no .env.</div>
   </div>
 </section>
-<section class="king" id="kingPanel"><div class="king-crown">👑</div><div class="king-avatar" id="kingAvatar">?</div><div class="king-info"><div class="king-label">LÍDER DA LIVE</div><div class="king-name" id="kingName">Aguardando espectadores...</div><div class="king-meta" id="kingMeta">Comente na live para entrar na arena</div></div><div class="king-value"><strong id="kingScore">—</strong><small>PONTOS</small></div></section>
+<section class="king" id="kingPanel"><div class="king-crown" aria-hidden="true">TOP</div><div class="king-avatar" id="kingAvatar">?</div><div class="king-info"><div class="king-label">LÍDER DA LIVE</div><div class="king-name" id="kingName">Aguardando espectadores...</div><div class="king-meta" id="kingMeta">Comente na live para entrar na arena</div></div><div class="king-value"><strong id="kingScore">—</strong><small>PONTOS</small></div></section>
 <div class="hint">COMENTÁRIOS CONTROLAM AS CÉLULAS • PRESENTES AUMENTAM O TAMANHO</div>
 <section class="kill-alert" id="killAlert" aria-live="polite" aria-atomic="true"><span class="kill-alert-burst">✦</span><span class="kill-alert-message"><b id="killEaterName">Jogador</b> matou <b id="killVictimName">Jogador</b></span><span class="kill-alert-mark">K.O.</span></section>
 <section class="gift-alert" id="giftAlert" aria-live="polite" aria-atomic="true">
   <div class="gift-alert-avatar" id="giftAlertAvatar">?</div>
-  <div class="gift-alert-copy"><small>🎁 PRESENTE RECEBIDO NA LIVE</small><strong id="giftAlertName">Espectador</strong><span id="giftAlertDetail">enviou um presente</span></div>
-  <div class="gift-alert-art" id="giftAlertArt">🎁</div>
+  <div class="gift-alert-copy"><small>PRESENTE RECEBIDO NA LIVE</small><strong id="giftAlertName">Espectador</strong><span id="giftAlertDetail">enviou um presente</span></div>
+  <div class="gift-alert-art" id="giftAlertArt">GIFT</div>
 </section>
 <div class="toast-wrap" id="toastWrap"></div>
 <div class="modal hidden" id="connectModal"><div class="modal-card connect-card">
@@ -1118,7 +1119,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   function showGiftAlert(data){
     const now=performance.now();if(now-lastGiftAlertAt<1300){if(pendingGiftAlerts.length<4)pendingGiftAlerts.push(data);return}lastGiftAlertAt=now;
-    const {username,avatar='',gift='Presente',repeat=1,icon='🎁',giftImage=''}=data;
+    const {username,avatar='',gift='Presente',repeat=1,icon='GIFT',giftImage=''}=data;
     const card=$('giftAlert'),face=$('giftAlertAvatar'),art=$('giftAlertArt');
     face.innerHTML=avatar?`<img src="${safe(avatar)}" alt="Foto de ${safe(username)}" referrerpolicy="no-referrer">`:safe(initials(username));
     $('giftAlertName').textContent=username||'Espectador';
@@ -1189,10 +1190,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(musicEnabled)return;
     musicEnabled=true;
     const btn=$('soundToggle'),panelBtn=$('musicPanelToggle'),status=$('musicStatus');
-    btn.textContent='♫ Música: ON';btn.classList.add('active');btn.setAttribute('aria-pressed','true');panelBtn.textContent='Ⅱ Pausar trilha';
+    btn.textContent='MÚSICA: ON';btn.classList.add('active');btn.setAttribute('aria-pressed','true');panelBtn.textContent='PAUSAR TRILHA';
     const playPromise=startCurrentMusic();
     playPromise.then(()=>ensureAudio().catch(()=>{})).then(()=>{if(status)status.textContent='Trilha automática do cenário tocando em loop.'}).catch(error=>{
-      musicEnabled=false;stopAllMusic();btn.textContent='♫ Música: OFF';btn.classList.remove('active');btn.setAttribute('aria-pressed','false');panelBtn.textContent='▶ Tocar trilha';
+      musicEnabled=false;stopAllMusic();btn.textContent='MÚSICA: OFF';btn.classList.remove('active');btn.setAttribute('aria-pressed','false');panelBtn.textContent='TOCAR TRILHA';
       if(status)status.textContent='O navegador bloqueou o áudio. Toque em Música para liberar.';
       console.warn('Áudio bloqueado:',error);
     });
@@ -1215,7 +1216,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!AUDIO_TRACKS[trackId])return;currentTrack=trackId;try{localStorage.setItem('tikio.musicTrack',trackId)}catch{}$('musicTrackSelect').value=trackId;
     if(musicEnabled){try{const playPromise=startCurrentMusic();await playPromise;if($('musicStatus'))$('musicStatus').textContent=activeEventAudio?'Trilha especial do evento tocando em loop.':'Trilha selecionada tocando em loop.'}catch(error){if($('musicStatus'))$('musicStatus').textContent='Falha ao tocar a faixa. Toque no botão Música para liberar o áudio.';console.warn(error);toast('Não foi possível tocar a faixa selecionada.') }}
     else if($('musicStatus'))$('musicStatus').textContent='Faixa selecionada. Toque em Música para iniciar.';
-    $('musicPanelToggle').textContent=musicEnabled?'Ⅱ Pausar trilha':'▶ Tocar trilha';
+    $('musicPanelToggle').textContent=musicEnabled?'PAUSAR TRILHA':'TOCAR TRILHA';
   }
   function soundEffect(kind){if(!musicEnabled||!audioContext||fxVolume<=0)return;const v=fxVolume;if(kind==='kill'){playTone(392,.15,'triangle',.045*v);playTone(261.63,.26,'sine',.035*v,.08);playTone(196,.32,'sine',.025*v,.16)}else if(kind==='gift'){playTone(880,.22,'sine',.06*v);playTone(1174.66,.25,'triangle',.05*v,.07);playTone(1567.98,.36,'sine',.04*v,.14)}else if(kind==='join'){playTone(659.25,.12,'triangle',.035*v);playTone(880,.16,'sine',.03*v,.08)}else if(kind==='camera'){playTone(523.25,.09,'sine',.025*v);playTone(784,.13,'triangle',.028*v,.08)}else if(kind==='comment'){playTone(740,.07,'sine',.018*v)}else{playTone(740,.07,'sine',.018*v)}}
 
@@ -1976,7 +1977,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function renderCleanHud(){
     const topLimit=(mobile&&H>W)?5:7;const list=[...state.cells].sort((a,b)=>b.score-a.score||b.mass-a.mass).slice(0,topLimit);
     $('cleanPlayerCount').textContent=state.cells.length+' jogador'+(state.cells.length===1?'':'es');
-    const medals=['🥇','🥈','🥉'];
+    const medals=['01','02','03'];
     const maxScore=Math.max(1,...list.map(c=>Number(c.score)||0));
     $('cleanLeaderboardList').innerHTML=list.length?list.map((c,i)=>{
       const pct=Math.max(4,Math.round((Math.max(0,Number(c.score)||0)/maxScore)*100));
@@ -2095,7 +2096,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   $('saveBackendUrl').addEventListener('click',saveBackendUrl);
   function setUIHidden(value){state.uiHidden=!!value;document.body.classList.toggle('ui-hidden',state.uiHidden);if(state.uiHidden){$('simPanel').classList.remove('open');$('audioPanel').classList.remove('open');$('connectModal').classList.add('hidden');$('toastWrap').replaceChildren()}}
-  $('connectBtn').addEventListener('click',showConnect);$('soundToggle').addEventListener('click',toggleMusic);$('demoLaunchBtn').addEventListener('click',startDemo);$('doConnect').addEventListener('click',connectLive);$('cancelConnect').addEventListener('click',hideConnect);$('liveIdentifier').addEventListener('keydown',e=>{if(e.key==='Enter')connectLive()});updateIdentifierHint();$('uiToggle').addEventListener('click',()=>setUIHidden(true));$('pauseBtn').addEventListener('click',()=>{state.paused=!state.paused;$('pauseBtn').textContent=state.paused?'▶ Continuar':'Ⅱ Pausar';$('pauseBtn').classList.toggle('active',state.paused);toast(state.paused?'Arena pausada':'Arena retomada')});
+  $('connectBtn').addEventListener('click',showConnect);$('soundToggle').addEventListener('click',toggleMusic);$('demoLaunchBtn').addEventListener('click',startDemo);$('doConnect').addEventListener('click',connectLive);$('cancelConnect').addEventListener('click',hideConnect);$('liveIdentifier').addEventListener('keydown',e=>{if(e.key==='Enter')connectLive()});updateIdentifierHint();$('uiToggle').addEventListener('click',()=>setUIHidden(true));$('pauseBtn').addEventListener('click',()=>{state.paused=!state.paused;$('pauseBtn').textContent=state.paused?'CONTINUAR':'PAUSAR';$('pauseBtn').classList.toggle('active',state.paused);toast(state.paused?'Arena pausada':'Arena retomada')});
   $('cameraBtn').addEventListener('click',()=>{state.directorEnabled=false;state.directorNextSwitch=0;state.camera=state.camera==='overview'?'follow':'overview';if(state.camera==='overview')refreshPowerups();updateDirector(performance.now())});
   $('directorToggle').addEventListener('click',()=>{state.directorEnabled=!state.directorEnabled;state.directorNextSwitch=state.directorEnabled&&state.started?performance.now()+30000:0;if(state.directorEnabled){state.camera='overview';refreshPowerups()}updateDirector(performance.now())});
   $('audioSettingsBtn').addEventListener('click',()=>{$('audioPanel').classList.toggle('open');$('simPanel').classList.remove('open')});$('closeAudioPanel').addEventListener('click',()=>$('audioPanel').classList.remove('open'));

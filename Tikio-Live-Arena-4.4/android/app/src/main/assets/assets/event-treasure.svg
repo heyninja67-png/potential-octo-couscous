@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Pixel art sunset treasure island">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f36c50"/><stop offset=".42" stop-color="#f8a45c"/><stop offset=".76" stop-color="#f7d17e"/><stop offset="1" stop-color="#f3e7a9"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#4fa7b4"/><stop offset=".42" stop-color="#247b91"/><stop offset="1" stop-color="#123e5e"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff19b"/><stop offset=".35" stop-color="#ffc84e"/><stop offset="1" stop-color="#bd6b25"/></linearGradient>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#bd8952"/><stop offset="1" stop-color="#654b42"/></linearGradient>
+ <pattern id="waves" width="110" height="38" patternUnits="userSpaceOnUse"><path d="M4 18h34m15 0h22m16 0h15M25 31h28m22 0h20" fill="none" stroke="#a8e7d5" stroke-width="4" opacity=".44"/></pattern>
+ <pattern id="pixels" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 0h32v32H0z" fill="none" stroke="#ffffff" stroke-opacity=".055" stroke-width="1"/></pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<circle cx="1110" cy="350" r="148" fill="#fff0a5" opacity=".92"/>
+<circle cx="1110" cy="350" r="196" fill="#ffe9a0" opacity=".18"/>
+<g fill="#fff0c7" opacity=".58">
+ <path d="M90 190h160v28H90zm30-28h100v28H120zm1070-70h145v24h-145zm30-22h78v22h-78z"/>
+ <path d="M460 275h145v20H460zm28-23h82v23h-82z"/>
+</g>
+<path d="M0 480l150-110 90 42 110-124 150 130 130-108 125 92 125-135 145 126 125-90 125 88 120-96 130 120v180H0z" fill="#9d6250" opacity=".65"/>
+<path d="M0 520l160-85 120 28 115-78 150 100 150-70 135 72 130-100 150 88 120-46 120 68 150-92v160H0z" fill="#75534a"/>
+<path d="M0 510h160l40-40 32 40h180l30-28 30 28h250l30-37 40 37h210l42-34 38 34h210l28-28 32 28h268v390H0z" fill="url(#sea)"/>
+<rect y="510" width="1600" height="390" fill="url(#waves)" opacity=".7"/>
+<path d="M0 632q180-52 350 6t350 0 350-5 550 4" fill="none" stroke="#f4da91" stroke-width="17" opacity=".35"/>
+<path d="M0 735q170-50 360 2t380 2 390-6 470 7" fill="none" stroke="#a6e8d8" stroke-width="8" opacity=".5"/>
+<g fill="#1e594e">
+ <path d="M0 410h170v62H0zm40-44h120v44H40zm25-49h70v49H65z"/>
+ <path d="M1360 440h240v75h-240zm40-44h155v44h-155zm34-46h90v46h-90z"/>
+</g>
+<g fill="#2c7654">
+ <path d="M20 405l-20-85 65 45-30-95 75 66 6-104 40 114 60-55-31 119z"/>
+ <path d="M1470 420l-32-97 72 47-8-105 55 91 58-72-22 119 90-30-88 75z"/>
+</g>
+<g fill="url(#stone)" stroke="#59433c" stroke-width="7">
+ <path d="M360 492h70v-180h-70zM345 312h100l-18-38h-65z"/>
+ <path d="M430 495h64v-125h-64zM415 370h95l-18-30h-60z"/>
+ <path d="M1170 500h88V260h-88zM1150 260h128l-26-44h-76z"/>
+ <path d="M1260 505h66V330h-66zM1245 330h95l-18-34h-60z"/>
+</g>
+<g fill="#eed19a" opacity=".85">
+ <rect x="383" y="335" width="22" height="28"/><rect x="383" y="390" width="22" height="28"/>
+ <rect x="1198" y="285" width="26" height="34"/><rect x="1198" y="350" width="26" height="34"/>
+ <rect x="1280" y="350" width="22" height="30"/>
+</g>
+<g transform="translate(680 620)">
+ <ellipse cx="90" cy="100" rx="145" ry="26" fill="#0b3347" opacity=".4"/>
+ <path d="M0 22h180l-18 106H18z" fill="#8b4c24" stroke="#4c321f" stroke-width="12"/>
+ <path d="M-10 18h200v-66H-10z" fill="#a85b27" stroke="#57351e" stroke-width="12"/>
+ <path d="M-10-48h200q-12-62-100-70Q2-118-10-48z" fill="url(#gold)" stroke="#68431c" stroke-width="12"/>
+ <path d="M70-42h40v55H70z" fill="#ffe58b" stroke="#6b461b" stroke-width="8"/>
+ <path d="M90-118l-18-30 18-30 18 30zM-40-70l-15-25 15-25 15 25zM222-82l-16-28 16-28 16 28z" fill="#fff3aa" stroke="#d38c2c" stroke-width="5"/>
+ <circle cx="16" cy="-84" r="8" fill="#fff5b1"/><circle cx="162" cy="-95" r="7" fill="#fff5b1"/>
+</g>
+<g fill="#224f40">
+ <path d="M250 520h20v-120h-20zM220 405q-50-75-110-54 42-38 100 12-29-78 5-98 30 52 20 110 45-61 88-48-31 53-92 82z"/>
+ <path d="M1420 520h20V390h-20zM1395 408q-60-82-116-46 36-52 104 1-24-80 16-106 27 54 14 116 43-59 89-42-33 58-99 77z"/>
+</g>
+<rect width="1600" height="900" fill="url(#pixels)"/>
+</svg>

@@ -940,10 +940,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   let FOOD_TARGET=mobile?(lowEndDevice?760:1050):(lowEndDevice?1450:1900),MAX_CELLS=mobile?115:190;
   const POWERUP_TARGET=mobile?10:18;
   const POWERUP_TYPES=[
-    {id:'speed',icon:'SPD',name:'Turbo',color:'#52c8ff'},
-    {id:'shield',icon:'SHD',name:'Escudo',color:'#6f9dff'},
-    {id:'growth',icon:'GRW',name:'Crescimento',color:'#ffc95a'},
-    {id:'magnet',icon:'MAG',name:'Ímã',color:'#c28bff'}
+    {id:'speed',name:'Turbo',color:'#52c8ff'},
+    {id:'shield',name:'Escudo',color:'#6f9dff'},
+    {id:'growth',name:'Crescimento',color:'#ffc95a'},
+    {id:'magnet',name:'Ímã',color:'#c28bff'}
   ];
   let foodSpawnIndex=1+Math.floor(Math.random()*250000),powerupSpawnIndex=1+Math.floor(Math.random()*90000);
   const foodOffsetX=Math.random(),foodOffsetY=Math.random(),powerupOffsetX=Math.random(),powerupOffsetY=Math.random();
@@ -1072,7 +1072,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(active){icon.textContent=active.icon;title.textContent=active.title;timer.textContent='Termina em '+formatClock(active.end-hourPhase)+' · '+active.hint;}
       else{
         const upcoming=WORLD_EVENTS.find(e=>e.start>hourPhase)||WORLD_EVENTS[0],remaining=upcoming.start>hourPhase?upcoming.start-hourPhase:HOUR-hourPhase+upcoming.start;
-        icon.textContent=nextTheme==='dark'?'NIGHT':'START';title.textContent=nextTheme==='dark'?'NOITE':'MUNDO INICIAL';timer.textContent='Troca em '+formatClock(THEME_INTERVAL-(elapsed%THEME_INTERVAL))+' · '+upcoming.icon+' '+upcoming.title+' em '+formatClock(remaining);
+        icon.textContent=nextTheme==='dark'?'NIGHT':'START';title.textContent=nextTheme==='dark'?'NOITE':'MUNDO INICIAL';timer.textContent='Troca em '+formatClock(THEME_INTERVAL-(elapsed%THEME_INTERVAL))+' · '+upcoming.title+' em '+formatClock(remaining);
       }
       state.lastWorldUi=now;
     }
@@ -1790,12 +1790,28 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   const pelletCache=new Map();
   function pelletSprite(color){let sprite=pelletCache.get(color);if(sprite)return sprite;sprite=document.createElement('canvas');sprite.width=24;sprite.height=24;const g=sprite.getContext('2d');const grad=g.createRadialGradient(8,7,1,12,12,11);grad.addColorStop(0,'#ffffff');grad.addColorStop(.2,color);grad.addColorStop(.82,color);grad.addColorStop(1,shade(color,-48));g.fillStyle=grad;g.beginPath();g.arc(12,12,10.5,0,6.283);g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.2;g.stroke();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(8.2,7.5,2.1,0,6.283);g.fill();pelletCache.set(color,sprite);return sprite}
+  function drawPowerupSymbol(type,x,y,r){
+    ctx.save();ctx.translate(x,y);ctx.scale(r/12,r/12);
+    ctx.fillStyle='#fff8df';ctx.strokeStyle='#fff8df';ctx.lineWidth=3.2;ctx.lineJoin='miter';ctx.lineCap='square';
+    if(type==='speed'){
+      ctx.beginPath();ctx.moveTo(2,-10);ctx.lineTo(-7,1);ctx.lineTo(-1,1);ctx.lineTo(-4,10);ctx.lineTo(8,-3);ctx.lineTo(2,-3);ctx.closePath();ctx.fill();
+    }else if(type==='shield'){
+      ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(8,-6);ctx.lineTo(7,2);ctx.lineTo(4,7);ctx.lineTo(0,11);ctx.lineTo(-4,7);ctx.lineTo(-7,2);ctx.lineTo(-8,-6);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='#4a6091';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(0,7);ctx.stroke();
+    }else if(type==='growth'){
+      ctx.beginPath();for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4,rr=i%2===0?10:4,px=Math.cos(a)*rr,py=Math.sin(a)*rr;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}ctx.closePath();ctx.fill();
+    }else if(type==='magnet'){
+      ctx.beginPath();ctx.moveTo(-7,-8);ctx.lineTo(-7,2);ctx.quadraticCurveTo(-7,10,0,10);ctx.quadraticCurveTo(7,10,7,2);ctx.lineTo(7,-8);ctx.stroke();
+      ctx.fillRect(-9,-10,5,5);ctx.fillRect(4,-10,5,5);
+    }
+    ctx.restore();
+  }
   function drawPowerups(now=0){
     for(const power of state.powerups){
       const x=(power.x-state.cameraX)*state.zoom+W/2,y=(power.y-state.cameraY)*state.zoom+H/2;
       if(x<-24||x>W+24||y<-24||y>H+24)continue;
       const pulse=1+Math.sin(now*.005+power.phase)*.075,r=Math.max(8,power.r*state.zoom)*pulse;
-      ctx.save();ctx.shadowColor=power.color+'aa';ctx.shadowBlur=9;const grad=ctx.createRadialGradient(x-r*.35,y-r*.4,1,x,y,r);grad.addColorStop(0,'#ffffff');grad.addColorStop(.42,power.color);grad.addColorStop(1,shade(power.color,-35));ctx.fillStyle=grad;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.82)';ctx.lineWidth=1.3;ctx.stroke();ctx.fillStyle='#fff';ctx.font=`1000 ${Math.max(6,r*.52)}px "Press Start 2P",monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(power.icon,x,y+.4);ctx.restore();
+      ctx.save();ctx.shadowColor=power.color+'aa';ctx.shadowBlur=9;const grad=ctx.createRadialGradient(x-r*.35,y-r*.4,1,x,y,r);grad.addColorStop(0,'#ffffff');grad.addColorStop(.42,power.color);grad.addColorStop(1,shade(power.color,-35));ctx.fillStyle=grad;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.82)';ctx.lineWidth=1.3;ctx.stroke();drawPowerupSymbol(power.type,x,y,r*.78);ctx.restore();
     }
   }
   function drawFood(now=0){

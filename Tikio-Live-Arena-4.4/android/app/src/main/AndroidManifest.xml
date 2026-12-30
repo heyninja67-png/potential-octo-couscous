@@ -4,18 +4,20 @@
 
     <application
         android:allowBackup="false"
+        android:hardwareAccelerated="true"
         android:label="Tik.io"
         android:icon="@drawable/ic_tikio"
         android:roundIcon="@drawable/ic_tikio"
         android:theme="@style/AppTheme"
-        android:usesCleartextTraffic="true"
+        android:usesCleartextTraffic="false"
         android:supportsRtl="true">
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true"
+            android:hardwareAccelerated="true"
             android:screenOrientation="unspecified"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustNothing">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

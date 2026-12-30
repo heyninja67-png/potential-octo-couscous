@@ -34,32 +34,26 @@ Configure estas variáveis na área **Variables** do serviço Railway:
 | --- | --- |
 | `FISH_AUDIO_API_KEY` | Sua chave privada atual do Fish Audio |
 | `FISH_AUDIO_MODEL` | `s2.1-pro-free` |
-| `FISH_AUDIO_VOICE_ID` | O Voice ID que você escolheu no seu arquivo `.env` |
-| `ADMIN_TOKEN` | Um token aleatório longo, gerado por você |
+| `FISH_AUDIO_VOICE_ID` | O Voice ID que você escolheu |
 | `ALLOWED_ORIGINS` | `https://heyninja67-png.github.io,http://localhost:3000,http://127.0.0.1:3000` |
 
-Para gerar um token administrativo no Termux, execute:
+**Não é mais necessário criar nem informar `ADMIN_TOKEN`.** Ao conectar uma LIVE, o backend emite automaticamente uma sessão privada para o navegador do streamer. Só esse navegador pode encerrar a transmissão e usar os recursos reservados ao organizador.
 
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
+O backend já tem a URL pública padrão definida no código:
+`https://potential-octo-couscous-production-516a19e4.up.railway.app`.
+Se você trocar de serviço Railway, atualize `BACKEND_DEFAULT_URL` no frontend.
 
-Copie o resultado diretamente para a variável `ADMIN_TOKEN` no Railway. Não publique esse token nem a chave Fish Audio no GitHub. Se usar um domínio próprio para o frontend, acrescente somente a origem HTTPS exata desse domínio em `ALLOWED_ORIGINS`, separando as origens por vírgula.
+Para conectar:
 
-Depois que o backend estiver implantado:
+1. Abra o Tik.io publicado no GitHub Pages.
+2. Clique em **Conectar LIVE**.
+3. Digite o @usuário que está ao vivo e conecte.
 
-1. Copie o domínio HTTPS do serviço Railway, sem acrescentar caminhos como `/api`.
-2. Abra o Tik.io no GitHub Pages e clique em **Conectar LIVE**.
-3. Cole o domínio no campo **URL DO BACKEND (API + WEBSOCKET)** e clique em **Salvar endereço do servidor**.
-4. Informe o mesmo valor de `ADMIN_TOKEN` no campo de chave administrativa.
-5. Digite o @usuário que está ao vivo e conecte.
+Em `/api/health`, o backend deve retornar `"ok": true` e `"authMode": "public-session"`. Em `/api/fish-audio/status`, o campo `"configured"` deve ser `true` quando a chave Fish Audio estiver configurada.
 
-A URL do backend é salva somente no armazenamento local desse navegador. O token administrativo é informado no painel e não é incorporado ao frontend.
-
-Para conferir o serviço, abra `https://SEU-DOMINIO-DO-BACKEND/api/health`: a resposta deve indicar `"ok": true` e `"authMode": "token"`. Em `/api/fish-audio/status`, o campo `"configured"` deve ser `true` quando a chave Fish Audio estiver configurada. O jogo converte automaticamente a URL HTTPS do backend em WSS para receber comentários, presentes e estados da LIVE.
+**Limite atual:** o backend mantém uma conexão TikTok LIVE compartilhada por vez. Qualquer streamer pode usá-la quando estiver livre; transmissões simultâneas de vários criadores exigem uma arquitetura multi-sessão separada.
 
 **Importante:** o GitHub Pages sozinho permite abrir o jogo e usar a demonstração offline, mas não mantém a conexão TikTok LIVE nem gera áudio. Essas funções dependem do backend Node.js estar online.
-
 
 
 ## Atualização 4.5 — AURA, kill leader e interface revisada

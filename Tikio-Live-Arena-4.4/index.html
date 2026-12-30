@@ -902,7 +902,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const ADMIN_TOKEN_KEY='tikio.ownerAdminToken';
   const BACKEND_DEFAULT_URL='https://potential-octo-couscous-production-516a19e4.up.railway.app';
   let backendBaseUrl=BACKEND_DEFAULT_URL;
-  try{const savedBackendUrl=localStorage.getItem(BACKEND_URL_KEY)||'';if(savedBackendUrl)backendBaseUrl=new URL(savedBackendUrl).origin}catch{backendBaseUrl=BACKEND_DEFAULT_URL}
+  try{localStorage.setItem(BACKEND_URL_KEY,BACKEND_DEFAULT_URL)}catch{}
   $('backendUrl').value=backendBaseUrl;
   try{const token=localStorage.getItem(ADMIN_TOKEN_KEY)||'';if(token){$('adminToken').value=token;$('rememberAdminToken').checked=true}}catch{}
   $('rememberAdminToken').addEventListener('change',()=>{if($('rememberAdminToken').checked&&$('adminToken').value.trim())localStorage.setItem(ADMIN_TOKEN_KEY,$('adminToken').value.trim());else localStorage.removeItem(ADMIN_TOKEN_KEY)});
@@ -2034,7 +2034,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     try{const r=await fetch(apiUrl('/api/health'),{cache:'no-store'});if(!r.ok)throw new Error('Servidor indisponível');const data=await r.json();serverAuthMode=data.authMode||'unknown';
       $('adminTokenWrap').classList.toggle('hidden',serverAuthMode==='local');
       if(serverAuthMode==='local'){dot.className='status-dot ok';label.textContent='Servidor local conectado. Você pode usar o identificador sem chave administrativa.'}
-      else if(serverAuthMode==='token'){dot.className='status-dot ok';label.textContent='Servidor online. Informe a ADMIN_TOKEN configurada na hospedagem.'}
+      else if(serverAuthMode==='token'){dot.className='status-dot ok';label.textContent='Servidor online. A chave do organizador é necessária somente para iniciar ou encerrar a LIVE.'}
       else{dot.className='status-dot bad';label.textContent='Servidor remoto sem ADMIN_TOKEN. Configure essa variável no painel da hospedagem.'}
       if(data.status&&data.status!=='idle')setLiveStatus(data.status,data.username||data.identifier||'');
       if(data.viewers!=null)updateAudienceCount(data.viewers);
@@ -2056,7 +2056,11 @@ document.addEventListener('DOMContentLoaded',()=>{
       btn.textContent='Conectando LIVE...';$('serverStatusText').textContent='Canal pronto. Procurando a LIVE de '+raw+'...';
       const headers={'Content-Type':'application/json'};if($('adminToken').value.trim())headers['x-admin-token']=$('adminToken').value.trim();
       const r=await fetch(apiUrl('/api/live/connect'),{method:'POST',headers,body:JSON.stringify({identifier:raw,identifierType:'username'})});
-      let data={};try{data=await r.json()}catch{}if(!r.ok)throw new Error(data.error||'Não foi possível conectar à live.');
+      let data={};try{data=await r.json()}catch{}
+      if(!r.ok){
+        if(r.status===401){try{localStorage.removeItem(ADMIN_TOKEN_KEY)}catch{};$('adminToken').value='';$('rememberAdminToken').checked=false}
+        throw new Error(data.error||'Não foi possível conectar à live.');
+      }
       state.started=true;startMatchClock(true);state.demo=false;$('connectModal').classList.add('hidden');
       setLiveStatus(data.status||'connected',data.username||raw);
       $('serverDot').className='status-dot ok';$('serverStatusText').textContent='Conectado à LIVE de '+(data.username?'@'+data.username.replace(/^@/,''):raw)+'. Carregando comentários recentes...';

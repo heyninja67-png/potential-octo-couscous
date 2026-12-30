@@ -18,6 +18,11 @@ import okhttp3.WebSocket;
 import okhttp3.WebSocketListener;
 
 public final class BackendClient {
+    public interface SpeechCallback {
+        void onAudio(byte[] audio);
+        void onError(String message);
+    }
+
     public interface Listener {
         void onConnected(String username);
         void onDisconnected();
@@ -154,6 +159,55 @@ public final class BackendClient {
         } catch (JSONException error) {
             listener.onError("O servidor enviou um evento em formato inválido.");
         }
+    }
+
+    public void generateSpeech(String text, String voiceId, SpeechCallback callback) {
+        String token = ownerToken;
+        if (token == null || token.isEmpty()) {
+            callback.onError("Conecte sua LIVE pelo aplicativo para liberar o narrador.");
+            return;
+        }
+        JSONObject payload = new JSONObject();
+        try {
+            payload.put("text", text == null ? "" : text.trim());
+            payload.put("voiceId", voiceId == null ? "" : voiceId.trim());
+        } catch (JSONException error) {
+            callback.onError("Não foi possível preparar a narração.");
+            return;
+        }
+
+        Request request = new Request.Builder()
+                .url(BuildConfig.TIKIO_BACKEND_URL + "/api/fish-audio/speech")
+                .header("X-Live-Owner-Token", token)
+                .post(RequestBody.create(JSON, payload.toString()))
+                .build();
+
+        http.newCall(request).enqueue(new Callback() {
+            @Override
+            public void onFailure(Call call, IOException error) {
+                callback.onError("Falha ao solicitar a voz: " + safeMessage(error));
+            }
+
+            @Override
+            public void onResponse(Call call, Response response) {
+                try (Response closeable = response) {
+                    if (!closeable.isSuccessful()) {
+                        String raw = closeable.body() == null ? "{}" : closeable.body().string();
+                        JSONObject data = new JSONObject(raw);
+                        callback.onError(data.optString("error", "Fish Audio não conseguiu gerar a narração."));
+                        return;
+                    }
+                    byte[] audio = closeable.body() == null ? new byte[0] : closeable.body().bytes();
+                    if (audio.length == 0) {
+                        callback.onError("O Fish Audio retornou um áudio vazio.");
+                        return;
+                    }
+                    callback.onAudio(audio);
+                } catch (Exception error) {
+                    callback.onError("Resposta de áudio inválida: " + safeMessage(error));
+                }
+            }
+        });
     }
 
     public void disconnectLive() {

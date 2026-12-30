@@ -19,6 +19,7 @@ import android.view.View;
 import android.view.ViewOutlineProvider;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
@@ -33,9 +34,12 @@ import android.opengl.GLSurfaceView;
 import org.json.JSONObject;
 
 import java.io.InputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -51,6 +55,7 @@ public final class MainActivity extends Activity {
     private static final int CYAN = Color.rgb(20, 158, 209);
     private static final int BORDER = Color.rgb(220, 229, 236);
     private static final String BACKEND = BuildConfig.TIKIO_BACKEND_URL;
+    private static final String DEFAULT_FISH_VOICE = "f3282a1dd177420b852d24169e398d31";
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService imageExecutor = Executors.newFixedThreadPool(3);
@@ -92,6 +97,7 @@ public final class MainActivity extends Activity {
     private Button musicButton;
     private Button drawerButton;
     private TextView statusLine;
+    private TextView voiceStatus;
     private MiniMapView miniMap;
 
     private boolean liveConnected;
@@ -107,6 +113,10 @@ public final class MainActivity extends Activity {
     private String lastWorldEvent = "";
     private String currentUsername = "";
     private MediaPlayer musicPlayer;
+    private MediaPlayer narrationPlayer;
+    private final ArrayDeque<String> narrationQueue = new ArrayDeque<>();
+    private boolean speechGenerating;
+    private String fishVoiceId = DEFAULT_FISH_VOICE;
 
     private final Runnable hudTicker = new Runnable() {
         @Override public void run() {
@@ -474,6 +484,8 @@ public final class MainActivity extends Activity {
                     liveConnected = false;
                     liveConnecting = false;
                     currentUsername = "";
+                    synchronized (narrationQueue) { narrationQueue.clear(); }
+                    stopNarration();
                     updateLiveBadge("●  AGUARDANDO LIVE", Color.rgb(163, 39, 78));
                     Toast.makeText(MainActivity.this, "Transmissão desconectada.", Toast.LENGTH_SHORT).show();
                 });
@@ -507,12 +519,21 @@ public final class MainActivity extends Activity {
                 mainHandler.post(() -> viewerStat.setText(viewers + " ASSISTINDO"));
             }
             @Override public void onEvent(JSONObject event) {
+                int playersBefore = renderer.getPlayerCount();
                 renderer.acceptEvent(event);
+                int playersAfter = renderer.getPlayerCount();
                 mainHandler.post(() -> {
                     String type = event.optString("type", "");
                     String name = event.optString("username", "Espectador");
-                    if ("gift".equals(type)) addFeed("🎁", name + " enviou " + event.optString("gift", event.optString("giftName", "um presente")), "Presente recebido");
-                    else addFeed("💬", name + " comentou", event.optString("text", "Comentário recebido"));
+                    if ("gift".equals(type)) {
+                        String gift = event.optString("gift", event.optString("giftName", "um presente"));
+                        addFeed("🎁", name + " enviou " + gift, "Presente recebido");
+                        enqueueNarration(name + " enviou " + gift + "!");
+                    } else {
+                        String comment = event.optString("text", "Comentário recebido");
+                        addFeed("💬", name + " comentou", comment);
+                        if (playersAfter > playersBefore) enqueueNarration(name + " entrou na arena!");
+                    }
                     updateHud();
                 });
             }
@@ -660,7 +681,7 @@ public final class MainActivity extends Activity {
         content.addView(volume);
 
         TextView effectsLabel = new TextView(this);
-        effectsLabel.setText("Volume dos efeitos: " + Math.round(effectsVolume * 100) + "%");
+        effectsLabel.setText("Volume dos efeitos e narrador: " + Math.round(effectsVolume * 100) + "%");
         effectsLabel.setTextColor(MUTED);
         content.addView(effectsLabel);
         SeekBar effects = new SeekBar(this);
@@ -668,12 +689,79 @@ public final class MainActivity extends Activity {
         effects.setProgress(Math.round(effectsVolume * 100));
         content.addView(effects);
 
-        TextView voiceInfo = new TextView(this);
-        voiceInfo.setText("NARRADOR FISH AUDIO\nA voz e a chave Fish Audio continuam protegidas no servidor. O narrador será ativado na próxima etapa de integração nativa.");
-        voiceInfo.setTextColor(MUTED);
-        voiceInfo.setTextSize(10);
-        voiceInfo.setPadding(0, dp(10), 0, 0);
-        content.addView(voiceInfo);
+        TextView voiceTitle = new TextView(this);
+        voiceTitle.setText("NARRADOR FISH AUDIO · PORTUGUÊS BRASILEIRO");
+        voiceTitle.setTextColor(INK);
+        voiceTitle.setTextSize(10);
+        voiceTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        voiceTitle.setPadding(0, dp(12), 0, dp(4));
+        content.addView(voiceTitle);
+
+        EditText voiceInput = new EditText(this);
+        voiceInput.setSingleLine(true);
+        voiceInput.setText(fishVoiceId);
+        voiceInput.setHint("Voice ID do Fish Audio");
+        voiceInput.setTextColor(INK);
+        voiceInput.setTextSize(10);
+        voiceInput.setInputType(InputType.TYPE_CLASS_TEXT);
+        content.addView(voiceInput);
+
+        CheckBox narratorToggle = new CheckBox(this);
+        narratorToggle.setText("Narrar entradas e presentes recebidos na LIVE");
+        narratorToggle.setTextColor(INK);
+        narratorToggle.setTextSize(10);
+        narratorToggle.setChecked(narratorEnabled);
+        content.addView(narratorToggle);
+
+        voiceStatus = new TextView(this);
+        voiceStatus.setText("A chave Fish Audio fica protegida no servidor. Conecte uma LIVE para testar a voz.");
+        voiceStatus.setTextColor(MUTED);
+        voiceStatus.setTextSize(9);
+        voiceStatus.setPadding(0, dp(5), 0, dp(6));
+        content.addView(voiceStatus);
+
+        LinearLayout voiceButtons = new LinearLayout(this);
+        voiceButtons.setOrientation(LinearLayout.HORIZONTAL);
+        Button saveVoice = makeDialogButton("SALVAR VOZ");
+        Button testVoice = makeDialogButton("TESTAR NARRADOR");
+        voiceButtons.addView(saveVoice, new LinearLayout.LayoutParams(0, dp(40), 1f));
+        LinearLayout.LayoutParams testParams = new LinearLayout.LayoutParams(0, dp(40), 1f);
+        testParams.leftMargin = dp(6);
+        voiceButtons.addView(testVoice, testParams);
+        content.addView(voiceButtons);
+
+        saveVoice.setOnClickListener(v -> {
+            String entered = voiceInput.getText().toString().trim();
+            if (!entered.matches("[A-Za-z0-9_-]{20,80}")) {
+                voiceInput.setError("Voice ID inválido");
+                return;
+            }
+            fishVoiceId = entered;
+            voiceStatus.setText("Voice ID salvo nesta sessão do aplicativo.");
+        });
+        testVoice.setOnClickListener(v -> {
+            String entered = voiceInput.getText().toString().trim();
+            if (!entered.matches("[A-Za-z0-9_-]{20,80}")) {
+                voiceInput.setError("Voice ID inválido");
+                return;
+            }
+            fishVoiceId = entered;
+            enqueueNarration("Olá! Este é o narrador do Tik.io.");
+            if (!liveConnected) voiceStatus.setText("Conecte uma LIVE pelo aplicativo para autorizar o teste de voz.");
+            else voiceStatus.setText("Solicitando áudio ao Fish Audio...");
+        });
+        narratorToggle.setOnCheckedChangeListener((button, checked) -> {
+            narratorEnabled = checked;
+            if (!checked) {
+                synchronized (narrationQueue) { narrationQueue.clear(); }
+                stopNarration();
+                voiceStatus.setText("Narrador desativado.");
+            } else if (!liveConnected) {
+                voiceStatus.setText("Narrador ativado. Conecte sua LIVE para começar.");
+            } else {
+                voiceStatus.setText("Narrador ativado para entradas e presentes.");
+            }
+        });
 
         volume.setOnSeekBarChangeListener(new SimpleSeekListener() {
             @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -685,7 +773,8 @@ public final class MainActivity extends Activity {
         effects.setOnSeekBarChangeListener(new SimpleSeekListener() {
             @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 effectsVolume = progress / 100f;
-                effectsLabel.setText("Volume dos efeitos: " + progress + "%");
+                if (narrationPlayer != null) narrationPlayer.setVolume(effectsVolume, effectsVolume);
+                effectsLabel.setText("Volume dos efeitos e narrador: " + progress + "%");
             }
         });
         track.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
@@ -700,6 +789,105 @@ public final class MainActivity extends Activity {
                 .setPositiveButton("FECHAR", null)
                 .setNeutralButton(musicEnabled ? "PAUSAR TRILHA" : "TOCAR TRILHA", (d, which) -> toggleMusic())
                 .show();
+    }
+
+    private Button makeDialogButton(String text) {
+        Button button = new Button(this);
+        button.setText(text);
+        button.setTextSize(9);
+        button.setAllCaps(false);
+        button.setTextColor(INK);
+        button.setBackground(panelBackground(Color.rgb(238, 246, 250), dp(9)));
+        return button;
+    }
+
+    private void enqueueNarration(String text) {
+        if (!narratorEnabled || text == null || text.trim().isEmpty()) return;
+        synchronized (narrationQueue) {
+            if (narrationQueue.size() >= 10) narrationQueue.removeFirst();
+            narrationQueue.addLast(text.trim().substring(0, Math.min(220, text.trim().length())));
+        }
+        drainNarrationQueue();
+    }
+
+    private void drainNarrationQueue() {
+        if (!narratorEnabled || !liveConnected || speechGenerating) return;
+        if (narrationPlayer != null && narrationPlayer.isPlaying()) return;
+        String next;
+        synchronized (narrationQueue) {
+            next = narrationQueue.pollFirst();
+        }
+        if (next == null || backend == null) return;
+        speechGenerating = true;
+        backend.generateSpeech(next, fishVoiceId, new BackendClient.SpeechCallback() {
+            @Override public void onAudio(byte[] audio) {
+                mainHandler.post(() -> saveAndPlayNarration(audio));
+            }
+            @Override public void onError(String message) {
+                mainHandler.post(() -> {
+                    speechGenerating = false;
+                    if (voiceStatus != null) voiceStatus.setText(message);
+                    drainNarrationQueue();
+                });
+            }
+        });
+    }
+
+    private void saveAndPlayNarration(byte[] audio) {
+        imageExecutor.execute(() -> {
+            File output = new File(getCacheDir(), "tikio-narrator.mp3");
+            try (FileOutputStream stream = new FileOutputStream(output)) {
+                stream.write(audio);
+                mainHandler.post(() -> {
+                    speechGenerating = false;
+                    try {
+                        if (narrationPlayer != null) {
+                            narrationPlayer.release();
+                            narrationPlayer = null;
+                        }
+                        narrationPlayer = new MediaPlayer();
+                        narrationPlayer.setDataSource(output.getAbsolutePath());
+                        narrationPlayer.setVolume(effectsVolume, effectsVolume);
+                        narrationPlayer.setOnCompletionListener(player -> {
+                            player.release();
+                            narrationPlayer = null;
+                            drainNarrationQueue();
+                        });
+                        narrationPlayer.setOnErrorListener((player, what, extra) -> {
+                            player.release();
+                            narrationPlayer = null;
+                            drainNarrationQueue();
+                            return true;
+                        });
+                        narrationPlayer.setOnPreparedListener(MediaPlayer::start);
+                        narrationPlayer.prepareAsync();
+                        if (voiceStatus != null) voiceStatus.setText("Narrador tocando.");
+                    } catch (Exception error) {
+                        if (voiceStatus != null) voiceStatus.setText("Não foi possível reproduzir a narração.");
+                        if (narrationPlayer != null) {
+                            narrationPlayer.release();
+                            narrationPlayer = null;
+                        }
+                        drainNarrationQueue();
+                    }
+                });
+            } catch (Exception error) {
+                mainHandler.post(() -> {
+                    speechGenerating = false;
+                    if (voiceStatus != null) voiceStatus.setText("Não foi possível salvar o áudio recebido.");
+                    drainNarrationQueue();
+                });
+            }
+        });
+    }
+
+    private void stopNarration() {
+        speechGenerating = false;
+        if (narrationPlayer != null) {
+            try { narrationPlayer.stop(); } catch (Exception ignored) { }
+            narrationPlayer.release();
+            narrationPlayer = null;
+        }
     }
 
     private void toggleMusic() {
@@ -1094,6 +1282,7 @@ public final class MainActivity extends Activity {
             musicPlayer.release();
             musicPlayer = null;
         }
+        stopNarration();
         imageExecutor.shutdownNow();
         super.onDestroy();
     }

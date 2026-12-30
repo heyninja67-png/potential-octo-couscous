@@ -812,7 +812,7 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
 <div class="arena-vignette" aria-hidden="true"></div>
 <div class="event-atmosphere" id="eventAtmosphere" aria-hidden="true"></div>
 <header class="topbar">
-  <div class="brand"><div class="brand-mark">T</div><div class="brand-name">Tik.io</div></div>
+  <div class="brand"><div class="brand-mark" aria-label="TikTok"><svg class="tiktok-logo" viewBox="0 0 256 256" role="img" aria-label="TikTok"><path fill="#25F4EE" transform="translate(-5 0)" d="M150 28h34c3 24 17 42 42 48v34c-17-1-32-7-45-17v78c0 40-26 65-65 65-33 0-59-22-59-54 0-35 28-58 65-58 6 0 12 1 18 3v36c-5-3-11-5-17-5-16 0-29 9-29 24 0 13 10 22 24 22 18 0 32-12 32-34z"/><path fill="#FE2C55" transform="translate(5 0)" d="M150 28h34c3 24 17 42 42 48v34c-17-1-32-7-45-17v78c0 40-26 65-65 65-33 0-59-22-59-54 0-35 28-58 65-58 6 0 12 1 18 3v36c-5-3-11-5-17-5-16 0-29 9-29 24 0 13 10 22 24 22 18 0 32-12 32-34z"/><path fill="#fff" d="M150 28h34c3 24 17 42 42 48v34c-17-1-32-7-45-17v78c0 40-26 65-65 65-33 0-59-22-59-54 0-35 28-58 65-58 6 0 12 1 18 3v36c-5-3-11-5-17-5-16 0-29 9-29 24 0 13 10 22 24 22 18 0 32-12 32-34z"/></svg></div><div class="brand-name">Tik.io</div></div>
   <div class="live-pill"><i class="pulse"></i><span id="liveBadgeText">AGUARDANDO LIVE</span></div>
   <div class="stats"><div class="stat"><small>Jogadores</small><strong id="cellCount">0</strong></div><div class="stat"><small>Líder</small><strong id="leaderName">—</strong></div><div class="stat stat-accent"><small>Eliminações</small><strong id="killCount">0</strong></div><div class="stat stat-food"><small>Comida ativa</small><strong id="foodCount">0</strong></div><div class="stat stat-powerups"><small>⚡ Power-ups</small><strong id="powerupCount">0</strong></div></div>
   <div class="actions">
@@ -882,14 +882,11 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
 <div class="modal hidden" id="connectModal"><div class="modal-card connect-card">
   <div class="connect-heading"><div><div class="eyebrow">PAINEL DO STREAMER</div><h2>Conectar TikTok LIVE</h2></div><span class="live-icon">● LIVE</span></div>
   <p class="modal-sub">Conecte pelo nick do criador que está AO VIVO. Assim que a conexão for confirmada, os personagens de demonstração serão removidos e só os espectadores reais entrarão ao comentar.</p>
-  <label class="input-label" for="backendUrl">URL DO BACKEND (API + WEBSOCKET)</label>
-  <input class="field" id="backendUrl" type="url" inputmode="url" placeholder="https://seu-servico.up.railway.app" autocomplete="url" spellcheck="false">
-  <div class="field-hint">No GitHub Pages, cole aqui a URL HTTPS do servidor Node.js. Ela fica salva somente neste navegador. Em localhost, deixe vazio.</div>
-  <div class="modal-actions"><button class="btn" id="saveBackendUrl" type="button">Salvar endereço do servidor</button></div>
+  <input id="backendUrl" type="hidden" value="https://potential-octo-couscous-production-516a19e4.up.railway.app"><button id="saveBackendUrl" type="button" hidden>Salvar servidor</button>
   <label class="input-label" for="liveIdentifier">NICK DE QUEM ESTÁ AO VIVO</label>
   <input class="field" id="liveIdentifier" placeholder="Digite @usuario do TikTok" autocomplete="off" spellcheck="false" autocapitalize="off">
   <div class="field-hint" id="identifierHint">Digite somente o @nick da pessoa que está transmitindo. Ex.: @nycolas</div>
-  <div id="adminTokenWrap"><label class="input-label" for="adminToken">CHAVE ADMINISTRATIVA DO SERVIDOR</label><input class="field" id="adminToken" type="password" placeholder="ADMIN_TOKEN configurado na hospedagem" autocomplete="off"><div class="field-hint">No localhost, a chave não é necessária. Em hospedagem pública, configure ADMIN_TOKEN nas variáveis do servidor.</div></div>
+  <div id="adminTokenWrap"><label class="input-label" for="adminToken">CHAVE DO DONO DA LIVE</label><input class="field" id="adminToken" type="password" placeholder="Chave configurada no servidor" autocomplete="off"><label class="remember-key-row"><input id="rememberAdminToken" type="checkbox"><span>Guardar a chave somente neste navegador</span></label><div class="field-hint">Necessária apenas para iniciar ou encerrar a transmissão. Os espectadores não precisam dela. A chave não fica gravada no código público.</div></div>
   <div class="status-line"><span class="status-dot" id="serverDot"></span><span id="serverStatusText">Verificando servidor Tik.io...</span></div>
   <div class="modal-actions"><button class="btn" id="cancelConnect">Voltar</button><button class="btn btn-main" id="doConnect">Conectar transmissão</button></div>
   <div class="modal-actions"><button class="btn btn-danger" id="disconnectLive">Desconectar transmissão</button></div>
@@ -901,12 +898,14 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
 document.addEventListener('DOMContentLoaded',()=>{
   const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d',{alpha:false});
   const BACKEND_URL_KEY='tikio.backendUrl';
-  let backendBaseUrl='';
-  try{
-    const savedBackendUrl=localStorage.getItem(BACKEND_URL_KEY)||'';
-    if(savedBackendUrl)backendBaseUrl=new URL(savedBackendUrl).origin;
-  }catch{backendBaseUrl=''}
+  const ADMIN_TOKEN_KEY='tikio.ownerAdminToken';
+  const BACKEND_DEFAULT_URL='https://potential-octo-couscous-production-516a19e4.up.railway.app';
+  let backendBaseUrl=BACKEND_DEFAULT_URL;
+  try{const savedBackendUrl=localStorage.getItem(BACKEND_URL_KEY)||'';if(savedBackendUrl)backendBaseUrl=new URL(savedBackendUrl).origin}catch{backendBaseUrl=BACKEND_DEFAULT_URL}
   $('backendUrl').value=backendBaseUrl;
+  try{const token=localStorage.getItem(ADMIN_TOKEN_KEY)||'';if(token){$('adminToken').value=token;$('rememberAdminToken').checked=true}}catch{}
+  $('rememberAdminToken').addEventListener('change',()=>{if($('rememberAdminToken').checked&&$('adminToken').value.trim())localStorage.setItem(ADMIN_TOKEN_KEY,$('adminToken').value.trim());else localStorage.removeItem(ADMIN_TOKEN_KEY)});
+  $('adminToken').addEventListener('input',()=>{if($('rememberAdminToken').checked){if($('adminToken').value.trim())localStorage.setItem(ADMIN_TOKEN_KEY,$('adminToken').value.trim());else localStorage.removeItem(ADMIN_TOKEN_KEY)}});
   function apiUrl(path){
     const base=(backendBaseUrl||location.origin).replace(/\/+$/,'');
     return base+(path.startsWith('/')?path:'/'+path);

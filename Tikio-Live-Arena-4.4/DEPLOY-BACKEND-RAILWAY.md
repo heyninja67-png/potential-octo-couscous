@@ -21,21 +21,9 @@ Na guia **Variables** do serviço, adicione:
 | `FISH_AUDIO_API_KEY` | Sua chave privada do Fish Audio |
 | `FISH_AUDIO_MODEL` | `s2.1-pro-free` |
 | `FISH_AUDIO_VOICE_ID` | O ID da voz que você decidiu usar |
-| `ADMIN_TOKEN` | Um token aleatório longo gerado por você |
 | `ALLOWED_ORIGINS` | `https://heyninja67-png.github.io` |
 
-Para gerar um token no Termux, rode:
-
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-Copie o resultado diretamente para a variável `ADMIN_TOKEN` no Railway. Não envie sua chave Fish Audio nem seu token pelo chat, não os coloque no GitHub e não os inclua no frontend.
-
-Se também for acessar o backend a partir de um frontend local, use em `ALLOWED_ORIGINS`:
-`https://heyninja67-png.github.io,http://localhost:3000,http://127.0.0.1:3000`
-
-Se usar um domínio próprio no frontend, adicione a origem HTTPS exata, sem barra no final.
+O Tik.io não exige mais `ADMIN_TOKEN`. Quando um streamer inicia uma LIVE, o backend gera um token privado de sessão e o navegador salva esse token localmente. O token não é colocado no código público.
 
 ## 3. Implantar e gerar o domínio
 
@@ -49,26 +37,25 @@ O servidor utiliza WebSocket no caminho `/ws`; a infraestrutura do Railway ofere
 
 Abra estes endereços, trocando o domínio de exemplo pelo seu:
 
-- `https://SEU-DOMINIO.up.railway.app/api/health`: deve retornar `"ok": true` e `"authMode": "token"`.
+- `https://SEU-DOMINIO.up.railway.app/api/health`: deve retornar `"ok": true` e `"authMode": "public-session"`.
 - `https://SEU-DOMINIO.up.railway.app/api/fish-audio/status`: deve retornar `"configured": true` quando a chave Fish Audio estiver correta.
 
-Se `authMode` aparecer como `misconfigured`, confira se `ADMIN_TOKEN` foi salvo no serviço e se o deploy terminou depois dessa alteração. Se `configured` for `false`, confira `FISH_AUDIO_API_KEY`.
+Se `configured` for `false`, confira se `FISH_AUDIO_API_KEY` foi salva corretamente e se o serviço foi implantado novamente.
 
 ## 5. Ligar o jogo ao servidor
 
 1. Abra o site publicado no GitHub Pages.
 2. Clique em **Conectar LIVE**.
-3. No campo **URL DO BACKEND (API + WEBSOCKET)**, cole o domínio HTTPS do Railway, sem adicionar `/api` nem `/ws`.
-4. Clique em **Salvar endereço do servidor**.
-5. Digite o mesmo `ADMIN_TOKEN` no campo de chave administrativa do painel.
-6. Informe o @usuário que está ao vivo e conecte.
+3. Digite o @usuário que está ao vivo e conecte.
 
-O endereço do backend fica salvo no armazenamento local do navegador. A URL HTTPS é convertida pelo jogo em WSS para os eventos em tempo real.
+A URL padrão do backend já está gravada no frontend. Não é necessário colar endereço nem chave administrativa. O backend entrega uma sessão privada ao navegador que iniciou a LIVE.
+
+**Limite atual:** o backend ainda opera uma conexão compartilhada por vez. Um segundo streamer recebe aviso de que a arena está ocupada até a primeira LIVE terminar.
 
 ## Observações importantes
 
 - O GitHub Pages não executa Node.js. Ele hospeda apenas o frontend e os arquivos estáticos.
 - O serviço Railway precisa continuar ativo para receber a LIVE e gerar a narração do Fish Audio.
 - A demonstração offline do jogo não depende do backend.
-- O endpoint de saúde é público; operações administrativas de conexão, desconexão e geração de voz exigem o `ADMIN_TOKEN`.
-- Não compartilhe o token administrativo. Se ele for exposto, gere outro e atualize a variável no Railway.
+- O endpoint de saúde é público; os recursos de controle da LIVE e de áudio são autorizados pela sessão privada emitida ao navegador do streamer.
+- A chave `FISH_AUDIO_API_KEY` continua privada e deve existir somente nas variáveis do backend.

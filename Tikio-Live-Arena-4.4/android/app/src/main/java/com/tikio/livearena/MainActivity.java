@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
     private static final String PREFS = "tikio-settings";
     private static final String KEY_SERVER = "server-url";
     private static final String KEY_FIRST_RUN_DONE = "first-run-done";
-    private static final String DEFAULT_SERVER_URL = "https://potential-octo-couscous-production-516a19e4.up.railway.app";
+    private static final String DEFAULT_SERVER_URL = "https://heyninja67-png.github.io/potential-octo-couscous/";
     private static final String OFFLINE_URL = "file:///android_asset/index.html";
 
     private WebView webView;

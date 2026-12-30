@@ -30,6 +30,7 @@ public class MainActivity extends Activity {
     private static final String PREFS = "tikio-settings";
     private static final String KEY_SERVER = "server-url";
     private static final String KEY_FIRST_RUN_DONE = "first-run-done";
+    private static final String DEFAULT_SERVER_URL = "https://potential-octo-couscous-production-516a19e4.up.railway.app";
     private static final String OFFLINE_URL = "file:///android_asset/index.html";
 
     private WebView webView;
@@ -43,13 +44,9 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         preferences = getSharedPreferences(PREFS, MODE_PRIVATE);
         buildScreen();
-        String saved = preferences.getString(KEY_SERVER, "").trim();
-        if (saved.isEmpty()) {
-            loadOfflineDemo();
-            if (!preferences.getBoolean(KEY_FIRST_RUN_DONE, false)) showFirstRunDialog();
-        } else {
-            loadServer(saved);
-        }
+        String saved = preferences.getString(KEY_SERVER, DEFAULT_SERVER_URL).trim();
+        if (saved.isEmpty()) saved = DEFAULT_SERVER_URL;
+        loadServer(saved);
     }
 
     private int dp(float value) {
@@ -234,13 +231,13 @@ public class MainActivity extends Activity {
     private void showServerDialog() {
         EditText input = new EditText(this);
         input.setSingleLine(true);
-        input.setText(preferences.getString(KEY_SERVER, "http://127.0.0.1:3000"));
+        input.setText(preferences.getString(KEY_SERVER, DEFAULT_SERVER_URL));
         input.setHint("https://seu-servidor.com");
         input.setTextSize(14);
         input.setPadding(dp(12), dp(10), dp(12), dp(10));
         new AlertDialog.Builder(this)
                 .setTitle("Endereço do servidor")
-                .setMessage("Use http://127.0.0.1:3000 se o Node.js estiver rodando neste celular pelo Termux. Para acesso externo, prefira HTTPS.")
+                .setMessage("O endereço público do backend já vem configurado. Altere somente se você tiver outro servidor Tik.io.")
                 .setView(input)
                 .setPositiveButton("Conectar", (dialog, which) -> saveAndLoadServer(input.getText().toString()))
                 .setNeutralButton("Modo offline", (dialog, which) -> {

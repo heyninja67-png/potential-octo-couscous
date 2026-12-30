@@ -1,4 +1,4 @@
-name: Tik.io 4.5 - Build APK and source ZIP
+name: Tik.io 4.6 - Optimized WebView APK and source ZIP
 
 on:
   workflow_dispatch:
@@ -6,6 +6,9 @@ on:
     branches: [main, master]
     paths:
       - 'Tikio-Live-Arena-4.4/android/**'
+      - 'Tikio-Live-Arena-4.4/index.html'
+      - 'Tikio-Live-Arena-4.4/retro.css'
+      - 'Tikio-Live-Arena-4.4/assets/**'
       - 'Tikio-Live-Arena-4.4/server.mjs'
       - 'Tikio-Live-Arena-4.4/package.json'
       - 'Tikio-Live-Arena-4.4/package-lock.json'
@@ -15,14 +18,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: tikio-android-build
+  group: tikio-webview-android-build
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Validate, build Android APK and package source
+    name: Validate and build optimized WebView APK
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: Tikio-Live-Arena-4.4
@@ -52,30 +55,48 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Validate server and browser JavaScript
+      - name: Validate web and backend JavaScript
         run: |
           node --check server.mjs
           python3 scripts/check-inline-js.py
 
-      - name: Build debug and release APKs
+      - name: Sync current site into offline WebView bundle
+        run: |
+          mkdir -p android/app/src/main/assets/assets
+          cp index.html android/app/src/main/assets/index.html
+          cp retro.css android/app/src/main/assets/retro.css
+          rsync -a --delete assets/ android/app/src/main/assets/assets/
+
+      - name: Verify optimized WebView wrapper settings
+        working-directory: Tikio-Live-Arena-4.4/android
+        run: |
+          grep -q 'setJavaScriptEnabled(true)' app/src/main/java/com/tikio/livearena/MainActivity.java
+          grep -q 'setLayerType(View.LAYER_TYPE_HARDWARE' app/src/main/java/com/tikio/livearena/MainActivity.java
+          grep -q 'MIXED_CONTENT_NEVER_ALLOW' app/src/main/java/com/tikio/livearena/MainActivity.java
+          if grep -R -n 'com.tikio.livearena.ArenaRenderer' app/src/main/java; then
+            echo "The Android wrapper must use the website, not the abandoned native renderer."
+            exit 1
+          fi
+
+      - name: Build debug and optimized release APKs
         working-directory: Tikio-Live-Arena-4.4/android
         run: gradle --no-daemon --stacktrace clean :app:assembleDebug :app:assembleRelease
 
       - name: Package APKs and complete source
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Tikio-4.5.apk
-          cp android/app/build/outputs/apk/release/app-release-unsigned.apk dist/Tikio-4.5-release-unsigned.apk
-          zip -qr dist/Tikio-Live-Arena-4.5-Source.zip . \
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Tikio-4.6-optimized.apk
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk dist/Tikio-4.6-release-unsigned.apk
+          zip -qr dist/Tikio-4.6-Android-Source.zip . \
             -x '.git/*' 'dist/*' '**/build/*' '**/.gradle/*' 'node_modules/*' '.env'
           cd dist
-          zip -q Tikio-4.5-APK-e-Fonte.zip \
-            Tikio-4.5.apk Tikio-4.5-release-unsigned.apk Tikio-Live-Arena-4.5-Source.zip
+          zip -q Tikio-4.6-WebView-optimized-package.zip \
+            Tikio-4.6-optimized.apk Tikio-4.6-release-unsigned.apk Tikio-4.6-Android-Source.zip
 
-      - name: Upload build artifacts
+      - name: Upload optimized APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Tikio-4.5-APK-e-ZIP
+          name: Tikio-4.6-WebView-Optimized
           path: Tikio-Live-Arena-4.4/dist/*
           if-no-files-found: error
           retention-days: 30

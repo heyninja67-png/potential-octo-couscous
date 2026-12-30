@@ -19,8 +19,8 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix ".debug"
-            versionNameSuffix "-debug"
+            applicationIdSuffix ".native"
+            versionNameSuffix "-native-preview"
         }
         release {
             minifyEnabled false

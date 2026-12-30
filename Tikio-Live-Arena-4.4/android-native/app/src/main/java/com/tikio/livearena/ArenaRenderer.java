@@ -422,7 +422,7 @@ public final class ArenaRenderer implements GLSurfaceView.Renderer {
                 if ((p.bot || now > p.turnAt || noDirection || watchdog) && now > p.boostUntil) {
                     float a = randomRange(0f, (float) (Math.PI * 2));
                     p.dx = (float) Math.cos(a); p.dy = (float) Math.sin(a);
-                    p.turnAt = now + (p.bot ? randomRange(1900, 4300) : randomRange(3600, 6800));
+                    p.turnAt = now + (long) (p.bot ? randomRange(1900, 4300) : randomRange(3600, 6800));
                 }
                 float personal = now < p.powerUntil ? 1.5f : now < p.boostUntil ? 1.3f : 1f;
                 float eventBoost = "space".equals(worldEvent) ? 1.55f : "crab".equals(worldEvent) ? 1.28f :
@@ -853,7 +853,7 @@ public final class ArenaRenderer implements GLSurfaceView.Renderer {
             this.id=id;this.username=name;this.handle=handle;this.avatar=avatar;this.color=color;
             this.x=x;this.y=y;this.dx=dx;this.dy=dy;this.radius=radius;this.mass=radius*radius/4f;
             this.demo=demo;this.lastX=x;this.lastY=y;this.score=0;
-            this.turnAt=System.nanoTime()/1_000_000L+randomRange(1800,4200);
+            this.turnAt=System.nanoTime()/1_000_000L+(long)randomRange(1800,4200);
             this.lastSeen=System.nanoTime()/1_000_000L;this.lastMovedAt=this.lastSeen;
         }
     }

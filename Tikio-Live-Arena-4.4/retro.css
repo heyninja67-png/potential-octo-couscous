@@ -232,7 +232,7 @@ body.ui-hidden .world-event-pulse{width:6px!important;height:6px!important;backg
  body.ui-hidden .world-event-copy small{font-size:11px!important}
 }
 @media(max-width:390px){
- body.ui-hidden .clean-participate{width:calc(100vw - 148px)!important;max-width:calc(100vw - 148px)!important}
+ body.ui-hidden .clean-participate{width:calc(100vw - 158px)!important;max-width:calc(100vw - 158px)!important}
  body.ui-hidden .clean-global-board{width:136px!important}
  body.ui-hidden .clean-participate strong{font-size:5px!important}
 }

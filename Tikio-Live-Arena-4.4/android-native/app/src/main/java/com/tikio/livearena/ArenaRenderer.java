@@ -2,6 +2,9 @@ package com.tikio.livearena;
 
 import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
+import android.opengl.GLUtils;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 
 import org.json.JSONObject;
 
@@ -15,6 +18,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
@@ -84,6 +89,15 @@ public final class ArenaRenderer implements GLSurfaceView.Renderer {
 
     private int circleProgram;
     private int lineProgram;
+    private int textureProgram;
+    private int backgroundTexture;
+    private volatile Bitmap pendingBackground;
+    private volatile String pendingBackgroundKey = "";
+    private String requestedBackgroundKey = "";
+    private String uploadedBackgroundKey = "";
+    private boolean nightTheme;
+    private final FloatBuffer textureBuffer = ByteBuffer.allocateDirect(4 * 4 * 4)
+            .order(ByteOrder.nativeOrder()).asFloatBuffer();
     private int width = 1;
     private int height = 1;
     private long lastFrameNanos;
@@ -121,6 +135,10 @@ public final class ArenaRenderer implements GLSurfaceView.Renderer {
         GLES20.glClearColor(0.975f, 0.982f, 0.986f, 1f);
         GLES20.glEnable(GLES20.GL_BLEND);
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
+        textureProgram = createProgram(
+                "attribute vec2 aPosition;attribute vec2 aUv;varying vec2 vUv;void main(){gl_Position=vec4(aPosition,0.0,1.0);vUv=aUv;}",
+                "precision mediump float;uniform sampler2D uTexture;varying vec2 vUv;void main(){gl_FragColor=texture2D(uTexture,vUv);}"
+        );
         circleProgram = createProgram(
                 "attribute vec2 aPosition; attribute vec2 aLocal; varying vec2 vLocal; " +
                 "void main(){gl_Position=vec4(aPosition,0.0,1.0);vLocal=aLocal;}",
@@ -161,6 +179,7 @@ public final class ArenaRenderer implements GLSurfaceView.Renderer {
             updateCamera(dt);
             GLES20.glClearColor(backgroundRed(), backgroundGreen(), backgroundBlue(), 1f);
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
+            drawEventTexture();
             drawBackground(now / 1_000_000L);
             drawPickups(now / 1_000_000L);
             Player leader = findLeader();
@@ -599,7 +618,8 @@ public final class ArenaRenderer implements GLSurfaceView.Renderer {
         if (matchStartedAt == 0) return;
         long elapsed = Math.max(0, System.currentTimeMillis() - matchStartedAt) % 3600000L;
         long minute = elapsed / 60000L;
-        String next = "none", title = "MUNDO INICIAL", hint = "Próximo evento em " + Math.max(0, 5 - minute) + " min";
+        nightTheme = ((elapsed / 600000L) % 2L) == 1L;
+        String next = "none", title = nightTheme ? "NOITE" : "MUNDO INICIAL", hint = "Próximo evento em " + Math.max(0, 5 - minute) + " min";
         long end = 0;
         if (minute >= 5 && minute < 10) { next = "crab"; title = "EVENTO DA PRAIA"; hint = "Maré turbo + crescimento extra"; end = 600000L; }
         else if (minute >= 10 && minute < 15) { next = "tacos"; title = "ESTÁ CHOVENDO TACOS"; hint = "Chuva de tacos e energia"; end = 900000L; }
@@ -824,9 +844,103 @@ public final class ArenaRenderer implements GLSurfaceView.Renderer {
 
     private void drawLeaderCrown(Player p, long now) { }
 
-    private float backgroundRed() { return "space".equals(worldEvent) ? 0.035f : "crab".equals(worldEvent) ? 0.86f : "rainbow".equals(worldEvent) ? 0.96f : "treasure".equals(worldEvent) ? 0.99f : 0.975f; }
-    private float backgroundGreen() { return "space".equals(worldEvent) ? 0.05f : "crab".equals(worldEvent) ? 0.96f : "rainbow".equals(worldEvent) ? 0.93f : "treasure".equals(worldEvent) ? 0.95f : 0.982f; }
-    private float backgroundBlue() { return "space".equals(worldEvent) ? 0.14f : "crab".equals(worldEvent) ? 0.96f : "rainbow".equals(worldEvent) ? 1f : "treasure".equals(worldEvent) ? 0.83f : 0.986f; }
+    private float backgroundRed() { return "space".equals(worldEvent) ? 0.035f : nightTheme && "none".equals(worldEvent) ? 0.04f : "crab".equals(worldEvent) ? 0.86f : "rainbow".equals(worldEvent) ? 0.96f : "treasure".equals(worldEvent) ? 0.99f : 0.975f; }
+    private float backgroundGreen() { return "space".equals(worldEvent) ? 0.05f : nightTheme && "none".equals(worldEvent) ? 0.07f : "crab".equals(worldEvent) ? 0.96f : "rainbow".equals(worldEvent) ? 0.93f : "treasure".equals(worldEvent) ? 0.95f : 0.982f; }
+    private float backgroundBlue() { return "space".equals(worldEvent) ? 0.14f : nightTheme && "none".equals(worldEvent) ? 0.12f : "crab".equals(worldEvent) ? 0.96f : "rainbow".equals(worldEvent) ? 1f : "treasure".equals(worldEvent) ? 0.83f : 0.986f; }
+
+    private String backgroundAssetForEvent() {
+        if ("crab".equals(worldEvent)) return "event-beach.webp";
+        if ("space".equals(worldEvent)) return "event-galaxy.webp";
+        if ("rainbow".equals(worldEvent)) return "event-rainbow.webp";
+        if ("none".equals(worldEvent) && nightTheme) return "event-night.webp";
+        return "";
+    }
+
+    private void drawEventTexture() {
+        String asset = backgroundAssetForEvent();
+        String key = asset.isEmpty() ? "none" : asset;
+        if (!key.equals(requestedBackgroundKey)) {
+            requestedBackgroundKey = key;
+            uploadedBackgroundKey = "";
+            if (backgroundTexture != 0) {
+                GLES20.glDeleteTextures(1, new int[]{backgroundTexture}, 0);
+                backgroundTexture = 0;
+            }
+            if (!asset.isEmpty()) loadBackground(asset, key);
+        }
+        Bitmap ready = pendingBackground;
+        if (ready != null && key.equals(pendingBackgroundKey)) {
+            int[] textures = new int[1];
+            GLES20.glGenTextures(1, textures, 0);
+            backgroundTexture = textures[0];
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, backgroundTexture);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
+            GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, ready, 0);
+            ready.recycle();
+            pendingBackground = null;
+            uploadedBackgroundKey = key;
+        }
+        if (backgroundTexture == 0 || !key.equals(uploadedBackgroundKey)) return;
+
+        textureBuffer.position(0);
+        textureBuffer.put(-1f).put(-1f).put(0f).put(1f);
+        textureBuffer.put(1f).put(-1f).put(1f).put(1f);
+        textureBuffer.put(-1f).put(1f).put(0f).put(0f);
+        textureBuffer.put(1f).put(1f).put(1f).put(0f);
+        textureBuffer.position(0);
+        GLES20.glUseProgram(textureProgram);
+        int pos = GLES20.glGetAttribLocation(textureProgram, "aPosition");
+        int uv = GLES20.glGetAttribLocation(textureProgram, "aUv");
+        GLES20.glEnableVertexAttribArray(pos);
+        GLES20.glEnableVertexAttribArray(uv);
+        GLES20.glVertexAttribPointer(pos, 2, GLES20.GL_FLOAT, false, 16, textureBuffer);
+        textureBuffer.position(2);
+        GLES20.glVertexAttribPointer(uv, 2, GLES20.GL_FLOAT, false, 16, textureBuffer);
+        textureBuffer.position(0);
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, backgroundTexture);
+        GLES20.glUniform1i(GLES20.glGetUniformLocation(textureProgram, "uTexture"), 0);
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+        GLES20.glDisableVertexAttribArray(pos);
+        GLES20.glDisableVertexAttribArray(uv);
+    }
+
+    private void loadBackground(String asset, String key) {
+        Thread worker = new Thread(() -> {
+            Bitmap bitmap = null;
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL(BuildConfig.TIKIO_BACKEND_URL + "/assets/" + asset);
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setConnectTimeout(8000);
+                connection.setReadTimeout(8000);
+                connection.setInstanceFollowRedirects(true);
+                try (java.io.InputStream input = connection.getInputStream()) {
+                    bitmap = BitmapFactory.decodeStream(input);
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+            if (bitmap != null) {
+                synchronized (lock) {
+                    if (key.equals(requestedBackgroundKey)) {
+                        Bitmap old = pendingBackground;
+                        pendingBackground = bitmap;
+                        pendingBackgroundKey = key;
+                        if (old != null && old != bitmap && !old.isRecycled()) old.recycle();
+                    } else {
+                        bitmap.recycle();
+                    }
+                }
+            }
+        }, "Tikio-World-Background");
+        worker.setDaemon(true);
+        worker.start();
+    }
 
     private static float toNdcX(float x) { return x * 2f / Math.max(1, currentWidth) - 1f; }
     private static float toNdcY(float y) { return 1f - y * 2f / Math.max(1, currentHeight); }

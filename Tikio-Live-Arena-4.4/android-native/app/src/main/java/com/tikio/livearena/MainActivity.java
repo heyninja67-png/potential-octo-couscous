@@ -168,14 +168,12 @@ public final class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setOrientation(LinearLayout.HORIZONTAL);
 
-        TextView mark = new TextView(this);
-        mark.setText("♪");
-        mark.setTextColor(Color.WHITE);
-        mark.setTextSize(20);
-        mark.setGravity(Gravity.CENTER);
-        mark.setTypeface(Typeface.DEFAULT_BOLD);
+        ImageView mark = new ImageView(this);
+        mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        mark.setPadding(dp(4), dp(4), dp(4), dp(4));
         mark.setBackground(panelBackground(CYAN, dp(50)));
         header.addView(mark, new LinearLayout.LayoutParams(dp(31), dp(31)));
+        loadAvatar(BACKEND + "/assets/tiktok-logo.png", mark);
 
         TextView brand = new TextView(this);
         brand.setText("Tik.io");

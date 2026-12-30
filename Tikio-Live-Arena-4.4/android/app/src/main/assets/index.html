@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#f8fafc">
-<title>Tik.io — Live Arena 4.5</title>
+<title>Tik.io — Live Arena 4.7</title>
 <style>
 :root{color-scheme:light;--ink:#172033;--muted:#64748b;--line:#dce3eb;--panel:rgba(255,255,255,.94);--blue:#149ed1;--pink:#ec4899;--gold:#d69b19;--green:#16a36a}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f8fafc;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
@@ -744,39 +744,101 @@ body.world-dark .world-event-badge.crab .world-event-copy b{color:#e8fbff!import
 body.world-dark .world-event-badge.crab .world-event-copy small{color:#b4d8e2!important}
 body.world-dark .world-event-badge.crab .world-event-pulse{background:#78d7df;box-shadow:0 0 0 4px rgba(120,215,223,.16)}
 
+
+/* Tik.io 4.5.1 — force a consistent white interface on desktop and mobile */
+:root{color-scheme:light;--ink:#172033;--muted:#64748b;--line:#dce3eb;--panel:rgba(255,255,255,.97)}
+html,body{background:#fff!important;color:#172033!important}
+body:before{display:none!important;content:none!important}
+.topbar,.brand,.live-pill,.stat,.control,.drawer,.king,.sim-panel,.audio-panel,.modal-card,
+.world-event-badge,.mini-map,.clean-global-board,.toast,.gift-alert,.kill-alert,.status-line,
+.howto,.voice-status,.fish-key-help{background:#fff!important;color:#263449!important;border-color:#dce5ec!important;box-shadow:0 5px 20px rgba(30,46,62,.10)!important}
+.topbar{background:rgba(255,255,255,.97)!important}
+.brand-name,.stat strong,.drawer-head b,.rank-info b,.feed-text b,.king-name,
+.clean-board-name,.clean-board-head,.world-event-copy b,.audio-panel-head b,
+.audio-block-title,.modal-card h1,.modal-card h2,.sim-title,.input-label,
+.gift-alert-copy strong{color:#172b3d!important;text-shadow:none!important}
+.stat small,.drawer-head span,.rank-num,.rank-info small,.feed-row small,.king-meta,
+.king-value small,.clean-board-head small,.clean-board-empty,.modal-sub,.warning,
+.sim-desc,.field-hint,.audio-block-title small,.audio-footnote,.audio-panel .input-label,
+.fish-key-help,.gift-alert-copy span{color:#64748b!important}
+.control{background:#fff!important;color:#263449!important}
+.control:hover,.tab-btn:hover,.sim-btn:hover{background:#f2f8fb!important;color:#164b65!important}
+.control.primary,.btn-main{background:#149ed1!important;border-color:#149ed1!important;color:#fff!important}
+.control.active,.tab-btn.selected{background:#e8f7fc!important;border-color:#addcec!important;color:#087ea5!important}
+.drawer-head,.rank-row,.feed-row,.audio-block,.clean-board-head{border-color:#e7edf2!important}
+.tab-btn,.sim-btn,.btn,.audio-panel-close,.feed-icon,.status-line,.voice-status,.fish-key-help{
+ background:#f4f7f9!important;color:#344256!important;border-color:#dce5ec!important}
+.clean-current-king{background:#fff7df!important;color:#896713!important;border-color:#f0dfae!important}
+.field,.audio-panel .field,.audio-panel input[type=file]{background:#fff!important;color:#172033!important;border-color:#ccd7e1!important}
+.field::placeholder,.audio-panel .field::placeholder{color:#94a3b8!important}
+.audio-panel-head{background:#fff!important;border-color:#e7edf2!important}
+.audio-panel .btn{background:#f4f7f9!important;color:#344256!important;border-color:#d5dfe7!important}
+.audio-panel .btn-main{background:#149ed1!important;color:#fff!important;border-color:#149ed1!important}
+.audio-panel a,.fish-key-help a{color:#087ea5!important}
+.toast{color:#334155!important}
+.gift-alert-copy small{color:#9b741b!important}
+.hint{background:rgba(255,255,255,.96)!important;color:#64748b!important;border-color:#dce5ec!important}
+body.world-dark .brand,body.world-dark .live-pill,body.world-dark .stat,body.world-dark .control,
+body.world-dark .drawer,body.world-dark .king,body.world-dark .sim-panel,body.world-dark .modal-card,
+body.world-dark .world-event-badge,body.world-dark .clean-global-board,body.world-dark .audio-panel{
+ background:#fff!important;color:#263449!important;border-color:#dce5ec!important;box-shadow:0 5px 20px rgba(30,46,62,.10)!important}
+body.world-dark .brand-name,body.world-dark .stat strong,body.world-dark .drawer-head b,
+body.world-dark .rank-info b,body.world-dark .king-name,body.world-dark .clean-board-name,
+body.world-dark .modal-card h1,body.world-dark .modal-card h2{color:#172b3d!important}
+body.world-dark .stat small,body.world-dark .drawer-head span,body.world-dark .rank-info small,
+body.world-dark .king-meta,body.world-dark .clean-board-head small,body.world-dark .modal-sub,
+body.world-dark .warning,body.world-dark .input-label{color:#64748b!important}
+body.world-dark .control,body.world-dark .tab-btn,body.world-dark .btn{background:#f4f7f9!important;color:#344256!important}
+body.world-dark .control.primary,body.world-dark .btn-main{background:#149ed1!important;color:#fff!important}
+body.world-dark .field{background:#fff!important;color:#172033!important;border-color:#ccd7e1!important}
+body.world-dark .audio-panel-head{background:#fff!important}
+body.world-dark .audio-panel-head b,body.world-dark .audio-block-title{color:#172b3d!important}
+body.world-dark .audio-panel .field{background:#fff!important;color:#172033!important}
+
+
+/* Tik.io 4.5.5 — fine alignment: tighten spacing and vertically center the event badge */
+@media (min-width:761px){
+  .clean-participate{top:12px;left:12px;transform:none;width:min(680px,calc(100vw - 430px));}
+  .world-event-badge{top:14px;left:calc(12px + min(680px,calc(100vw - 430px)) + 6px);right:auto;width:300px;min-width:270px;max-width:300px;min-height:64px;padding:12px 15px;gap:11px;border-radius:15px}
+  .world-event-icon{width:36px;height:36px;border-radius:11px;font-size:20px}
+  .world-event-copy b{font-size:12px;letter-spacing:.7px}
+  .world-event-copy small{font-size:10px}
+  .world-event-pulse{width:8px;height:8px}
+}
 </style>
+<link rel="stylesheet" href="retro.css?v=4.7.0">
 </head>
 <body>
 <canvas id="game" aria-label="Arena Tik.io"></canvas>
 <div class="arena-vignette" aria-hidden="true"></div>
 <div class="event-atmosphere" id="eventAtmosphere" aria-hidden="true"></div>
 <header class="topbar">
-  <div class="brand"><div class="brand-mark">T</div><div class="brand-name">Tik.io</div></div>
+  <div class="brand"><div class="brand-mark" aria-label="TikTok"><img class="tiktok-logo" src="assets/tiktok-logo.png" alt="TikTok"></div><div class="brand-name">Tik.io</div></div>
   <div class="live-pill"><i class="pulse"></i><span id="liveBadgeText">AGUARDANDO LIVE</span></div>
   <div class="stats"><div class="stat"><small>Jogadores</small><strong id="cellCount">0</strong></div><div class="stat"><small>Líder</small><strong id="leaderName">—</strong></div><div class="stat stat-accent"><small>Eliminações</small><strong id="killCount">0</strong></div><div class="stat stat-food"><small>Comida ativa</small><strong id="foodCount">0</strong></div><div class="stat stat-powerups"><small>⚡ Power-ups</small><strong id="powerupCount">0</strong></div></div>
   <div class="actions">
-    <button class="control primary" id="connectBtn">＋ Conectar LIVE</button>
-    <button class="control" id="demoLaunchBtn">▶ Demo</button>
-    <button class="control" id="pauseBtn" title="Pausar animação">Ⅱ Pausar</button>
+    <button class="control primary" id="connectBtn">CONECTAR LIVE</button>
+    <button class="control" id="demoLaunchBtn">DEMO</button>
+    <button class="control" id="pauseBtn" title="Pausar animação">PAUSAR</button>
     <button class="control" id="cameraBtn">Visão geral</button>
-    <button class="control active" id="directorToggle" aria-pressed="true" title="Alternar 30 segundos no líder e 30 segundos na visão geral">🎬 Diretor</button>
-    <button class="control" id="uiToggle" aria-pressed="false" title="Esconder toda a interface">Esconder UI</button>
-    <button class="control" id="drawerToggle">Placar</button>
-    <button class="control" id="simToggle">Teste</button>
-    <button class="control sound-control" id="soundToggle" type="button" aria-pressed="false" title="Ativar música e efeitos sonoros">♫ Música: OFF</button>
-    <button class="control" id="audioSettingsBtn" type="button">🎚 Áudio / Voz</button>
+    <button class="control active" id="directorToggle" aria-pressed="true" title="Alternar 30 segundos no líder e 30 segundos na visão geral">DIRETOR</button>
+    <button class="control" id="uiToggle" aria-pressed="false" title="Esconder toda a interface">OCULTAR UI</button>
+    <button class="control" id="drawerToggle">PLACAR</button>
+    <button class="control" id="simToggle">TESTE</button>
+    <button class="control sound-control" id="soundToggle" type="button" aria-pressed="false" title="Ativar música e efeitos sonoros">MÚSICA: OFF</button>
+    <button class="control" id="audioSettingsBtn" type="button">ÁUDIO / VOZ</button>
   </div>
 </header>
 <section class="clean-mode-hud" id="cleanModeHud" aria-live="polite">
   <div class="clean-participate"><span class="clean-live-dot"></span><div><strong>PARA PARTICIPAR, BASTA COMENTAR E VOCÊ ESTARÁ NO JOGO!</strong><small>Entre na live, comente e sua célula aparecerá na arena</small></div></div>
-  <aside class="clean-global-board"><div class="clean-board-head"><span>🏆 TOP DA LIVE</span><small><span id="cleanPlayerCount">0 jogadores</span><span id="cleanAudienceCount"></span></small></div><div id="cleanLeaderboardList" class="clean-board-list"></div><div class="clean-current-king" id="cleanCurrentKing">👑 Aguardando o primeiro líder</div></aside>
+  <aside class="clean-global-board"><div class="clean-board-head"><span>TOP DA LIVE</span><small><span id="cleanPlayerCount">0 jogadores</span><span id="cleanAudienceCount"></span></small></div><div id="cleanLeaderboardList" class="clean-board-list"></div><div class="clean-current-king" id="cleanCurrentKing">👑 Aguardando o primeiro líder</div></aside>
 </section>
 <aside class="mini-map" id="miniMap"><div class="mini-map-head"><span>ÁREA EXPLORADA</span><span id="miniMapCount">0</span></div><canvas id="miniMapCanvas" width="180" height="96" aria-label="Mapa da posição dos jogadores"></canvas></aside>
 
-<div class="world-event-badge" id="worldEventBadge" aria-live="polite"><span class="world-event-icon" id="worldEventIcon">☀️</span><span class="world-event-copy"><b id="worldEventTitle">MUNDO CLARO</b><small id="worldEventTimer">Aguardando a partida</small></span><i class="world-event-pulse"></i></div>
+<div class="world-event-badge" id="worldEventBadge" aria-live="polite"><span class="world-event-icon" id="worldEventIcon">START</span><span class="world-event-copy"><b id="worldEventTitle">MUNDO INICIAL</b><small id="worldEventTimer">Aguardando a partida</small></span><i class="world-event-pulse"></i></div>
 
-<aside class="drawer" id="drawer"><div class="drawer-head"><b>PLACAR DA LIVE</b><span id="liveStatus">OFFLINE</span></div><div class="tabs"><button class="tab-btn selected" data-tab="ranking">🏆 Ranking</button><button class="tab-btn" data-tab="feed">💬 Atividade</button></div><div class="drawer-content" id="drawerContent"></div></aside>
-<section class="sim-panel" id="simPanel"><div class="sim-title"><span>🧪 MODO DE TESTE</span><button id="closeSim" aria-label="Fechar">×</button></div><p class="sim-desc">Eventos fictícios para testar sem iniciar uma transmissão. Eles não vêm do TikTok.</p><div class="sim-grid"><button class="sim-btn" data-action="comment">💬 Comentário</button><button class="sim-btn" data-action="rose">🌹 Rosa</button><button class="sim-btn" data-action="heart">💗 Heart Me</button><button class="sim-btn" data-action="galaxy">🌌 Galaxy</button><button class="sim-btn wide" id="addBot">＋ Adicionar bot de teste</button><button class="sim-btn wide" id="clearDemo">Limpar arena</button></div></section>
+<aside class="drawer" id="drawer"><div class="drawer-head"><b>PLACAR DA LIVE</b><span id="liveStatus">OFFLINE</span></div><div class="tabs"><button class="tab-btn selected" data-tab="ranking">RANKING</button><button class="tab-btn" data-tab="feed">ATIVIDADE</button></div><div class="drawer-content" id="drawerContent"></div></aside>
+<section class="sim-panel" id="simPanel"><div class="sim-title"><span>MODO DE TESTE</span><button id="closeSim" aria-label="Fechar">×</button></div><p class="sim-desc">Eventos fictícios para testar sem iniciar uma transmissão. Eles não vêm do TikTok.</p><div class="sim-grid"><button class="sim-btn" data-action="comment">COMENTÁRIO</button><button class="sim-btn" data-action="rose">ROSA</button><button class="sim-btn" data-action="heart">HEART ME</button><button class="sim-btn" data-action="galaxy">GALAXY</button><button class="sim-btn wide" id="addBot">ADICIONAR BOT DE TESTE</button><button class="sim-btn wide" id="clearDemo">Limpar arena</button></div></section>
 <section class="audio-panel" id="audioPanel" aria-label="Configurações de música e narração">
   <div class="audio-panel-head"><div><small>PERSONALIZAR TRANSMISSÃO</small><b>Áudio & narração</b></div><button class="audio-panel-close" id="closeAudioPanel" aria-label="Fechar painel">×</button></div>
   <div class="audio-block">
@@ -787,7 +849,7 @@ body.world-dark .world-event-badge.crab .world-event-pulse{background:#78d7df;bo
       <option value="tiktokClip2">Áudio TikTok 2 · 60 segundos</option>
     </select>
     <small class="audio-footnote">Noite e Espaço usam a faixa TikTok de 60 segundos; os demais cenários usam a faixa de 30 segundos. ESTÁ CHOVENDO TACOS e CHILDHOOD GAMES usam seus próprios áudios, separados dos vídeos, e ambos repetem em loop. Toque em Música uma vez para liberar o áudio no navegador.</small>
-    <div class="modal-actions"><button class="btn btn-main" id="musicPanelToggle">▶ Tocar trilha</button></div>
+    <div class="modal-actions"><button class="btn btn-main" id="musicPanelToggle">TOCAR TRILHA</button></div>
     <div class="voice-status" id="musicStatus">Trilha pronta. Toque uma vez em Música para iniciar.</div>
     <label class="audio-range-row" for="musicVolume"><span>Volume da música</span><b id="musicVolumeValue">35%</b><input id="musicVolume" type="range" min="0" max="100" value="35" step="1"></label>
     <label class="audio-range-row" for="fxVolume"><span>Volume dos efeitos</span><b id="fxVolumeValue">70%</b><input id="fxVolume" type="range" min="0" max="100" value="70" step="1"></label>
@@ -795,7 +857,7 @@ body.world-dark .world-event-badge.crab .world-event-pulse{background:#78d7df;bo
   <div class="audio-block">
     <div class="audio-block-title"><span>🎙 NARRADOR FISH AUDIO</span><small>Português brasileiro</small></div>
     <div class="fish-voice-card">
-      <div class="fish-voice-avatar">🎙</div>
+      <div class="fish-voice-avatar">VOICE</div>
       <div class="fish-voice-copy"><b>Narrador Brooklyn — Todo Mundo Odeia o Chris</b><small>Voz da comunidade Fish Audio · predefinida no Tik.io</small></div>
       <span class="fish-voice-tag">PT-BR</span>
     </div>
@@ -809,26 +871,22 @@ body.world-dark .world-event-badge.crab .world-event-pulse{background:#78d7df;bo
     <div class="audio-footnote">O servidor usa o modelo Fish Audio S2.1 Pro Free por padrão para testes. A geração de cada fala consome a cota/limites da sua conta. Para produção, configure FISH_AUDIO_MODEL=s2.1-pro no .env.</div>
   </div>
 </section>
-<section class="king" id="kingPanel"><div class="king-crown">👑</div><div class="king-avatar" id="kingAvatar">?</div><div class="king-info"><div class="king-label">LÍDER DA LIVE</div><div class="king-name" id="kingName">Aguardando espectadores...</div><div class="king-meta" id="kingMeta">Comente na live para entrar na arena</div></div><div class="king-value"><strong id="kingScore">—</strong><small>PONTOS</small></div></section>
+<section class="king" id="kingPanel"><div class="king-crown" aria-hidden="true">TOP</div><div class="king-avatar" id="kingAvatar">?</div><div class="king-info"><div class="king-label">LÍDER DA LIVE</div><div class="king-name" id="kingName">Aguardando espectadores...</div><div class="king-meta" id="kingMeta">Comente na live para entrar na arena</div></div><div class="king-value"><strong id="kingScore">—</strong><small>PONTOS</small></div></section>
 <div class="hint">COMENTÁRIOS CONTROLAM AS CÉLULAS • PRESENTES AUMENTAM O TAMANHO</div>
 <section class="kill-alert" id="killAlert" aria-live="polite" aria-atomic="true"><span class="kill-alert-burst">✦</span><span class="kill-alert-message"><b id="killEaterName">Jogador</b> matou <b id="killVictimName">Jogador</b></span><span class="kill-alert-mark">K.O.</span></section>
 <section class="gift-alert" id="giftAlert" aria-live="polite" aria-atomic="true">
   <div class="gift-alert-avatar" id="giftAlertAvatar">?</div>
-  <div class="gift-alert-copy"><small>🎁 PRESENTE RECEBIDO NA LIVE</small><strong id="giftAlertName">Espectador</strong><span id="giftAlertDetail">enviou um presente</span></div>
-  <div class="gift-alert-art" id="giftAlertArt">🎁</div>
+  <div class="gift-alert-copy"><small>PRESENTE RECEBIDO NA LIVE</small><strong id="giftAlertName">Espectador</strong><span id="giftAlertDetail">enviou um presente</span></div>
+  <div class="gift-alert-art" id="giftAlertArt">GIFT</div>
 </section>
 <div class="toast-wrap" id="toastWrap"></div>
 <div class="modal hidden" id="connectModal"><div class="modal-card connect-card">
   <div class="connect-heading"><div><div class="eyebrow">PAINEL DO STREAMER</div><h2>Conectar TikTok LIVE</h2></div><span class="live-icon">● LIVE</span></div>
   <p class="modal-sub">Conecte pelo nick do criador que está AO VIVO. Assim que a conexão for confirmada, os personagens de demonstração serão removidos e só os espectadores reais entrarão ao comentar.</p>
-  <label class="input-label" for="backendUrl">URL DO BACKEND (API + WEBSOCKET)</label>
-  <input class="field" id="backendUrl" type="url" inputmode="url" placeholder="https://seu-servico.up.railway.app" autocomplete="url" spellcheck="false">
-  <div class="field-hint">No GitHub Pages, cole aqui a URL HTTPS do servidor Node.js. Ela fica salva somente neste navegador. Em localhost, deixe vazio.</div>
-  <div class="modal-actions"><button class="btn" id="saveBackendUrl" type="button">Salvar endereço do servidor</button></div>
+  <input id="backendUrl" type="hidden" value="https://potential-octo-couscous-production-516a19e4.up.railway.app"><button id="saveBackendUrl" type="button" hidden>Salvar servidor</button>
   <label class="input-label" for="liveIdentifier">NICK DE QUEM ESTÁ AO VIVO</label>
   <input class="field" id="liveIdentifier" placeholder="Digite @usuario do TikTok" autocomplete="off" spellcheck="false" autocapitalize="off">
   <div class="field-hint" id="identifierHint">Digite somente o @nick da pessoa que está transmitindo. Ex.: @nycolas</div>
-  <div id="adminTokenWrap"><label class="input-label" for="adminToken">CHAVE ADMINISTRATIVA DO SERVIDOR</label><input class="field" id="adminToken" type="password" placeholder="ADMIN_TOKEN configurado na hospedagem" autocomplete="off"><div class="field-hint">No localhost, a chave não é necessária. Em hospedagem pública, configure ADMIN_TOKEN nas variáveis do servidor.</div></div>
   <div class="status-line"><span class="status-dot" id="serverDot"></span><span id="serverStatusText">Verificando servidor Tik.io...</span></div>
   <div class="modal-actions"><button class="btn" id="cancelConnect">Voltar</button><button class="btn btn-main" id="doConnect">Conectar transmissão</button></div>
   <div class="modal-actions"><button class="btn btn-danger" id="disconnectLive">Desconectar transmissão</button></div>
@@ -840,11 +898,9 @@ body.world-dark .world-event-badge.crab .world-event-pulse{background:#78d7df;bo
 document.addEventListener('DOMContentLoaded',()=>{
   const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d',{alpha:false});
   const BACKEND_URL_KEY='tikio.backendUrl';
-  let backendBaseUrl='';
-  try{
-    const savedBackendUrl=localStorage.getItem(BACKEND_URL_KEY)||'';
-    if(savedBackendUrl)backendBaseUrl=new URL(savedBackendUrl).origin;
-  }catch{backendBaseUrl=''}
+  const BACKEND_DEFAULT_URL='https://potential-octo-couscous-production-516a19e4.up.railway.app';
+  let backendBaseUrl=BACKEND_DEFAULT_URL;
+  try{localStorage.setItem(BACKEND_URL_KEY,BACKEND_DEFAULT_URL)}catch{}
   $('backendUrl').value=backendBaseUrl;
   function apiUrl(path){
     const base=(backendBaseUrl||location.origin).replace(/\/+$/,'');
@@ -879,10 +935,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   let FOOD_TARGET=mobile?(lowEndDevice?760:1050):(lowEndDevice?1450:1900),MAX_CELLS=mobile?115:190;
   const POWERUP_TARGET=mobile?10:18;
   const POWERUP_TYPES=[
-    {id:'speed',icon:'⚡',name:'Turbo',color:'#52c8ff'},
-    {id:'shield',icon:'🛡️',name:'Escudo',color:'#6f9dff'},
-    {id:'growth',icon:'✦',name:'Crescimento',color:'#ffc95a'},
-    {id:'magnet',icon:'🧲',name:'Ímã',color:'#c28bff'}
+    {id:'speed',name:'Turbo',color:'#52c8ff'},
+    {id:'shield',name:'Escudo',color:'#6f9dff'},
+    {id:'growth',name:'Crescimento',color:'#ffc95a'},
+    {id:'magnet',name:'Ímã',color:'#c28bff'}
   ];
   let foodSpawnIndex=1+Math.floor(Math.random()*250000),powerupSpawnIndex=1+Math.floor(Math.random()*90000);
   const foodOffsetX=Math.random(),foodOffsetY=Math.random(),powerupOffsetX=Math.random(),powerupOffsetY=Math.random();
@@ -913,13 +969,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   function shade(hex,amount){const n=parseInt(hex.slice(1),16),r=clamp((n>>16)+amount,0,255),g=clamp(((n>>8)&255)+amount,0,255),b=clamp((n&255)+amount,0,255);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
   const SPACE_EVENT_START=25*60*1000,SPACE_EVENT_END=50*60*1000,THEME_INTERVAL=10*60*1000,HOUR=60*60*1000;
   const WORLD_EVENTS=[
-    {id:'crab',start:5*60*1000,end:10*60*1000,icon:'🏖️',title:'EVENTO DA PRAIA',hint:'Maré turbo + crescimento extra',toast:'🏖️ EVENTO DA PRAIA! A arena entrou no clima tropical'},
-    {id:'tacos',start:10*60*1000,end:15*60*1000,icon:'🌮',title:'ESTÁ CHOVENDO TACOS 🌮',hint:'Vídeo e trilha de tacos em loop',toast:'🌮 ESTÁ CHOVENDO TACOS! O vídeo tomou conta da arena!'},
-    {id:'treasure',start:15*60*1000,end:20*60*1000,icon:'⚡',title:'POWER-UP RUSH',hint:'Mais poderes na arena',toast:'⚡ POWER-UP RUSH! Poderes especiais apareceram pela arena'},
-    {id:'childhood',start:20*60*1000,end:25*60*1000,icon:'🎮',title:'CHILDHOOD GAMES',hint:'Vídeo nostálgico e áudio em loop',toast:'🎮 CHILDHOOD GAMES começou! Prepare-se para viajar no tempo.'},
-    {id:'space',start:SPACE_EVENT_START,end:SPACE_EVENT_END,icon:'🌌',title:'EVENTO ESPACIAL',hint:'Turbo + crescimento extra',toast:'🌌 EVENTO ESPACIAL INICIADO! Velocidade e comida aumentadas'},
-    {id:'rainbow',start:52*60*1000,end:57*60*1000,icon:'🌈',title:'RAINBOW RUSH',hint:'Trilhas coloridas + crescimento',toast:'🌈 RAINBOW RUSH! Efeitos coloridos e crescimento extra'},
-    {id:'aura',start:57*60*1000,end:60*60*1000,icon:'🔴',title:'AURA',hint:'Vídeo e trilha AURA em loop',toast:'🔴 AURA chegou à arena!'}
+    {id:'crab',start:5*60*1000,end:10*60*1000,icon:'BEACH',title:'EVENTO DA PRAIA',hint:'Maré turbo + crescimento extra',toast:'EVENTO DA PRAIA! A arena entrou no clima tropical'},
+    {id:'tacos',start:10*60*1000,end:15*60*1000,icon:'TACO',title:'ESTÁ CHOVENDO TACOS',hint:'Vídeo e trilha de tacos em loop',toast:'ESTÁ CHOVENDO TACOS! O vídeo tomou conta da arena!'},
+    {id:'treasure',start:15*60*1000,end:20*60*1000,icon:'POWER',title:'POWER-UP RUSH',hint:'Mais poderes na arena',toast:'POWER-UP RUSH! Poderes especiais apareceram pela arena'},
+    {id:'childhood',start:20*60*1000,end:25*60*1000,icon:'ARCADE',title:'CHILDHOOD GAMES',hint:'Vídeo nostálgico e áudio em loop',toast:'CHILDHOOD GAMES começou! Prepare-se para viajar no tempo.'},
+    {id:'space',start:SPACE_EVENT_START,end:SPACE_EVENT_END,icon:'SPACE',title:'EVENTO ESPACIAL',hint:'Turbo + crescimento extra',toast:'EVENTO ESPACIAL INICIADO! Velocidade e comida aumentadas'},
+    {id:'rainbow',start:52*60*1000,end:57*60*1000,icon:'COLOR',title:'RAINBOW RUSH',hint:'Trilhas coloridas + crescimento',toast:'RAINBOW RUSH! Efeitos coloridos e crescimento extra'},
+    {id:'aura',start:57*60*1000,end:60*60*1000,icon:'AURA',title:'AURA',hint:'Vídeo e trilha AURA em loop',toast:'AURA chegou à arena!'}
   ];
   const spaceStars=Array.from({length:220},()=>({x:rand(0,2400),y:rand(0,1800),r:rand(.7,2.0),phase:rand(0,Math.PI*2),tone:Math.random()<.18?'#b8dcff':'#ffffff'}));
   const eventBackgrounds={crab:new Image(),space:new Image(),rainbow:new Image(),night:new Image()};
@@ -945,15 +1001,15 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(activeEventVideo){try{activeEventVideo.currentTime=0}catch{};const start=activeEventVideo.play();if(start&&typeof start.catch==='function')start.catch(error=>console.warn('Vídeo do evento não iniciou:',error))}
   }
   const EVENT_PRESENTATION={
-    crab:{theme:'beach',kicker:'ARENA TROPICAL',subtitle:'A maré virou! Prepare-se para ondas de energia e uma arena cheia de clima de verão.',particles:['🫧','☀️','🐚','🌴','✦']},
-    tacos:{theme:'tacos',kicker:'ALERTA DE FESTA',subtitle:'Olhe para o céu: tacos estão tomando conta da arena! Entre na chuva e aproveite a festa.',particles:['🌮','✨','🌮','⭐','🔥']},
-    treasure:{theme:'treasure',kicker:'CAÇADA DE ENERGIA',subtitle:'Os poderes especiais foram liberados. Corra pela arena e aproveite a onda de power-ups!',particles:['⚡','💎','✦','🟡','⚡']},
-    childhood:{theme:'childhood',kicker:'VOLTANDO NO TEMPO',subtitle:'Insira a ficha, aperte START e viaje pela nostalgia dos jogos que marcaram época.',particles:['👾','🎮','★','◆','🕹️','✦']},
-    aura:{theme:'aura',kicker:'AURA EVENT',subtitle:'Uma experiência visual intensa com vídeo e trilha em loop.',particles:['🔴','✦','⚫','✨']},
-    space:{theme:'space',kicker:'SINAL DE OUTRA GALÁXIA',subtitle:'A arena atravessou o espaço. Estrelas, velocidade e uma nova dimensão estão esperando.',particles:['✦','☄️','✧','🌌','·']},
-    rainbow:{theme:'rainbow',kicker:'MODO ARCO-ÍRIS',subtitle:'Cores, brilho e energia invadiram a arena. A festa mais vibrante acaba de começar!',particles:['🌈','✦','💖','⭐','🫧']},
-    night:{theme:'night',kicker:'A ARENA ENTROU NA NOITE',subtitle:'As luzes diminuíram, as estrelas apareceram e uma nova atmosfera tomou conta do jogo.',particles:['🌙','✦','✨','🌌','·']},
-    day:{theme:'day',kicker:'UM NOVO DIA COMEÇOU',subtitle:'O horizonte clareou. A arena está renovada e pronta para mais uma rodada de emoção.',particles:['☀️','✦','🫧','🌤️','✨']}
+    crab:{theme:'beach',kicker:'ARENA TROPICAL',subtitle:'A maré virou! Prepare-se para ondas de energia e uma arena cheia de clima de verão.',particles:['+','*','x','+','*']},
+    tacos:{theme:'tacos',kicker:'ALERTA DE FESTA',subtitle:'Olhe para o céu: tacos estão tomando conta da arena! Entre na chuva e aproveite a festa.',particles:['+','*','+','x','*']},
+    treasure:{theme:'treasure',kicker:'CAÇADA DE ENERGIA',subtitle:'Os poderes especiais foram liberados. Corra pela arena e aproveite a onda de power-ups!',particles:['+','*','+','x']},
+    childhood:{theme:'childhood',kicker:'VOLTANDO NO TEMPO',subtitle:'Insira a ficha, aperte START e viaje pela nostalgia dos jogos que marcaram época.',particles:['8','+','*','x','8','+']},
+    aura:{theme:'aura',kicker:'AURA EVENT',subtitle:'Uma experiência visual intensa com vídeo e trilha em loop.',particles:['O','+','x','*']},
+    space:{theme:'space',kicker:'SINAL DE OUTRA GALÁXIA',subtitle:'A arena atravessou o espaço. Estrelas, velocidade e uma nova dimensão estão esperando.',particles:['*','+','x','O','·']},
+    rainbow:{theme:'rainbow',kicker:'MODO ARCO-ÍRIS',subtitle:'Cores, brilho e energia invadiram a arena. A festa mais vibrante acaba de começar!',particles:['+','*','O','x','+']},
+    night:{theme:'night',kicker:'A ARENA ENTROU NA NOITE',subtitle:'As luzes diminuíram, as estrelas apareceram e uma nova atmosfera tomou conta do jogo.',particles:['O','*','+','x','·']},
+    day:{theme:'day',kicker:'UM NOVO DIA COMEÇOU',subtitle:'O horizonte clareou. A arena está renovada e pronta para mais uma rodada de emoção.',particles:['+','*','x','O','+']}
   };
   const formatClock=ms=>{const sec=Math.max(0,Math.ceil(ms/1000));return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`};
   function startMatchClock(reset=false){
@@ -968,7 +1024,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function updateWorldEvents(now=Date.now(),force=false){
     if(!state.matchStartedAt){
       state.worldTheme='light';state.worldEvent='none';
-      if(force||now-state.lastWorldUi>1000){$('worldEventIcon').textContent='☀️';$('worldEventTitle').textContent='MUNDO CLARO';$('worldEventTimer').textContent='Evento da Praia em 05:00';$('worldEventBadge').classList.remove('space','crab','treasure','rainbow','night','tacos','childhood','aura');document.body.classList.remove('world-dark','world-night','world-space','world-crab','world-treasure','world-rainbow','world-tacos','world-childhood','world-aura');syncEventVideo('none');syncEventMusic('none',true);state.lastWorldUi=now}
+      if(force||now-state.lastWorldUi>1000){$('worldEventIcon').textContent='START';$('worldEventTitle').textContent='MUNDO INICIAL';$('worldEventTimer').textContent='Evento da Praia em 05:00';$('worldEventBadge').classList.remove('space','crab','treasure','rainbow','night','tacos','childhood','aura');document.body.classList.remove('world-dark','world-night','world-space','world-crab','world-treasure','world-rainbow','world-tacos','world-childhood','world-aura');syncEventVideo('none');syncEventMusic('none',true);state.lastWorldUi=now}
       return;
     }
     const elapsed=Math.max(0,now-state.matchStartedAt),hourPhase=elapsed%HOUR,themeIndex=Math.floor(elapsed/THEME_INTERVAL);
@@ -1008,7 +1064,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         if(state.camera==='overview')refreshPowerups();
       }else if(nextTheme!==previousTheme&&state.started){
         const transitionEvent=nextTheme==='dark'?{id:'night',title:'NOITE CHEGOU',icon:'🌙',hint:'A arena entrou na noite'}:{id:'day',title:'UM NOVO DIA COMEÇOU',icon:'☀️',hint:'A arena amanheceu'};
-        ;toast(nextTheme==='dark'?'🌙 A NOITE CHEGOU':'☀️ O DIA COMEÇOU');
+        ;toast(nextTheme==='dark'?'A NOITE CHEGOU':'O DIA COMEÇOU');
       }
     }else if(force){
       syncEventMusic(nextEvent,true);
@@ -1018,7 +1074,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(active){icon.textContent=active.icon;title.textContent=active.title;timer.textContent='Termina em '+formatClock(active.end-hourPhase)+' · '+active.hint;}
       else{
         const upcoming=WORLD_EVENTS.find(e=>e.start>hourPhase)||WORLD_EVENTS[0],remaining=upcoming.start>hourPhase?upcoming.start-hourPhase:HOUR-hourPhase+upcoming.start;
-        icon.textContent=nextTheme==='dark'?'🌙':'☀️';title.textContent=nextTheme==='dark'?'NOITE':'MUNDO CLARO';timer.textContent='Troca em '+formatClock(THEME_INTERVAL-(elapsed%THEME_INTERVAL))+' · '+upcoming.icon+' '+upcoming.title+' em '+formatClock(remaining);
+        icon.textContent=nextTheme==='dark'?'NIGHT':'START';title.textContent=nextTheme==='dark'?'NOITE':'MUNDO INICIAL';timer.textContent='Troca em '+formatClock(THEME_INTERVAL-(elapsed%THEME_INTERVAL))+' · '+upcoming.title+' em '+formatClock(remaining);
       }
       state.lastWorldUi=now;
     }
@@ -1058,7 +1114,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   function showGiftAlert(data){
     const now=performance.now();if(now-lastGiftAlertAt<1300){if(pendingGiftAlerts.length<4)pendingGiftAlerts.push(data);return}lastGiftAlertAt=now;
-    const {username,avatar='',gift='Presente',repeat=1,icon='🎁',giftImage=''}=data;
+    const {username,avatar='',gift='Presente',repeat=1,icon='GIFT',giftImage=''}=data;
     const card=$('giftAlert'),face=$('giftAlertAvatar'),art=$('giftAlertArt');
     face.innerHTML=avatar?`<img src="${safe(avatar)}" alt="Foto de ${safe(username)}" referrerpolicy="no-referrer">`:safe(initials(username));
     $('giftAlertName').textContent=username||'Espectador';
@@ -1091,21 +1147,29 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   function currentTrackData(){return AUDIO_TRACKS[currentTrack]||AUDIO_TRACKS.tiktokClip1}
   async function startCurrentMusic(){stopAllMusic();await startStoryAudio(activeEventAudio||currentTrackData().audio)}
+  let eventMusicRequest=0;
   function syncEventMusic(eventId=state.worldEvent,force=false){
     const eventAudio=EVENT_AUDIO[eventId]||'';
     const eventAudioChanged=eventAudio!==activeEventAudio;
     activeEventAudio=eventAudio;
-    // Custom video events always use their matching extracted audio, both looping independently.
+    // A faixa do evento ativo tem prioridade sobre a trilha padrão de 30/60 segundos.
     const wantsLong=eventId==='space'||(state.worldTheme==='dark'&&eventId!=='rainbow'&&eventId!=='crab'&&eventId!=='tacos'&&eventId!=='childhood');
     const trackId=wantsLong?'tiktokClip2':'tiktokClip1';
     const trackChanged=trackId!==currentTrack;
     if(trackChanged){currentTrack=trackId;try{localStorage.setItem('tikio.musicTrack',trackId)}catch{};$('musicTrackSelect').value=trackId}
     const status=$('musicStatus');
-    const label=eventAudio? (eventId==='tacos'?'Áudio do evento ESTÁ CHOVENDO TACOS':'Áudio do evento CHILDHOOD GAMES') : (wantsLong?'Faixa TikTok de 60 segundos · Noite/Espaço':'Faixa TikTok de 30 segundos · arenas normais');
+    const eventLabels={tacos:'ESTÁ CHOVENDO TACOS',childhood:'CHILDHOOD GAMES',aura:'AURA'};
+    const label=eventAudio?'Áudio próprio do evento '+(eventLabels[eventId]||eventId.toUpperCase()): (wantsLong?'Faixa TikTok de 60 segundos · Noite/Espaço':'Faixa TikTok de 30 segundos · arenas normais');
     if(!musicEnabled){if(status)status.textContent=label+'. Toque em Música para liberar a reprodução.';return}
     if(!force&&!eventAudioChanged&&!trackChanged)return;
-    const url=activeEventAudio||currentTrackData().audio;
-    startStoryAudio(url).then(()=>{if(status)status.textContent=label+' · tocando em loop.'}).catch(error=>{
+    const requestId=++eventMusicRequest;
+    const url=eventAudio||currentTrackData().audio;
+    // Invalidate older pending play() completions so a slow previous track cannot win a later transition.
+    startStoryAudio(url).then(()=>{
+      if(requestId!==eventMusicRequest)return;
+      if(status)status.textContent=label+' · tocando em loop.';
+    }).catch(error=>{
+      if(requestId!==eventMusicRequest)return;
       if(status)status.textContent='Não foi possível trocar a trilha automaticamente. Toque em Música para retomar.';
       console.warn('Troca automática de música:',error);
     });
@@ -1121,22 +1185,22 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(musicEnabled)return;
     musicEnabled=true;
     const btn=$('soundToggle'),panelBtn=$('musicPanelToggle'),status=$('musicStatus');
-    btn.textContent='♫ Música: ON';btn.classList.add('active');btn.setAttribute('aria-pressed','true');panelBtn.textContent='Ⅱ Pausar trilha';
+    btn.textContent='MÚSICA: ON';btn.classList.add('active');btn.setAttribute('aria-pressed','true');panelBtn.textContent='PAUSAR TRILHA';
     const playPromise=startCurrentMusic();
     playPromise.then(()=>ensureAudio().catch(()=>{})).then(()=>{if(status)status.textContent='Trilha automática do cenário tocando em loop.'}).catch(error=>{
-      musicEnabled=false;stopAllMusic();btn.textContent='♫ Música: OFF';btn.classList.remove('active');btn.setAttribute('aria-pressed','false');panelBtn.textContent='▶ Tocar trilha';
+      musicEnabled=false;stopAllMusic();btn.textContent='MÚSICA: OFF';btn.classList.remove('active');btn.setAttribute('aria-pressed','false');panelBtn.textContent='TOCAR TRILHA';
       if(status)status.textContent='O navegador bloqueou o áudio. Toque em Música para liberar.';
       console.warn('Áudio bloqueado:',error);
     });
   }
   async function toggleMusic(){
     const btn=$('soundToggle'),panelBtn=$('musicPanelToggle'),status=$('musicStatus');
-    if(musicEnabled){musicEnabled=false;stopAllMusic();btn.textContent='♫ Música: OFF';btn.classList.remove('active');btn.setAttribute('aria-pressed','false');panelBtn.textContent='▶ Tocar trilha';if(status)status.textContent='Trilha pausada.';return}
+    if(musicEnabled){musicEnabled=false;stopAllMusic();btn.textContent='MÚSICA: OFF';btn.classList.remove('active');btn.setAttribute('aria-pressed','false');panelBtn.textContent='TOCAR TRILHA';if(status)status.textContent='Trilha pausada.';return}
     musicEnabled=true;
     // Start HTMLMediaElement playback synchronously in the click stack before awaiting
     // AudioContext.resume(); this avoids Android Chrome losing transient user activation.
     const playPromise=startCurrentMusic();
-    btn.textContent='♫ Música: ON';btn.classList.add('active');btn.setAttribute('aria-pressed','true');panelBtn.textContent='Ⅱ Pausar trilha';
+    btn.textContent='MÚSICA: ON';btn.classList.add('active');btn.setAttribute('aria-pressed','true');panelBtn.textContent='PAUSAR TRILHA';
     try{
       await playPromise;
       try{await ensureAudio()}catch(error){console.warn('Efeitos WebAudio indisponíveis:',error)}
@@ -1147,7 +1211,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!AUDIO_TRACKS[trackId])return;currentTrack=trackId;try{localStorage.setItem('tikio.musicTrack',trackId)}catch{}$('musicTrackSelect').value=trackId;
     if(musicEnabled){try{const playPromise=startCurrentMusic();await playPromise;if($('musicStatus'))$('musicStatus').textContent=activeEventAudio?'Trilha especial do evento tocando em loop.':'Trilha selecionada tocando em loop.'}catch(error){if($('musicStatus'))$('musicStatus').textContent='Falha ao tocar a faixa. Toque no botão Música para liberar o áudio.';console.warn(error);toast('Não foi possível tocar a faixa selecionada.') }}
     else if($('musicStatus'))$('musicStatus').textContent='Faixa selecionada. Toque em Música para iniciar.';
-    $('musicPanelToggle').textContent=musicEnabled?'Ⅱ Pausar trilha':'▶ Tocar trilha';
+    $('musicPanelToggle').textContent=musicEnabled?'PAUSAR TRILHA':'TOCAR TRILHA';
   }
   function soundEffect(kind){if(!musicEnabled||!audioContext||fxVolume<=0)return;const v=fxVolume;if(kind==='kill'){playTone(392,.15,'triangle',.045*v);playTone(261.63,.26,'sine',.035*v,.08);playTone(196,.32,'sine',.025*v,.16)}else if(kind==='gift'){playTone(880,.22,'sine',.06*v);playTone(1174.66,.25,'triangle',.05*v,.07);playTone(1567.98,.36,'sine',.04*v,.14)}else if(kind==='join'){playTone(659.25,.12,'triangle',.035*v);playTone(880,.16,'sine',.03*v,.08)}else if(kind==='camera'){playTone(523.25,.09,'sine',.025*v);playTone(784,.13,'triangle',.028*v,.08)}else if(kind==='comment'){playTone(740,.07,'sine',.018*v)}else{playTone(740,.07,'sine',.018*v)}}
 
@@ -1157,7 +1221,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   const narrationQueue=[];let narrationPumpRunning=false;let joinNames=[],joinNarrationTimer=null;
   function queueJoinNarration(name){if(!narratorEnabled||!name)return;joinNames.push(String(name).slice(0,25));if(joinNames.length>10)joinNames.shift();if(joinNarrationTimer)return;joinNarrationTimer=setTimeout(()=>{joinNarrationTimer=null;if(!joinNames.length)return;const names=joinNames.splice(0,4);const extra=Math.max(0,joinNames.length);joinNames=[];const phrase=names.length===1?`${names[0]} entrou na arena!`:names.length===2?`${names[0]} e ${names[1]} entraram na arena!`:`${names.slice(0,3).join(', ')} entraram na arena${extra?' e mais '+extra+' espectadores chegaram':''}!`;speakAnnouncement(phrase,false,1)},4200)}
   function setVoiceStatus(message,kind=''){const el=$('voiceStatus');el.textContent=message;el.className='voice-status'+(kind?' '+kind:'')}
-  function adminHeaders(extra={}){const headers={...extra};const token=$('adminToken')?.value?.trim();if(token)headers['x-admin-token']=token;return headers}
+  const LIVE_OWNER_TOKEN_KEY='tikio.liveOwnerSession';
+  let liveOwnerToken='';
+  try{liveOwnerToken=localStorage.getItem(LIVE_OWNER_TOKEN_KEY)||''}catch{}
+  function ownerHeaders(extra={}){const headers={...extra};if(liveOwnerToken)headers['x-live-owner-token']=liveOwnerToken;return headers}
   async function refreshFishAudioStatus(){
     try{
       const response=await fetch(apiUrl('/api/fish-audio/status'),{cache:'no-store'});
@@ -1171,7 +1238,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   async function requestSpeech(text){
     if(!fishAudioConfigured)throw new Error('Configure FISH_AUDIO_API_KEY no arquivo .env do servidor.');
     if(!/^[A-Za-z0-9_-]{20,80}$/.test(fishVoiceId))throw new Error('Voice ID Fish Audio inválido.');
-    const response=await fetch(apiUrl('/api/fish-audio/speech'),{method:'POST',headers:adminHeaders({'Content-Type':'application/json'}),body:JSON.stringify({text,voiceId:fishVoiceId})});
+    const response=await fetch(apiUrl('/api/fish-audio/speech'),{method:'POST',headers:ownerHeaders({'Content-Type':'application/json'}),body:JSON.stringify({text,voiceId:fishVoiceId})});
     if(!response.ok){let message='O Fish Audio não conseguiu gerar a fala.';try{const data=await response.json();message=data.error||message}catch{}const error=new Error(message);error.status=response.status;error.retryAfter=Number(response.headers.get('retry-after')||0);throw error}
     return await response.blob();
   }
@@ -1442,6 +1509,29 @@ document.addEventListener('DOMContentLoaded',()=>{
     const engulfDistance=Math.max(4,eater.radius-victim.radius*.25);
     return sizeAdvantage&&distance<=engulfDistance&&now>=(victim.spawnUntil||0)&&now>=(victim.shieldUntil||0);
   }
+  // Jelly deformation affects only the rendered contour. Gameplay hitboxes remain circular.
+  function markJellyContact(cell,angle,strength,now){
+    const value=clamp(strength,0,.88);
+    if(value>(cell.jellyStrength||0)){cell.jellyStrength=value;cell.jellyAngle=angle}
+    cell.jellyAt=now;
+  }
+  function traceJellyShape(radius,angle,strength,now,seed){
+    const amount=clamp(strength||0,0,.88);
+    if(amount<.018){ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);return}
+    const steps=40;
+    for(let i=0;i<=steps;i++){
+      const a=i/steps*Math.PI*2;
+      const facing=Math.max(0,Math.cos(a-angle));
+      const flank=Math.pow(Math.abs(Math.sin(a-angle)),5);
+      const ripple=(Math.sin(a*16+now*.016+seed)*.012+Math.sin(a*23-now*.011+seed*.7)*.006)*amount;
+      const dent=radius*amount*.22*Math.pow(facing,4);
+      const bulge=radius*amount*.055*flank;
+      const rr=Math.max(radius*.72,radius-dent+bulge+radius*ripple);
+      const px=Math.cos(a)*rr,py=Math.sin(a)*rr;
+      if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+  }
   function updateCells(dt,now){
     for(const c of state.cells){
       const stopActive=now<(c.stoppedUntil||0);
@@ -1463,6 +1553,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const moved=Math.hypot(c.x-(c.lastX??c.x),c.y-(c.lastY??c.y));
       if(moved>.18){c.lastMovedAt=now;c.lastX=c.x;c.lastY=c.y;}
       c.flash=Math.max(0,c.flash-dt);
+      c.jellyStrength=(c.jellyStrength||0)*Math.exp(-dt*7.5);
     }
 
     // Food grid: only inspect nearby buckets instead of testing every pellet against every cell.
@@ -1515,9 +1606,16 @@ document.addEventListener('DOMContentLoaded',()=>{
       for(let ox=-reach;ox<=reach;ox++)for(let oy=-reach;oy<=reach;oy++)for(const j of bucketGet(cellBuckets,gx+ox,gy+oy)){
         if(j<=i||removed[j]||removed[i])continue;
         const b=state.cells[j],dx=b.x-a.x,dy=b.y-a.y,sum=a.radius+b.radius,d2=dx*dx+dy*dy;
+        const centerDistance=Math.sqrt(d2);
+        // Edge pressure is visual only: radius, hitbox, and death conditions are unchanged.
+        if(centerDistance<sum+14){
+          const pressure=clamp((sum+14-centerDistance)/Math.max(22,Math.min(a.radius,b.radius)*.48),0,.84);
+          const angle=Math.atan2(dy,dx);
+          markJellyContact(a,angle,pressure,now);
+          markJellyContact(b,angle+Math.PI,pressure,now);
+        }
         if(d2>=sum*sum)continue;
         let eater=a.radius>=b.radius?a:b,victim=eater===a?b:a;
-        const centerDistance=Math.sqrt(d2);
         if(!canEatCell(eater,victim,now,centerDistance)){
           const hasSizeAdvantage=eater.radius>=victim.radius*1.10;
           const victimProtected=now<(victim.spawnUntil||0)||now<(victim.shieldUntil||0);
@@ -1697,12 +1795,28 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   const pelletCache=new Map();
   function pelletSprite(color){let sprite=pelletCache.get(color);if(sprite)return sprite;sprite=document.createElement('canvas');sprite.width=24;sprite.height=24;const g=sprite.getContext('2d');const grad=g.createRadialGradient(8,7,1,12,12,11);grad.addColorStop(0,'#ffffff');grad.addColorStop(.2,color);grad.addColorStop(.82,color);grad.addColorStop(1,shade(color,-48));g.fillStyle=grad;g.beginPath();g.arc(12,12,10.5,0,6.283);g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.2;g.stroke();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(8.2,7.5,2.1,0,6.283);g.fill();pelletCache.set(color,sprite);return sprite}
+  function drawPowerupSymbol(type,x,y,r){
+    ctx.save();ctx.translate(x,y);ctx.scale(r/12,r/12);
+    ctx.fillStyle='#fff8df';ctx.strokeStyle='#fff8df';ctx.lineWidth=3.2;ctx.lineJoin='miter';ctx.lineCap='square';
+    if(type==='speed'){
+      ctx.beginPath();ctx.moveTo(2,-10);ctx.lineTo(-7,1);ctx.lineTo(-1,1);ctx.lineTo(-4,10);ctx.lineTo(8,-3);ctx.lineTo(2,-3);ctx.closePath();ctx.fill();
+    }else if(type==='shield'){
+      ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(8,-6);ctx.lineTo(7,2);ctx.lineTo(4,7);ctx.lineTo(0,11);ctx.lineTo(-4,7);ctx.lineTo(-7,2);ctx.lineTo(-8,-6);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='#4a6091';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(0,7);ctx.stroke();
+    }else if(type==='growth'){
+      ctx.beginPath();for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4,rr=i%2===0?10:4,px=Math.cos(a)*rr,py=Math.sin(a)*rr;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}ctx.closePath();ctx.fill();
+    }else if(type==='magnet'){
+      ctx.beginPath();ctx.moveTo(-7,-8);ctx.lineTo(-7,2);ctx.quadraticCurveTo(-7,10,0,10);ctx.quadraticCurveTo(7,10,7,2);ctx.lineTo(7,-8);ctx.stroke();
+      ctx.fillRect(-9,-10,5,5);ctx.fillRect(4,-10,5,5);
+    }
+    ctx.restore();
+  }
   function drawPowerups(now=0){
     for(const power of state.powerups){
       const x=(power.x-state.cameraX)*state.zoom+W/2,y=(power.y-state.cameraY)*state.zoom+H/2;
       if(x<-24||x>W+24||y<-24||y>H+24)continue;
       const pulse=1+Math.sin(now*.005+power.phase)*.075,r=Math.max(8,power.r*state.zoom)*pulse;
-      ctx.save();ctx.shadowColor=power.color+'aa';ctx.shadowBlur=9;const grad=ctx.createRadialGradient(x-r*.35,y-r*.4,1,x,y,r);grad.addColorStop(0,'#ffffff');grad.addColorStop(.42,power.color);grad.addColorStop(1,shade(power.color,-35));ctx.fillStyle=grad;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.82)';ctx.lineWidth=1.3;ctx.stroke();ctx.fillStyle='#fff';ctx.font=`1000 ${Math.max(10,r*1.05)}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(power.icon,x,y+.4);ctx.restore();
+      ctx.save();ctx.shadowColor=power.color+'aa';ctx.shadowBlur=9;const grad=ctx.createRadialGradient(x-r*.35,y-r*.4,1,x,y,r);grad.addColorStop(0,'#ffffff');grad.addColorStop(.42,power.color);grad.addColorStop(1,shade(power.color,-35));ctx.fillStyle=grad;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.82)';ctx.lineWidth=1.3;ctx.stroke();drawPowerupSymbol(power.type,x,y,r*.78);ctx.restore();
     }
   }
   function drawFood(now=0){
@@ -1817,9 +1931,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     ctx.shadowColor='rgba(16,31,46,.24)';
     ctx.shadowBlur=clamp(faceR*.24,2,7);
     ctx.shadowOffsetY=clamp(faceR*.08,1,2.5);
-    ctx.beginPath();ctx.arc(0,0,faceR,0,6.283);ctx.fillStyle=c.color||'#9aa8b5';ctx.fill();
+    traceJellyShape(faceR,c.jellyAngle||0,c.jellyStrength||0,now,phase);ctx.fillStyle=c.color||'#9aa8b5';ctx.fill();
     ctx.restore();
-    ctx.save();ctx.beginPath();ctx.arc(0,0,faceR,0,6.283);ctx.clip();
+    ctx.save();traceJellyShape(faceR,c.jellyAngle||0,c.jellyStrength||0,now,phase);ctx.clip();
     if(img&&img.complete&&img.naturalWidth>0){
       ctx.drawImage(img,-faceR,-faceR,size,size);
     }else{
@@ -1908,7 +2022,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function renderCleanHud(){
     const topLimit=(mobile&&H>W)?5:7;const list=[...state.cells].sort((a,b)=>b.score-a.score||b.mass-a.mass).slice(0,topLimit);
     $('cleanPlayerCount').textContent=state.cells.length+' jogador'+(state.cells.length===1?'':'es');
-    const medals=['🥇','🥈','🥉'];
+    const medals=['01','02','03'];
     const maxScore=Math.max(1,...list.map(c=>Number(c.score)||0));
     $('cleanLeaderboardList').innerHTML=list.length?list.map((c,i)=>{
       const pct=Math.max(4,Math.round((Math.max(0,Number(c.score)||0)/maxScore)*100));
@@ -1938,38 +2052,62 @@ document.addEventListener('DOMContentLoaded',()=>{
   function hideConnect(){ $('connectModal').classList.add('hidden') }
   async function checkServer(){
     const dot=$('serverDot'),label=$('serverStatusText');
-    try{const r=await fetch(apiUrl('/api/health'),{cache:'no-store'});if(!r.ok)throw new Error('Servidor indisponível');const data=await r.json();serverAuthMode=data.authMode||'unknown';
-      $('adminTokenWrap').classList.toggle('hidden',serverAuthMode==='local');
-      if(serverAuthMode==='local'){dot.className='status-dot ok';label.textContent='Servidor local conectado. Você pode usar o identificador sem chave administrativa.'}
-      else if(serverAuthMode==='token'){dot.className='status-dot ok';label.textContent='Servidor online. Informe a ADMIN_TOKEN configurada na hospedagem.'}
-      else{dot.className='status-dot bad';label.textContent='Servidor remoto sem ADMIN_TOKEN. Configure essa variável no painel da hospedagem.'}
+    try{
+      const r=await fetch(apiUrl('/api/health'),{cache:'no-store'});
+      if(!r.ok)throw new Error('Servidor indisponível');
+      const data=await r.json();
+      serverAuthMode='public-session';
+      dot.className='status-dot ok';
+      label.textContent=data.ownerActive
+        ? 'Arena ocupada por uma LIVE. Aguarde a transmissão atual terminar.'
+        : 'Backend público online. Qualquer streamer pode conectar sem chave administrativa.';
       if(data.status&&data.status!=='idle')setLiveStatus(data.status,data.username||data.identifier||'');
       if(data.viewers!=null)updateAudienceCount(data.viewers);
       if(data.status==='error'&&data.message){dot.className='status-dot bad';label.textContent=data.message}
-    }catch(e){serverAuthMode='offline';dot.className='status-dot bad';label.textContent=backendBaseUrl?'Backend indisponível. Confira a URL e se o serviço Node.js está online.':'Informe a URL HTTPS do backend hospedado e salve o endereço.'}
+    }catch(e){
+      serverAuthMode='offline';
+      dot.className='status-dot bad';
+      label.textContent='Backend indisponível. Confira a URL do servidor e tente novamente.';
+    }
   }
   function updateIdentifierHint(){$('liveIdentifier').placeholder='@usuario';$('identifierHint').textContent='Digite o @nick da pessoa que está transmitindo agora. Também aceita o link do perfil TikTok.'}
   async function connectLive(){
-    const raw=$('liveIdentifier').value.trim();if(!raw){$('liveIdentifier').focus();return}
+    const raw=$('liveIdentifier').value.trim();
+    if(!raw){$('liveIdentifier').focus();return}
     startMusicFromGesture();
-    if(serverAuthMode==='offline'){$('backendUrl').focus();toast('Configure e salve a URL do backend antes de conectar a LIVE.');return}
-    if(serverAuthMode==='misconfigured'){toast('Configure ADMIN_TOKEN na hospedagem');return}
-    if(serverAuthMode==='token'&&!$('adminToken').value.trim()){$('adminToken').focus();toast('Informe a ADMIN_TOKEN do servidor');return}
-    const btn=$('doConnect');btn.disabled=true;btn.textContent='Abrindo canal...';$('serverDot').className='status-dot';$('serverStatusText').textContent='Preparando o canal de eventos antes de conectar @'+raw.replace(/^@/,'')+'...';
+    if(serverAuthMode==='offline'){toast('O backend público está indisponível no momento.');return}
+    const btn=$('doConnect');
+    btn.disabled=true;
+    btn.textContent='Abrindo canal...';
+    $('serverDot').className='status-dot';
+    $('serverStatusText').textContent='Preparando a conexão segura da arena...';
     try{
-      // Open the browser WebSocket first. Tokio can emit initial-history chat events
-      // before its HTTP connect request resolves; opening later used to drop them.
       await liveAdapter.connect();
-      btn.textContent='Conectando LIVE...';$('serverStatusText').textContent='Canal pronto. Procurando a LIVE de '+raw+'...';
-      const headers={'Content-Type':'application/json'};if($('adminToken').value.trim())headers['x-admin-token']=$('adminToken').value.trim();
-      const r=await fetch(apiUrl('/api/live/connect'),{method:'POST',headers,body:JSON.stringify({identifier:raw,identifierType:'username'})});
-      let data={};try{data=await r.json()}catch{}if(!r.ok)throw new Error(data.error||'Não foi possível conectar à live.');
-      state.started=true;startMatchClock(true);state.demo=false;$('connectModal').classList.add('hidden');
+      btn.textContent='Conectando LIVE...';
+      $('serverStatusText').textContent='Canal pronto. Procurando a LIVE de '+raw+'...';
+      const r=await fetch(apiUrl('/api/live/connect'),{
+        method:'POST',
+        headers:ownerHeaders({'Content-Type':'application/json'}),
+        body:JSON.stringify({identifier:raw,identifierType:'username'})
+      });
+      let data={};try{data=await r.json()}catch{}
+      if(!r.ok)throw new Error(data.error||'Não foi possível conectar à LIVE.');
+      if(data.ownerToken){
+        liveOwnerToken=data.ownerToken;
+        try{localStorage.setItem(LIVE_OWNER_TOKEN_KEY,liveOwnerToken)}catch{}
+      }
+      state.started=true;startMatchClock(true);state.demo=false;
+      $('connectModal').classList.add('hidden');
       setLiveStatus(data.status||'connected',data.username||raw);
-      $('serverDot').className='status-dot ok';$('serverStatusText').textContent='Conectado à LIVE de '+(data.username?'@'+data.username.replace(/^@/,''):raw)+'. Carregando comentários recentes...';
-      addFeed('🔴','Conexão TikTok confirmada','Recebendo comentários e presentes da transmissão');toast('LIVE conectada! Carregando participantes recentes.');
-    }catch(e){$('serverDot').className='status-dot bad';$('serverStatusText').textContent=e.message||'Falha ao conectar.';toast(e.message||'Não foi possível conectar à live.');}
-    finally{btn.disabled=false;btn.textContent='Conectar transmissão'}
+      $('serverDot').className='status-dot ok';
+      $('serverStatusText').textContent='Conectado à LIVE de '+(data.username?'@'+data.username.replace(/^@/,''):raw)+'. Comentários e presentes serão recebidos.';
+      addFeed('🔴','Conexão TikTok confirmada','Recebendo comentários e presentes da transmissão');
+      toast('LIVE conectada! A arena está recebendo os espectadores.');
+    }catch(e){
+      $('serverDot').className='status-dot bad';
+      $('serverStatusText').textContent=e.message||'Falha ao conectar.';
+      toast(e.message||'Não foi possível conectar à live.');
+    }finally{btn.disabled=false;btn.textContent='Conectar transmissão'}
   }
   function updateAudienceCount(total){state.liveViewers=Math.max(0,Number(total)||0);const el=$('cleanAudienceCount');if(el)el.textContent=state.liveViewers?` · ${state.liveViewers.toLocaleString('pt-BR')} assistindo`:''}
   function setLiveStatus(status,username=''){
@@ -2027,7 +2165,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   $('saveBackendUrl').addEventListener('click',saveBackendUrl);
   function setUIHidden(value){state.uiHidden=!!value;document.body.classList.toggle('ui-hidden',state.uiHidden);if(state.uiHidden){$('simPanel').classList.remove('open');$('audioPanel').classList.remove('open');$('connectModal').classList.add('hidden');$('toastWrap').replaceChildren()}}
-  $('connectBtn').addEventListener('click',showConnect);$('soundToggle').addEventListener('click',toggleMusic);$('demoLaunchBtn').addEventListener('click',startDemo);$('doConnect').addEventListener('click',connectLive);$('cancelConnect').addEventListener('click',hideConnect);$('liveIdentifier').addEventListener('keydown',e=>{if(e.key==='Enter')connectLive()});updateIdentifierHint();$('uiToggle').addEventListener('click',()=>setUIHidden(true));$('pauseBtn').addEventListener('click',()=>{state.paused=!state.paused;$('pauseBtn').textContent=state.paused?'▶ Continuar':'Ⅱ Pausar';$('pauseBtn').classList.toggle('active',state.paused);toast(state.paused?'Arena pausada':'Arena retomada')});
+  $('connectBtn').addEventListener('click',showConnect);$('soundToggle').addEventListener('click',toggleMusic);$('demoLaunchBtn').addEventListener('click',startDemo);$('doConnect').addEventListener('click',connectLive);$('cancelConnect').addEventListener('click',hideConnect);$('liveIdentifier').addEventListener('keydown',e=>{if(e.key==='Enter')connectLive()});updateIdentifierHint();$('uiToggle').addEventListener('click',()=>setUIHidden(true));$('pauseBtn').addEventListener('click',()=>{state.paused=!state.paused;$('pauseBtn').textContent=state.paused?'CONTINUAR':'PAUSAR';$('pauseBtn').classList.toggle('active',state.paused);toast(state.paused?'Arena pausada':'Arena retomada')});
   $('cameraBtn').addEventListener('click',()=>{state.directorEnabled=false;state.directorNextSwitch=0;state.camera=state.camera==='overview'?'follow':'overview';if(state.camera==='overview')refreshPowerups();updateDirector(performance.now())});
   $('directorToggle').addEventListener('click',()=>{state.directorEnabled=!state.directorEnabled;state.directorNextSwitch=state.directorEnabled&&state.started?performance.now()+30000:0;if(state.directorEnabled){state.camera='overview';refreshPowerups()}updateDirector(performance.now())});
   $('audioSettingsBtn').addEventListener('click',()=>{$('audioPanel').classList.toggle('open');$('simPanel').classList.remove('open')});$('closeAudioPanel').addEventListener('click',()=>$('audioPanel').classList.remove('open'));
@@ -2036,13 +2174,21 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('musicVolume').addEventListener('input',e=>{musicVolume=Number(e.target.value)/100;storyAudio.volume=musicVolume;$('musicVolumeValue').textContent=e.target.value+'%'});$('fxVolume').addEventListener('input',e=>{fxVolume=Number(e.target.value)/100;$('fxVolumeValue').textContent=e.target.value+'%'});
   $('saveVoiceConfig').addEventListener('click',connectVoice);$('testVoiceBtn').addEventListener('click',testVoice);$('narratorToggle').addEventListener('change',e=>toggleNarrator(e.target.checked));
   try{fishVoiceId=localStorage.getItem('tikio.fish.voiceId')||FISH_DEFAULT_VOICE_ID}catch{fishVoiceId=FISH_DEFAULT_VOICE_ID}$('fishVoiceId').value=fishVoiceId;$('narratorToggle').checked=false;refreshFishAudioStatus()
-  $('drawerToggle').addEventListener('click',()=>{$('drawer').classList.toggle('collapsed');$('drawerToggle').classList.toggle('active')});$('simToggle').addEventListener('click',()=>{$('simPanel').classList.toggle('open');$('audioPanel').classList.remove('open')});$('closeSim').addEventListener('click',()=>{$('simPanel').classList.remove('open')});$('disconnectLive').addEventListener('click',async()=>{try{const headers={};if($('adminToken').value.trim())headers['x-admin-token']=$('adminToken').value.trim();const r=await fetch(apiUrl('/api/live/disconnect'),{method:'POST',headers});if(!r.ok){const d=await r.json();throw new Error(d.error||'Falha ao desconectar')}setLiveStatus('idle');toast('Transmissão desconectada')}catch(e){toast(e.message)}});
+  $('drawerToggle').addEventListener('click',()=>{$('drawer').classList.toggle('collapsed');$('drawerToggle').classList.toggle('active')});$('simToggle').addEventListener('click',()=>{$('simPanel').classList.toggle('open');$('audioPanel').classList.remove('open')});$('closeSim').addEventListener('click',()=>{$('simPanel').classList.remove('open')});$('disconnectLive').addEventListener('click',async()=>{
+    try{
+      const r=await fetch(apiUrl('/api/live/disconnect'),{method:'POST',headers:ownerHeaders()});
+      let data={};try{data=await r.json()}catch{}
+      if(!r.ok)throw new Error(data.error||'Falha ao desconectar');
+      liveOwnerToken='';try{localStorage.removeItem(LIVE_OWNER_TOKEN_KEY)}catch{}
+      setLiveStatus('idle');toast('Transmissão desconectada.');checkServer();
+    }catch(e){toast(e.message)}
+  });
   document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{state.tab=btn.dataset.tab;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('selected',b===btn));renderDrawer()}));
   const demoNames=['Mars','Sanik','bob','team','Sweden','Earth','Green','Nova'];const giftMap={rose:'Rose',heart:'Heart Me',galaxy:'Galaxy'};
   document.querySelectorAll('[data-action]').forEach(btn=>btn.addEventListener('click',()=>{if(state.liveConnected||state.liveConnecting){toast('A simulação fica bloqueada durante uma LIVE real');return}if(!state.started)startMatchClock(true);state.started=true;if(!state.demo){state.demo=true;$('liveBadgeText').textContent='MODO TESTE'}const names=['viewer_mars','pixelbr','ninjafox','star_girl','neonplayer','cloudbr'];const user=names[(Math.random()*names.length)|0],username=user.replace(/_/g,' ');const action=btn.dataset.action;if(action==='comment')applyLiveEvent({type:'comment',uniqueId:user,username,isDemo:true,text:['!up','!right','!left','!down','boraaa!'][(Math.random()*5)|0]});else applyLiveEvent({type:'gift',uniqueId:user,username,isDemo:true,gift:giftMap[action],repeat:1});renderDrawer()}));
   $('addBot').addEventListener('click',()=>{if(state.liveConnected||state.liveConnecting){toast('Bots são desativados durante uma LIVE real');return}spawnBot();state.started=true;toast('Bot adicionado')});$('clearDemo').addEventListener('click',()=>{state.cells=state.cells.filter(c=>!c.isBot&&!c.isDemo);state.particles.length=0;state.demo=false;updateHud();renderDrawer();toast('Bots removidos')});
   $('connectModal').addEventListener('click',e=>{if(e.target===$('connectModal'))hideConnect()});
-  window.addEventListener('keydown',e=>{if(e.code==='F2'||e.key.toLowerCase()==='h'){e.preventDefault();setUIHidden(!state.uiHidden)}if(e.code==='Space'&&e.target===document.body){e.preventDefault();state.paused=!state.paused;$('pauseBtn').textContent=state.paused?'▶ Continuar':'Ⅱ Pausar'}if(e.key==='Escape'){hideConnect();$('simPanel').classList.remove('open');$('audioPanel').classList.remove('open')}});
+  window.addEventListener('keydown',e=>{if(e.code==='F2'||e.key.toLowerCase()==='h'){e.preventDefault();setUIHidden(!state.uiHidden)}if(e.code==='Space'&&e.target===document.body){e.preventDefault();state.paused=!state.paused;$('pauseBtn').textContent=state.paused?'CONTINUAR':'PAUSAR'}if(e.key==='Escape'){hideConnect();$('simPanel').classList.remove('open');$('audioPanel').classList.remove('open')}});
   document.addEventListener('visibilitychange',()=>{state.lastFrame=0;if(!document.hidden&&(!liveAdapter.connected))connectSocket()});
   if(mobile){$('drawer').classList.add('collapsed')}refreshLabelPriority();updateWorldEvents(Date.now(),true);syncEventMusic(state.worldEvent,true);updateDirector(performance.now());$('musicTrackSelect').value=currentTrack;addFeed('ℹ️','Arena pronta','Conecte uma transmissão ou abra a demonstração');renderDrawer();updateHud();renderCleanHud();requestAnimationFrame(frame);checkServer();connectSocket();
   window.addEventListener('beforeunload',()=>{stopAllMusic()});

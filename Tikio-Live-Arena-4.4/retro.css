@@ -159,3 +159,34 @@ button,input,select,textarea{font-family:"VT323","Courier New",monospace!importa
  .hint{display:none!important}.toast-wrap{top:195px!important}.modal{padding:9px!important}.modal-card{max-height:94dvh!important;padding:14px!important}.audio-panel{width:calc(100vw - 14px)!important;max-height:78dvh!important;overflow:auto}
 }
 @media(max-width:380px){.stat small{font-size:4px!important}.control{font-size:4.5px!important}.world-event-badge{top:184px!important}}
+
+/* Keep the interface monochrome even while the arena switches to night/space events. */
+body.world-dark .brand,body.world-dark .live-pill,body.world-dark .stat,body.world-dark .control,
+body.world-dark .drawer,body.world-dark .king,body.world-dark .sim-panel,body.world-dark .modal-card,
+body.world-dark .world-event-badge,body.world-dark .clean-global-board,body.world-dark .audio-panel,
+body.world-dark .mini-map,body.world-dark .clean-participate{
+  background:#fff!important;color:#111!important;border-color:#111!important;box-shadow:3px 3px 0 #111!important
+}
+body.world-dark .brand-name,body.world-dark .stat strong,body.world-dark .drawer-head b,
+body.world-dark .rank-info b,body.world-dark .king-name,body.world-dark .king-meta,
+body.world-dark .king-label,body.world-dark .king-value strong,body.world-dark .king-value small,
+body.world-dark .clean-board-name,body.world-dark .clean-board-score,body.world-dark .world-event-copy b,
+body.world-dark .world-event-copy small,body.world-dark .modal-card h1,body.world-dark .modal-card h2,
+body.world-dark .modal-sub,body.world-dark .warning,body.world-dark .input-label{color:#111!important}
+body.world-dark .control,body.world-dark .tab-btn,body.world-dark .btn,
+body.world-dark .control.primary,body.world-dark .btn-main{
+  background:#fff!important;color:#111!important;border-color:#111!important;box-shadow:2px 2px 0 #111!important
+}
+body.world-dark .brand-mark{background:#050505!important;border-color:#111!important}
+.world-event-badge.space,.world-event-badge.night,.world-event-badge.rainbow,.world-event-badge.crab,
+.world-event-badge.treasure,.world-event-badge.tacos,.world-event-badge.childhood,.world-event-badge.aura{
+  background:#fff!important;color:#111!important;border-color:#111!important;box-shadow:3px 3px 0 #111!important
+}
+.world-event-badge.space .world-event-copy b,.world-event-badge.night .world-event-copy b,
+.world-event-badge.rainbow .world-event-copy b,.world-event-badge.crab .world-event-copy b,
+.world-event-badge.treasure .world-event-copy b,.world-event-badge.tacos .world-event-copy b,
+.world-event-badge.childhood .world-event-copy b,.world-event-badge.aura .world-event-copy b,
+.world-event-badge.space .world-event-copy small,.world-event-badge.night .world-event-copy small{
+  color:#111!important
+}
+.world-event-badge .world-event-icon{background:#eee!important;color:#111!important}

@@ -4,9 +4,19 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
+    paths:
+      - 'Tikio-Live-Arena-4.4/android/**'
+      - 'Tikio-Live-Arena-4.4/server.mjs'
+      - 'Tikio-Live-Arena-4.4/package.json'
+      - 'Tikio-Live-Arena-4.4/package-lock.json'
+      - 'Tikio-Live-Arena-4.4/scripts/**'
 
 permissions:
   contents: read
+
+concurrency:
+  group: tikio-android-build
+  cancel-in-progress: true
 
 jobs:
   build:

@@ -314,6 +314,7 @@ public final class ArenaRenderer implements GLSurfaceView.Renderer {
     public int getPowerupsCollected() { synchronized (lock) { return powerupsCollected; } }
     public int getKills() { synchronized (lock) { return kills; } }
     public String getWorldTitle() { synchronized (lock) { return worldTitle; } }
+    public String getWorldEventId() { synchronized (lock) { return worldEvent; } }
     public String getWorldHint() { synchronized (lock) { return worldHint; } }
     public String getLeaderName() { synchronized (lock) { Player p = findLeader(); return p == null ? "—" : p.username; } }
     public String getLeaderScore() { synchronized (lock) { Player p = findLeader(); return p == null ? "—" : String.valueOf(Math.round(p.score)); } }

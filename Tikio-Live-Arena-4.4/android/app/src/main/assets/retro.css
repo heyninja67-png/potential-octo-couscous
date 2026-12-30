@@ -1,0 +1,161 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+/* Tik.io 4.6 — retro 8-bit RPG skin */
+:root{--ink:#f5e8c9;--muted:#b8b0a2;--line:#a87550;--panel:#3d3b4b;--blue:#5c8ed0;--pink:#d54c91;--gold:#e8bd62;--green:#4b9b68}
+html,body{font-family:"VT323","Courier New",monospace!important;color:#f7edcf}
+button,input,select,textarea{font-family:"VT323","Courier New",monospace!important}
+*{image-rendering:pixelated}
+.brand,.live-pill,.stat,.control,.drawer,.king,.modal-card,.sim-panel,.audio-panel,.world-event-badge,.clean-participate,.clean-global-board,.mini-map,.toast,.gift-alert,.kill-alert,.howto,.status-line,.fish-voice-card,.audio-block{
+ border-radius:0!important;border:3px solid #9c6949!important;background:#393847!important;color:#f4e8c9!important;
+ box-shadow:inset 3px 3px 0 #c18c63,inset -3px -3px 0 #272536,0 5px 0 #1a1724,0 8px 16px rgba(0,0,0,.28)!important}
+.topbar{top:10px;left:10px;right:10px;gap:7px;align-items:flex-start}
+.brand{padding:6px 9px!important;gap:8px}
+.brand-mark{width:36px;height:36px;border-radius:0!important;background:#171b2c!important;border:2px solid #d3a16a;box-shadow:inset 2px 2px #5d5362,inset -2px -2px #0c0d18!important}
+.tiktok-logo{width:25px;height:25px;display:block}
+.brand-name{font-family:"Press Start 2P",monospace!important;font-size:10px!important;letter-spacing:0!important;color:#fff0c9!important;text-shadow:2px 2px #181321}
+.live-pill{padding:9px 10px!important;color:#ffabb8!important;font-family:"Press Start 2P",monospace!important;font-size:7px!important;letter-spacing:0!important}
+.pulse{border-radius:0!important;box-shadow:0 0 0 3px #ee456f35!important}
+.stats{gap:5px}.stat{min-width:70px;padding:6px 8px!important}
+.stat small{color:#d7c6a6!important;font-family:"Press Start 2P",monospace!important;font-size:6px!important;letter-spacing:0!important}
+.stat strong{color:#fff1c9!important;font-family:"VT323",monospace!important;font-size:18px!important;letter-spacing:.3px}
+.actions{gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:48vw}
+.control,.btn,.tab-btn,.sim-btn,.audio-panel button,.modal-actions button{
+ border-radius:0!important;border:2px solid #b17b50!important;background:#455b8a!important;color:#fff1cc!important;
+ font-family:"Press Start 2P",monospace!important;font-size:7px!important;font-weight:400!important;letter-spacing:0!important;text-transform:uppercase;
+ padding:10px 9px!important;min-height:34px;box-shadow:inset 2px 2px 0 #91a8c9,inset -2px -2px 0 #253454,0 3px 0 #1e1a2a!important;
+ text-shadow:1px 1px #171421;transition:transform .08s,filter .08s!important
+}
+.control:hover,.btn:hover,.tab-btn:hover,.sim-btn:hover{filter:brightness(1.18)!important;background:#5878aa!important}
+.control:active,.btn:active,.tab-btn:active,.sim-btn:active{transform:translateY(2px)!important;box-shadow:inset 2px 2px 0 #243451,0 1px 0 #1e1a2a!important}
+.control.primary,.btn-main{background:#286747!important;border-color:#d3a25b!important;color:#fff7d6!important;box-shadow:inset 2px 2px 0 #86c58f,inset -2px -2px 0 #17442f,0 3px 0 #1e1a2a!important}
+.control.active,.tab-btn.selected{background:#8b5d30!important;color:#fff2ca!important;border-color:#e1b56e!important}
+.drawer{top:88px;right:12px;bottom:118px;width:270px;padding:0}
+.drawer-head,.audio-panel-head,.sim-title,.audio-block-title{background:#28283b!important;color:#f9e5bc!important;border-bottom:3px solid #9c6949!important;font-family:"Press Start 2P",monospace!important;font-size:8px!important;letter-spacing:0}
+.drawer-head b,.drawer-head span{color:#f7e8c7!important}
+.tabs{gap:4px;padding:8px}.tab-btn{flex:1;padding:9px 5px!important;font-size:6px!important}.drawer-content{padding:4px 8px 10px}
+.rank-row,.feed-row{border-bottom:2px solid #5a5660!important;background:#333242}
+.rank-num,.rank-score,.rank-info b,.feed-text,.feed-text b{color:#f1e1c0!important}.rank-info small,.feed-row small{color:#c1b49d!important}
+.mini-avatar,.feed-avatar{border-radius:0!important;border:2px solid #b7865b!important;box-shadow:inset 2px 2px #e4bd82!important}
+.king{bottom:12px;padding:8px 12px!important;gap:10px}
+.king-crown{top:-9px;left:12px;padding:2px 5px;background:#a87630;border:2px solid #e7c47c;color:#fff1c6!important;font-family:"Press Start 2P",monospace;font-size:6px!important}
+.king-avatar{border-radius:0!important;border:3px solid #d2a45e!important}
+.king-label,.king-name,.king-meta,.king-value strong,.king-value small{color:#f5e7c7!important}
+.sim-panel{top:88px;left:12px;width:250px}.sim-title{padding-bottom:8px}
+.sim-desc,.modal-sub,.warning,.field-hint,.audio-footnote{color:#d0c3aa!important}.sim-btn{background:#475b85!important}
+.modal{background:rgba(7,8,18,.78)!important;backdrop-filter:none!important}.modal-card{background:#343342!important;padding:22px!important}
+.modal-card h1,.modal-card h2,.connect-heading h2{color:#fff0c9!important;font-family:"Press Start 2P",monospace!important}
+.modal-card h2{font-size:12px!important;line-height:1.6}.modal-card h1{font-size:20px!important}
+.eyebrow,.input-label,.audio-block-title{color:#e7bd6f!important;font-family:"Press Start 2P",monospace!important;font-size:7px!important}
+.field,select.field,input.field,textarea.field{background:#20243a!important;color:#f8edcf!important;border:2px solid #9b785f!important;border-radius:0!important;box-shadow:inset 2px 2px #101421!important;font-family:"VT323",monospace!important;font-size:20px!important}
+.field::placeholder{color:#9c9a9c!important}.status-line,.voice-status{background:#25283b!important;color:#e5d7ba!important;border:2px solid #8c6a50!important;border-radius:0!important}
+.status-dot{border-radius:0!important}.howto{background:#282a3e!important;border-color:#a67853!important}
+.command-list code{border-radius:0!important;background:#1d2741!important;color:#aee3bb!important;border:1px solid #668b78}
+.remember-key-row{display:flex;align-items:center;gap:8px;margin:10px 0;color:#f2e2bf;font-size:17px}
+.remember-key-row input{accent-color:#e9bc63;width:16px;height:16px}
+.world-event-badge{top:14px!important;min-height:64px!important;padding:10px 13px!important;gap:10px!important}
+.world-event-icon{width:40px!important;height:40px!important;display:grid;place-items:center;background:#21436c!important;color:#ffe09a!important;border:2px solid #c6935b!important;border-radius:0!important;font-family:"Press Start 2P",monospace!important;font-size:6px!important;line-height:1.4;text-align:center;padding:3px}
+.world-event-copy b{font-family:"Press Start 2P",monospace!important;font-size:9px!important;color:#fff0c9!important}
+.world-event-copy small{font-family:"VT323",monospace!important;font-size:16px!important;color:#d7c6a6!important}
+.world-event-pulse{border-radius:0!important;background:#87cf91!important}
+.clean-participate{background:#3b394a!important;border:3px solid #a87653!important;padding:12px 14px!important}
+.clean-participate strong{font-family:"Press Start 2P",monospace!important;font-size:8px!important;line-height:1.65;color:#fff0c9!important}
+.clean-participate small{font-family:"VT323",monospace!important;font-size:16px!important;color:#d5c5a8!important}
+.clean-live-dot{width:9px;height:9px;border-radius:0!important}
+.clean-global-board{background:#383747!important;border:3px solid #a87653!important}
+.clean-board-head{color:#fff0c9!important;font-family:"Press Start 2P",monospace!important;font-size:7px!important}
+.clean-board-head small{color:#d4c3a4!important;font-family:"VT323",monospace!important;font-size:15px!important}
+.clean-board-row{border-bottom:1px solid #625a61;padding:4px 2px}
+.clean-board-pos{font-family:"Press Start 2P",monospace!important;font-size:7px!important;color:#f0cc7d!important}
+.clean-board-face{border-radius:0!important;border:2px solid #bd9566!important}
+.clean-board-name,.clean-board-score{color:#f4e8c9!important;font-family:"VT323",monospace!important;font-size:17px!important}
+.clean-current-king{border-radius:0!important;background:#5c4932!important;color:#ffe5a6!important;font-family:"Press Start 2P",monospace!important;font-size:6px!important;white-space:normal}
+.mini-map{background:#343443!important;border:3px solid #9f724e!important;border-radius:0!important}
+.mini-map-head{color:#f2e2c1!important;font-family:"Press Start 2P",monospace!important;font-size:6px!important}
+#miniMapCanvas{border:1px solid #bd976b;image-rendering:pixelated}
+.audio-panel{background:#353444!important;border:3px solid #a47751!important;border-radius:0!important}
+.audio-panel-head{padding:12px!important}.audio-panel-head b{color:#fff0c9!important;font-family:"Press Start 2P",monospace!important;font-size:9px!important}
+.audio-block{margin:8px;padding:10px!important;background:#2b2b3c!important}
+.audio-block-title{padding:5px 0 8px}.audio-block-title span{color:#ffe3a9!important}
+.fish-voice-avatar{border-radius:0!important;background:#315b83!important;border:2px solid #c18b58!important;color:#fff1c6!important;font-family:"Press Start 2P",monospace!important;font-size:7px!important}
+.fish-voice-copy b,.fish-voice-copy small,.audio-range-row,.audio-range-row b{color:#f4e5c7!important}
+.audio-range-row input{accent-color:#e5b763}
+.gift-alert,.kill-alert{background:#353444!important;border:3px solid #b57f53!important;border-radius:0!important}
+.gift-alert-avatar,.gift-alert-art{border-radius:0!important;border:2px solid #c29460!important;background:#26314b!important;color:#fff0c9!important;font-family:"Press Start 2P",monospace!important;font-size:7px!important}
+.gift-alert-copy small,.gift-alert-copy strong,.gift-alert-copy span,.kill-alert-message{color:#fff0c9!important}
+.toast{font-family:"Press Start 2P",monospace!important;font-size:7px!important;color:#fff0c9!important}
+a{color:#9edaff}
+@media(max-width:760px){
+ .topbar{gap:4px}.brand-name{font-size:8px!important}.actions{max-width:100%;gap:3px}
+ .control{font-size:6px!important;padding:8px 6px!important;min-height:30px}
+ .clean-participate strong{font-size:6px!important}.clean-participate small{font-size:13px!important}
+ .world-event-badge{min-height:52px!important;padding:6px 8px!important}
+ .world-event-icon{width:30px!important;height:30px!important;font-size:5px!important}
+ .world-event-copy b{font-size:7px!important}.world-event-copy small{font-size:14px!important}
+ .drawer{width:min(250px,calc(100% - 14px))}.modal-card{padding:16px!important}
+}
+@media(prefers-reduced-motion:reduce){.control,.btn,.tab-btn,.sim-btn{transition:none!important}}
+
+
+/* Pixel-art world icons: CSS-drawn sprites, no emoji or abbreviations. */
+.world-event-icon{position:relative;overflow:hidden;font-size:0!important;color:transparent!important;line-height:0!important}
+.world-event-icon::before,.world-event-icon::after{content:"";position:absolute;display:block;box-sizing:border-box}
+.world-event-icon::before{width:27px;height:27px;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 34% 28%,#fff6a9 0 14%,#ffd34e 38%,#c78227 100%);clip-path:polygon(38% 0,62% 0,68% 22%,88% 12%,100% 34%,82% 49%,100% 66%,86% 87%,65% 78%,55% 100%,37% 85%,17% 98%,9% 77%,0 59%,17% 43%,2% 23%,26% 17%)}
+.world-event-badge.space .world-event-icon::before{width:23px;height:23px;border-radius:50%;clip-path:none;background:radial-gradient(circle at 32% 27%,#e1f7ff 0 5%,#63c7f4 24%,#3864c9 64%,#20215d 100%);border:2px solid #c3d8ff}
+.world-event-badge.space .world-event-icon::after{width:35px;height:12px;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-25deg);border:3px solid #d6b5ff;border-radius:50%}
+.world-event-badge.crab .world-event-icon::before{width:28px;height:25px;clip-path:polygon(50% 0,62% 28%,91% 14%,80% 45%,100% 62%,66% 65%,58% 100%,42% 100%,34% 65%,0 62%,20% 45%,9% 14%,38% 28%);background:linear-gradient(180deg,#fff0a1,#ffb84f 55%,#e98538)}
+.world-event-badge.tacos .world-event-icon::before{width:28px;height:22px;border-radius:100% 100% 18% 18%;clip-path:polygon(0 8%,100% 8%,87% 100%,13% 100%);background:linear-gradient(180deg,#6fbd62 0 18%,#ffe58b 19% 65%,#bf742f 66% 100%)}
+.world-event-badge.treasure .world-event-icon::before{width:24px;height:24px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(135deg,#dcfbff,#67c8ff 45%,#4b57bb);border:2px solid #d5f5ff}
+.world-event-badge.childhood .world-event-icon::before{width:20px;height:27px;border:3px solid #d9b47b;border-radius:2px;background:linear-gradient(180deg,#f45c69 0 48%,#344c88 49% 100%);box-shadow:inset 0 0 0 2px #27233a}
+.world-event-badge.childhood .world-event-icon::after{width:5px;height:5px;left:50%;bottom:7px;transform:translateX(-50%);background:#ffdc76;box-shadow:-6px 0 #ffdc76,6px 0 #ffdc76}
+.world-event-badge.rainbow .world-event-icon::before{width:27px;height:25px;border-radius:50%;background:conic-gradient(#ff5c71 0 16%,#ffc94b 16% 32%,#82d76c 32% 48%,#58d8e5 48% 64%,#6a7ce8 64% 80%,#c66bea 80% 100%);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.world-event-badge.aura .world-event-icon::before{width:23px;height:23px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#ffb3b8,#ef334f 52%,#7e0e2d);box-shadow:0 0 8px #ff335b}
+.world-event-badge.night .world-event-icon::before{width:23px;height:23px;border-radius:50%;background:#fff0b0;box-shadow:-8px -2px 0 1px #21436c;left:54%}
+@media(max-width:760px){.world-event-icon::before{transform:translate(-50%,-50%) scale(.78)}.world-event-badge.space .world-event-icon::after{transform:translate(-50%,-50%) rotate(-25deg) scale(.78)}}
+
+/* Tik.io 4.7 — monochrome 8-bit HUD with the original TikTok asset. */
+:root{--ink:#101010;--muted:#555;--line:#111;--panel:rgba(255,255,255,.98);--blue:#111;--pink:#111;--gold:#111;--green:#111}
+html,body{background:#f7f7f7!important;color:#111!important}
+body:before{display:none!important;content:none!important}
+*{image-rendering:pixelated}
+button,input,select,textarea{font-family:"VT323","Courier New",monospace!important}
+.topbar{z-index:20!important;padding:0!important;margin:0!important;display:flex;align-items:center;gap:7px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+.topbar>*{pointer-events:auto}
+.brand,.live-pill,.stat,.control,.drawer,.king,.modal-card,.sim-panel,.audio-panel,.world-event-badge,.clean-participate,.clean-global-board,.mini-map,.toast,.gift-alert,.kill-alert,.howto,.status-line,.fish-voice-card,.audio-block{border:2px solid #111!important;border-radius:2px!important;background:#fff!important;color:#111!important;box-shadow:3px 3px 0 #111!important}
+.brand{padding:6px 9px!important;gap:8px}.brand-mark{width:36px!important;height:36px!important;border-radius:0!important;background:#050505!important;border:2px solid #111!important;display:grid;place-items:center;overflow:hidden}
+.tiktok-logo{width:31px!important;height:31px!important;display:block!important;object-fit:contain;image-rendering:auto}
+.brand-name{font-family:"Press Start 2P",monospace!important;color:#111!important;font-size:9px!important;text-shadow:none!important;letter-spacing:0!important}
+.live-pill{padding:8px 10px!important;color:#111!important;font-family:"Press Start 2P",monospace!important;font-size:7px!important}.pulse{border-radius:0!important;background:#111!important;box-shadow:0 0 0 3px #1112!important}
+.stats{gap:5px!important}.stat{min-width:68px;padding:6px 7px!important}.stat small{font-family:"Press Start 2P",monospace!important;font-size:6px!important;line-height:1.45;color:#444!important;letter-spacing:0!important}.stat strong{font-family:"VT323",monospace!important;font-size:20px!important;color:#111!important}.stat:after{height:2px!important;background:#111!important}
+.control,.btn,.tab-btn,.sim-btn,.audio-panel button,.modal-actions button{border:2px solid #111!important;border-radius:2px!important;background:#fff!important;color:#111!important;font-family:"Press Start 2P",monospace!important;font-size:7px!important;font-weight:400!important;letter-spacing:0!important;text-transform:uppercase;text-shadow:none!important;box-shadow:2px 2px 0 #111!important;min-height:36px;padding:9px 8px!important}
+.control:hover,.btn:hover,.tab-btn:hover,.sim-btn:hover{background:#eaeaea!important;color:#000!important;filter:none!important}.control:active,.btn:active,.tab-btn:active,.sim-btn:active{transform:translate(2px,2px)!important;box-shadow:none!important}
+.control.primary,.btn-main{background:#111!important;color:#fff!important;border-color:#111!important;box-shadow:2px 2px 0 #555!important}.control.active,.tab-btn.selected{background:#e7e7e7!important;color:#000!important;border-color:#111!important}
+.drawer{z-index:15!important;overflow:hidden}.drawer-head,.audio-panel-head,.sim-title,.audio-block-title{background:#eee!important;color:#111!important;border-bottom:2px solid #111!important;font-family:"Press Start 2P",monospace!important}
+.drawer-head b,.drawer-head span,.rank-num,.rank-score,.rank-info b,.rank-info small,.feed-text,.feed-text b,.feed-row small{color:#111!important}.rank-row,.feed-row{background:#fff!important;border-bottom:1px solid #aaa!important}
+.tab-btn,.sim-btn,.btn,.audio-panel-close,.feed-icon,.status-line,.voice-status,.fish-key-help{background:#f4f4f4!important;color:#111!important;border-color:#111!important}
+.king{z-index:9!important;bottom:8px!important}.king-crown{background:#111!important;color:#fff!important;border:2px solid #111!important;font-family:"Press Start 2P",monospace!important;font-size:6px!important}.king-avatar{border:2px solid #111!important;border-radius:0!important;box-shadow:none!important}
+.king-label,.king-name,.king-meta,.king-value strong,.king-value small{color:#111!important}
+.mini-map{z-index:8!important;background:#fff!important;border-color:#111!important}.mini-map-head,.mini-map-head span{color:#111!important;font-family:"Press Start 2P",monospace!important}#miniMapCanvas{background:#f4f4f4!important;border:1px solid #111!important}
+.sim-panel,.audio-panel{z-index:22!important}.modal{z-index:40!important;background:rgba(0,0,0,.65)!important;backdrop-filter:none!important}.modal-card{background:#fff!important}
+.modal-card h1,.modal-card h2,.connect-heading h2,.eyebrow,.input-label{color:#111!important;font-family:"Press Start 2P",monospace!important}.modal-card h1{font-size:18px!important}.modal-card h2{font-size:11px!important;line-height:1.6}
+.modal-sub,.warning,.field-hint,.audio-footnote,.sim-desc{color:#444!important}.field,select.field,input.field,textarea.field{background:#fff!important;color:#111!important;border:2px solid #111!important;border-radius:0!important;box-shadow:inset 2px 2px #ddd!important}.field::placeholder{color:#777!important}
+.status-line,.voice-status{background:#f2f2f2!important;color:#111!important;border:2px solid #111!important}a,.audio-panel a,.fish-key-help a{color:#111!important;text-decoration:underline!important}
+.clean-current-king{background:#eee!important;color:#111!important;border:1px solid #111!important}.toast{font-family:"Press Start 2P",monospace!important;font-size:7px!important;color:#111!important}
+.gift-alert,.kill-alert{background:#fff!important;border-color:#111!important}.gift-alert-avatar,.gift-alert-art{border-radius:0!important;border:2px solid #111!important;background:#111!important;color:#fff!important}.gift-alert-copy small,.gift-alert-copy strong,.gift-alert-copy span,.kill-alert-message{color:#111!important}
+@media(max-width:760px){
+ .topbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto auto;gap:5px!important;top:7px!important;left:7px!important;right:7px!important;width:auto}
+ .brand{grid-column:1;grid-row:1;padding:5px 7px!important}.brand-mark{width:30px!important;height:30px!important}.tiktok-logo{width:26px!important;height:26px!important}.brand-name{font-size:8px!important}
+ .live-pill{grid-column:2;grid-row:1;justify-self:end;padding:7px 8px!important;font-size:6px!important}
+ .stats{grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px!important;width:100%;margin:0!important}
+ .stat{min-width:0!important;padding:5px 3px!important;box-shadow:2px 2px 0 #111!important}.stat small{font-size:5px!important;line-height:1.4!important;overflow-wrap:anywhere}.stat strong{font-size:17px!important}
+ .actions{grid-column:1/-1;grid-row:3;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px!important;width:100%;max-width:none!important;margin:0!important;overflow:visible!important;justify-content:stretch!important}
+ .control{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere;font-size:5px!important;line-height:1.35!important;padding:6px 2px!important;min-height:34px!important;box-shadow:2px 2px 0 #111!important}
+ .drawer{display:none!important;top:190px!important;left:7px!important;right:7px!important;bottom:88px!important;width:auto!important;max-height:none!important}.drawer.collapsed{display:none!important}.drawer:not(.collapsed){display:flex!important}
+ .sim-panel{top:190px!important;left:7px!important;width:min(250px,calc(100vw - 14px))!important}
+ .world-event-badge{top:190px!important;left:7px!important;right:7px!important;max-width:none!important;min-width:0!important;padding:5px 7px!important;min-height:38px!important;gap:6px!important}
+ .world-event-icon{width:25px!important;height:25px!important}.world-event-copy b{font-size:6px!important}.world-event-copy small{font-size:12px!important}
+ .mini-map{left:7px!important;bottom:78px!important;width:110px!important;padding:5px!important}#miniMapCanvas{height:50px!important}
+ .king{left:7px!important;right:7px!important;bottom:7px!important;transform:none!important;width:auto!important;padding:5px 7px!important;gap:7px!important}
+ .king-avatar{width:30px!important;height:30px!important}.king-label{font-size:6px!important}.king-name{font-size:9px!important}.king-meta{font-size:7px!important}.king-value strong{font-size:12px!important}.king-value small{font-size:6px!important}
+ .hint{display:none!important}.toast-wrap{top:195px!important}.modal{padding:9px!important}.modal-card{max-height:94dvh!important;padding:14px!important}.audio-panel{width:calc(100vw - 14px)!important;max-height:78dvh!important;overflow:auto}
+}
+@media(max-width:380px){.stat small{font-size:4px!important}.control{font-size:4.5px!important}.world-event-badge{top:184px!important}}

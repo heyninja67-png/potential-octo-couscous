@@ -1,0 +1,39 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.tikio.livearena"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.tikio.livearena"
+        minSdk 23
+        targetSdk 35
+        versionCode 50
+        versionName "5.0-native-preview"
+        buildConfigField "String", "TIKIO_BACKEND_URL", "\"https://potential-octo-couscous-production-516a19e4.up.railway.app\""
+    }
+
+    buildFeatures { buildConfig true }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
+        release {
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.squareup.okhttp3:okhttp:4.12.0"
+}

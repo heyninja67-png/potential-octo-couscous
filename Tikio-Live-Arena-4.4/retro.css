@@ -111,3 +111,51 @@ a{color:#9edaff}
 .world-event-badge.aura .world-event-icon::before{width:23px;height:23px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#ffb3b8,#ef334f 52%,#7e0e2d);box-shadow:0 0 8px #ff335b}
 .world-event-badge.night .world-event-icon::before{width:23px;height:23px;border-radius:50%;background:#fff0b0;box-shadow:-8px -2px 0 1px #21436c;left:54%}
 @media(max-width:760px){.world-event-icon::before{transform:translate(-50%,-50%) scale(.78)}.world-event-badge.space .world-event-icon::after{transform:translate(-50%,-50%) rotate(-25deg) scale(.78)}}
+
+/* Tik.io 4.7 — monochrome 8-bit HUD with the original TikTok asset. */
+:root{--ink:#101010;--muted:#555;--line:#111;--panel:rgba(255,255,255,.98);--blue:#111;--pink:#111;--gold:#111;--green:#111}
+html,body{background:#f7f7f7!important;color:#111!important}
+body:before{display:none!important;content:none!important}
+*{image-rendering:pixelated}
+button,input,select,textarea{font-family:"VT323","Courier New",monospace!important}
+.topbar{z-index:20!important;padding:0!important;margin:0!important;display:flex;align-items:center;gap:7px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+.topbar>*{pointer-events:auto}
+.brand,.live-pill,.stat,.control,.drawer,.king,.modal-card,.sim-panel,.audio-panel,.world-event-badge,.clean-participate,.clean-global-board,.mini-map,.toast,.gift-alert,.kill-alert,.howto,.status-line,.fish-voice-card,.audio-block{border:2px solid #111!important;border-radius:2px!important;background:#fff!important;color:#111!important;box-shadow:3px 3px 0 #111!important}
+.brand{padding:6px 9px!important;gap:8px}.brand-mark{width:36px!important;height:36px!important;border-radius:0!important;background:#050505!important;border:2px solid #111!important;display:grid;place-items:center;overflow:hidden}
+.tiktok-logo{width:31px!important;height:31px!important;display:block!important;object-fit:contain;image-rendering:auto}
+.brand-name{font-family:"Press Start 2P",monospace!important;color:#111!important;font-size:9px!important;text-shadow:none!important;letter-spacing:0!important}
+.live-pill{padding:8px 10px!important;color:#111!important;font-family:"Press Start 2P",monospace!important;font-size:7px!important}.pulse{border-radius:0!important;background:#111!important;box-shadow:0 0 0 3px #1112!important}
+.stats{gap:5px!important}.stat{min-width:68px;padding:6px 7px!important}.stat small{font-family:"Press Start 2P",monospace!important;font-size:6px!important;line-height:1.45;color:#444!important;letter-spacing:0!important}.stat strong{font-family:"VT323",monospace!important;font-size:20px!important;color:#111!important}.stat:after{height:2px!important;background:#111!important}
+.control,.btn,.tab-btn,.sim-btn,.audio-panel button,.modal-actions button{border:2px solid #111!important;border-radius:2px!important;background:#fff!important;color:#111!important;font-family:"Press Start 2P",monospace!important;font-size:7px!important;font-weight:400!important;letter-spacing:0!important;text-transform:uppercase;text-shadow:none!important;box-shadow:2px 2px 0 #111!important;min-height:36px;padding:9px 8px!important}
+.control:hover,.btn:hover,.tab-btn:hover,.sim-btn:hover{background:#eaeaea!important;color:#000!important;filter:none!important}.control:active,.btn:active,.tab-btn:active,.sim-btn:active{transform:translate(2px,2px)!important;box-shadow:none!important}
+.control.primary,.btn-main{background:#111!important;color:#fff!important;border-color:#111!important;box-shadow:2px 2px 0 #555!important}.control.active,.tab-btn.selected{background:#e7e7e7!important;color:#000!important;border-color:#111!important}
+.drawer{z-index:15!important;overflow:hidden}.drawer-head,.audio-panel-head,.sim-title,.audio-block-title{background:#eee!important;color:#111!important;border-bottom:2px solid #111!important;font-family:"Press Start 2P",monospace!important}
+.drawer-head b,.drawer-head span,.rank-num,.rank-score,.rank-info b,.rank-info small,.feed-text,.feed-text b,.feed-row small{color:#111!important}.rank-row,.feed-row{background:#fff!important;border-bottom:1px solid #aaa!important}
+.tab-btn,.sim-btn,.btn,.audio-panel-close,.feed-icon,.status-line,.voice-status,.fish-key-help{background:#f4f4f4!important;color:#111!important;border-color:#111!important}
+.king{z-index:9!important;bottom:8px!important}.king-crown{background:#111!important;color:#fff!important;border:2px solid #111!important;font-family:"Press Start 2P",monospace!important;font-size:6px!important}.king-avatar{border:2px solid #111!important;border-radius:0!important;box-shadow:none!important}
+.king-label,.king-name,.king-meta,.king-value strong,.king-value small{color:#111!important}
+.mini-map{z-index:8!important;background:#fff!important;border-color:#111!important}.mini-map-head,.mini-map-head span{color:#111!important;font-family:"Press Start 2P",monospace!important}#miniMapCanvas{background:#f4f4f4!important;border:1px solid #111!important}
+.sim-panel,.audio-panel{z-index:22!important}.modal{z-index:40!important;background:rgba(0,0,0,.65)!important;backdrop-filter:none!important}.modal-card{background:#fff!important}
+.modal-card h1,.modal-card h2,.connect-heading h2,.eyebrow,.input-label{color:#111!important;font-family:"Press Start 2P",monospace!important}.modal-card h1{font-size:18px!important}.modal-card h2{font-size:11px!important;line-height:1.6}
+.modal-sub,.warning,.field-hint,.audio-footnote,.sim-desc{color:#444!important}.field,select.field,input.field,textarea.field{background:#fff!important;color:#111!important;border:2px solid #111!important;border-radius:0!important;box-shadow:inset 2px 2px #ddd!important}.field::placeholder{color:#777!important}
+.status-line,.voice-status{background:#f2f2f2!important;color:#111!important;border:2px solid #111!important}a,.audio-panel a,.fish-key-help a{color:#111!important;text-decoration:underline!important}
+.clean-current-king{background:#eee!important;color:#111!important;border:1px solid #111!important}.toast{font-family:"Press Start 2P",monospace!important;font-size:7px!important;color:#111!important}
+.gift-alert,.kill-alert{background:#fff!important;border-color:#111!important}.gift-alert-avatar,.gift-alert-art{border-radius:0!important;border:2px solid #111!important;background:#111!important;color:#fff!important}.gift-alert-copy small,.gift-alert-copy strong,.gift-alert-copy span,.kill-alert-message{color:#111!important}
+@media(max-width:760px){
+ .topbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto auto;gap:5px!important;top:7px!important;left:7px!important;right:7px!important;width:auto}
+ .brand{grid-column:1;grid-row:1;padding:5px 7px!important}.brand-mark{width:30px!important;height:30px!important}.tiktok-logo{width:26px!important;height:26px!important}.brand-name{font-size:8px!important}
+ .live-pill{grid-column:2;grid-row:1;justify-self:end;padding:7px 8px!important;font-size:6px!important}
+ .stats{grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px!important;width:100%;margin:0!important}
+ .stat{min-width:0!important;padding:5px 3px!important;box-shadow:2px 2px 0 #111!important}.stat small{font-size:5px!important;line-height:1.4!important;overflow-wrap:anywhere}.stat strong{font-size:17px!important}
+ .actions{grid-column:1/-1;grid-row:3;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px!important;width:100%;max-width:none!important;margin:0!important;overflow:visible!important;justify-content:stretch!important}
+ .control{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere;font-size:5px!important;line-height:1.35!important;padding:6px 2px!important;min-height:34px!important;box-shadow:2px 2px 0 #111!important}
+ .drawer{display:none!important;top:190px!important;left:7px!important;right:7px!important;bottom:88px!important;width:auto!important;max-height:none!important}.drawer.collapsed{display:none!important}.drawer:not(.collapsed){display:flex!important}
+ .sim-panel{top:190px!important;left:7px!important;width:min(250px,calc(100vw - 14px))!important}
+ .world-event-badge{top:190px!important;left:7px!important;right:7px!important;max-width:none!important;min-width:0!important;padding:5px 7px!important;min-height:38px!important;gap:6px!important}
+ .world-event-icon{width:25px!important;height:25px!important}.world-event-copy b{font-size:6px!important}.world-event-copy small{font-size:12px!important}
+ .mini-map{left:7px!important;bottom:78px!important;width:110px!important;padding:5px!important}#miniMapCanvas{height:50px!important}
+ .king{left:7px!important;right:7px!important;bottom:7px!important;transform:none!important;width:auto!important;padding:5px 7px!important;gap:7px!important}
+ .king-avatar{width:30px!important;height:30px!important}.king-label{font-size:6px!important}.king-name{font-size:9px!important}.king-meta{font-size:7px!important}.king-value strong{font-size:12px!important}.king-value small{font-size:6px!important}
+ .hint{display:none!important}.toast-wrap{top:195px!important}.modal{padding:9px!important}.modal-card{max-height:94dvh!important;padding:14px!important}.audio-panel{width:calc(100vw - 14px)!important;max-height:78dvh!important;overflow:auto}
+}
+@media(max-width:380px){.stat small{font-size:4px!important}.control{font-size:4.5px!important}.world-event-badge{top:184px!important}}

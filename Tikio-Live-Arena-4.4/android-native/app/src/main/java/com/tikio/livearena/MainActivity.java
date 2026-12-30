@@ -9,6 +9,9 @@ import android.graphics.Outline;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.media.MediaPlayer;
+import android.view.Surface;
+import android.graphics.SurfaceTexture;
+import android.view.TextureView;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -65,6 +68,11 @@ public final class MainActivity extends Activity {
     private final ArrayList<String> activityFeed = new ArrayList<>();
 
     private GLSurfaceView glView;
+    private TextureView eventVideoView;
+    private MediaPlayer eventVideoPlayer;
+    private Surface eventVideoSurface;
+    private String desiredEventVideo = "";
+    private boolean eventVideoPreparing;
     private FrameLayout root;
     private FrameLayout overlayLayer;
     private ArenaRenderer renderer;
@@ -151,6 +159,28 @@ public final class MainActivity extends Activity {
         glView.setRenderer(renderer);
         glView.setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
         root.addView(glView, new FrameLayout.LayoutParams(-1, -1));
+
+        eventVideoView = new TextureView(this);
+        eventVideoView.setOpaque(false);
+        eventVideoView.setAlpha(0.24f);
+        eventVideoView.setVisibility(View.GONE);
+        eventVideoView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
+            @Override public void onSurfaceTextureAvailable(SurfaceTexture surfaceTexture, int width, int height) {
+                eventVideoSurface = new Surface(surfaceTexture);
+                startWantedEventVideo();
+            }
+            @Override public void onSurfaceTextureSizeChanged(SurfaceTexture surfaceTexture, int width, int height) { }
+            @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture surfaceTexture) {
+                stopEventVideo();
+                if (eventVideoSurface != null) {
+                    eventVideoSurface.release();
+                    eventVideoSurface = null;
+                }
+                return true;
+            }
+            @Override public void onSurfaceTextureUpdated(SurfaceTexture surfaceTexture) { }
+        });
+        root.addView(eventVideoView, new FrameLayout.LayoutParams(-1, -1));
 
         overlayLayer = new FrameLayout(this);
         overlayLayer.setClickable(false);
@@ -970,6 +1000,65 @@ public final class MainActivity extends Activity {
         liveBadge.setTextColor(color);
     }
 
+    private String videoForEvent(String event) {
+        if ("tacos".equals(event)) return "tacos-background.mp4";
+        if ("childhood".equals(event)) return "event-childhood-games.mp4";
+        if ("aura".equals(event)) return "event-aura.mp4";
+        return "";
+    }
+
+    private void syncEventVideo(String event) {
+        String wanted = videoForEvent(event);
+        if (wanted.equals(desiredEventVideo)) {
+            if (!wanted.isEmpty() && eventVideoPlayer == null && !eventVideoPreparing) startWantedEventVideo();
+            return;
+        }
+        desiredEventVideo = wanted;
+        stopEventVideo();
+        if (eventVideoView != null) {
+            eventVideoView.setVisibility(wanted.isEmpty() ? View.GONE : View.VISIBLE);
+        }
+        if (!wanted.isEmpty()) startWantedEventVideo();
+    }
+
+    private void startWantedEventVideo() {
+        if (desiredEventVideo.isEmpty() || eventVideoSurface == null || eventVideoPreparing || eventVideoPlayer != null) return;
+        eventVideoPreparing = true;
+        try {
+            MediaPlayer player = new MediaPlayer();
+            player.setDataSource(BACKEND + "/assets/" + desiredEventVideo);
+            player.setSurface(eventVideoSurface);
+            player.setLooping(true);
+            player.setVolume(0f, 0f);
+            player.setOnPreparedListener(media -> {
+                eventVideoPreparing = false;
+                if (eventVideoPlayer == media && !desiredEventVideo.isEmpty()) media.start();
+            });
+            player.setOnErrorListener((media, what, extra) -> {
+                eventVideoPreparing = false;
+                if (eventVideoPlayer == media) {
+                    media.release();
+                    eventVideoPlayer = null;
+                }
+                return true;
+            });
+            eventVideoPlayer = player;
+            player.prepareAsync();
+        } catch (Exception error) {
+            eventVideoPreparing = false;
+            stopEventVideo();
+        }
+    }
+
+    private void stopEventVideo() {
+        eventVideoPreparing = false;
+        if (eventVideoPlayer != null) {
+            try { eventVideoPlayer.stop(); } catch (Exception ignored) { }
+            eventVideoPlayer.release();
+            eventVideoPlayer = null;
+        }
+    }
+
     private void updateHud() {
         if (renderer == null || playersStat == null) return;
         playersStat.setText(String.valueOf(renderer.getPlayerCount()));
@@ -986,6 +1075,7 @@ public final class MainActivity extends Activity {
         if (uiHidden) updateCleanBoard();
 
         String event = renderer.getWorldEventId();
+        syncEventVideo(event);
         if (musicEnabled && !event.equals(lastWorldEvent)) {
             lastWorldEvent = event;
             String asset = resolveMusicAsset();
@@ -1269,6 +1359,9 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (glView != null) glView.onResume();
+        if (eventVideoPlayer != null && !desiredEventVideo.isEmpty()) {
+            try { if (!eventVideoPlayer.isPlaying()) eventVideoPlayer.start(); } catch (Exception ignored) { }
+        }
         mainHandler.removeCallbacks(hudTicker);
         mainHandler.post(hudTicker);
     }
@@ -1276,6 +1369,7 @@ public final class MainActivity extends Activity {
     @Override protected void onPause() {
         mainHandler.removeCallbacks(hudTicker);
         if (glView != null) glView.onPause();
+        if (eventVideoPlayer != null && eventVideoPlayer.isPlaying()) eventVideoPlayer.pause();
         if (musicPlayer != null && musicPlayer.isPlaying()) musicPlayer.pause();
         super.onPause();
     }
@@ -1289,6 +1383,11 @@ public final class MainActivity extends Activity {
             musicPlayer = null;
         }
         stopNarration();
+        stopEventVideo();
+        if (eventVideoSurface != null) {
+            eventVideoSurface.release();
+            eventVideoSurface = null;
+        }
         imageExecutor.shutdownNow();
         super.onDestroy();
     }

@@ -301,6 +301,9 @@ public final class MainActivity extends Activity {
         worldHint.setTextSize(8);
         badge.addView(worldTitle);
         badge.addView(worldHint);
+        viewerStat = smallLabel("0 ASSISTINDO");
+        viewerStat.setTextColor(CYAN);
+        badge.addView(viewerStat);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.LEFT);
         p.setMargins(dp(8), 0, 0, dp(98));
         root.addView(badge, p);
@@ -807,7 +810,6 @@ public final class MainActivity extends Activity {
     private void updateCleanBoard() {
         List<ArenaRenderer.PlayerInfo> players = renderer.getPlayers();
         StringBuilder text = new StringBuilder("TOP DA LIVE");
-        viewerStat = viewerStat == null ? smallLabel("") : viewerStat;
         int count = Math.min(7, players.size());
         for (int i = 0; i < count; i++) {
             ArenaRenderer.PlayerInfo p = players.get(i);
@@ -834,12 +836,12 @@ public final class MainActivity extends Activity {
                 overlayLayer.addView(overlay, new FrameLayout.LayoutParams(dp(92), dp(56)));
             }
             overlay.bind(p);
-            float factor = getResources().getDisplayMetrics().density;
             float diameter = Math.max(dp(28), Math.min(dp(62), p.displayRadius * 2f));
+            float scale = diameter / dp(42);
             overlay.setX(p.screenX - dp(46));
-            overlay.setY(p.screenY - diameter * 0.48f);
-            overlay.setScaleX(diameter / dp(42));
-            overlay.setScaleY(diameter / dp(42));
+            overlay.setY(p.screenY - dp(28) + dp(9) * scale);
+            overlay.setScaleX(scale);
+            overlay.setScaleY(scale);
             if (p.avatar != null && !p.avatar.isEmpty()) loadAvatar(p.avatar, overlay.avatar);
         }
         ArrayList<String> stale = new ArrayList<>();

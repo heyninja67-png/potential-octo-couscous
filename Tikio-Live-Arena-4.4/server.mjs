@@ -14,7 +14,6 @@ const FISH_DEFAULT_VOICE_ID = String(process.env.FISH_AUDIO_VOICE_ID || 'f3282a1
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 const MAX_BODY = 4096;
-const CONFIGURED_ADMIN_TOKEN = String(process.env.ADMIN_TOKEN || '').trim();
 const ALLOWED_ORIGINS = new Set(
   String(process.env.ALLOWED_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000')
     .split(',').map(origin => origin.trim()).filter(Boolean)
@@ -22,6 +21,7 @@ const ALLOWED_ORIGINS = new Set(
 const clients = new Set();
 const rateBuckets = new Map();
 let liveConnection = null;
+let liveOwnerToken = null;
 let liveIdentifier = '';
 let liveIdentifierType = '';
 let liveUsername = '';
@@ -48,28 +48,15 @@ function applyCors(req, res) {
   res.setHeader('Access-Control-Allow-Origin', origin);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Admin-Token, X-Audio-Kind, X-Audio-Filename');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Live-Owner-Token, X-Audio-Kind, X-Audio-Filename');
   res.setHeader('Access-Control-Max-Age', '86400');
   return true;
 }
 
-function isLoopback(req) {
-  const address = String(req.socket.remoteAddress || '').toLowerCase();
-  return address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1';
-}
-
-function authMode(req) {
-  if (CONFIGURED_ADMIN_TOKEN) return 'token';
-  return isLoopback(req) ? 'local' : 'misconfigured';
-}
-
-function isAuthorized(req) {
-  if (CONFIGURED_ADMIN_TOKEN) {
-    const supplied = Buffer.from(String(req.headers['x-admin-token'] || ''));
-    const expected = Buffer.from(CONFIGURED_ADMIN_TOKEN);
-    return supplied.length === expected.length && timingSafeEqual(supplied, expected);
-  }
-  return isLoopback(req);
+function isLiveOwnerAuthorized(req) {
+  const supplied = Buffer.from(String(req.headers['x-live-owner-token'] || ''));
+  const expected = Buffer.from(String(liveOwnerToken || ''));
+  return Boolean(expected.length && supplied.length === expected.length && timingSafeEqual(supplied, expected));
 }
 
 function statusMessage() {
@@ -393,6 +380,7 @@ async function connectLive(rawIdentifier, identifierType) {
     liveConnection = null;
     const reason = String(event?.reason || 'A conexão foi encerrada.');
     setStatus('error', reason.slice(0, 220));
+    liveOwnerToken = null;
   });
 
   connection.on('streamEnd', event => {
@@ -400,6 +388,7 @@ async function connectLive(rawIdentifier, identifierType) {
     liveConnection = null;
     const detail = event?.action === 'suspended' ? 'A transmissão foi suspensa.' : 'A transmissão terminou.';
     setStatus('error', detail);
+    liveOwnerToken = null;
   });
 
   connection.on('error', error => {
@@ -485,15 +474,16 @@ const server = http.createServer(async (req, res) => {
       giftsReceived: liveGiftReceived,
       queuedComments: pendingChatEvents.length,
       queuedGifts: pendingGiftEvents.length,
-      authMode: authMode(req),
-      message: authMode(req) === 'misconfigured' ? 'Configure ADMIN_TOKEN nas variáveis do servidor para administrar uma conexão remota.' : ''
+      authMode: 'public-session',
+      liveControlMode: 'public-session',
+      ownerActive: Boolean(liveOwnerToken && (liveStatus === 'connected' || liveStatus === 'connecting')),
+      message: ''
     });
   }
 
   if (req.method === 'POST' && url.pathname === '/api/audio/upload') {
-    if (!isAuthorized(req)) {
-      const status = !CONFIGURED_ADMIN_TOKEN && !isLoopback(req) ? 503 : 401;
-      return json(res, status, { error: status === 503 ? 'Servidor remoto sem proteção configurada. Defina ADMIN_TOKEN.' : 'Chave de administração inválida.' });
+    if (!isLiveOwnerAuthorized(req)) {
+      return json(res, 403, { error: 'Este recurso só pode ser usado pelo streamer que iniciou a LIVE.' });
     }
     if (!rateLimit(req, 'audio-upload')) return json(res, 429, { error: 'Muitos envios em sequência. Aguarde um minuto.' });
     const kind = String(req.headers['x-audio-kind'] || '');
@@ -536,12 +526,8 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'POST' && url.pathname === '/api/fish-audio/speech') {
-    if (!isAuthorized(req)) {
-      const status = !CONFIGURED_ADMIN_TOKEN && !isLoopback(req) ? 503 : 401;
-      const message = status === 503
-        ? 'Servidor remoto sem proteção configurada. Defina ADMIN_TOKEN nas variáveis do host.'
-        : 'Chave administrativa inválida.';
-      return json(res, status, { error: message });
+    if (!isLiveOwnerAuthorized(req)) {
+      return json(res, 403, { error: 'Somente o streamer que iniciou a LIVE pode gerar narrações.' });
     }
     if (!FISH_AUDIO_API_KEY) return json(res, 503, { error: 'Fish Audio não configurado. Adicione FISH_AUDIO_API_KEY ao arquivo .env e reinicie o servidor.' });
     if (!rateLimit(req, 'fish-audio-speech')) return json(res, 429, { error: 'Muitas narrações em sequência. Aguarde um minuto.' });
@@ -590,27 +576,26 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'POST' && (url.pathname === '/api/live/connect' || url.pathname === '/api/live/disconnect')) {
-    if (!isAuthorized(req)) {
-      const status = !CONFIGURED_ADMIN_TOKEN && !isLoopback(req) ? 503 : 401;
-      const message = status === 503
-        ? 'Servidor remoto sem proteção configurada. Defina ADMIN_TOKEN nas variáveis de ambiente do host.'
-        : 'Chave de administração inválida.';
-      return json(res, status, { error: message });
-    }
     if (!rateLimit(req, 'live-control')) return json(res, 429, { error: 'Muitas solicitações. Aguarde um minuto e tente novamente.' });
-
+    const supplied = String(req.headers['x-live-owner-token'] || '');
+    const ownsCurrentSession = Boolean(liveOwnerToken && supplied && supplied.length === liveOwnerToken.length && timingSafeEqual(Buffer.from(supplied), Buffer.from(liveOwnerToken)));
     if (url.pathname === '/api/live/disconnect') {
+      if (!ownsCurrentSession) return json(res, 403, { error: 'Somente quem iniciou esta LIVE pode desconectá-la.' });
       await disconnectLive();
+      liveOwnerToken = null;
       return json(res, 200, { ok: true, status: liveStatus });
     }
-
+    if (liveOwnerToken && !ownsCurrentSession) return json(res, 409, { error: 'A arena já está sendo usada por outra LIVE. Aguarde essa transmissão terminar para conectar a sua.' });
+    const claimedThisRequest = !liveOwnerToken;
+    if (claimedThisRequest) liveOwnerToken = randomUUID();
     try {
       const body = await readJson(req);
       const identifier = body.identifier ?? body.username;
       const identifierType = body.identifierType || 'username';
       const result = await connectLive(identifier, identifierType);
-      return json(res, 200, { ok: true, status: liveStatus, ...result });
+      return json(res, 200, { ok: true, status: liveStatus, ...result, ownerToken: liveOwnerToken });
     } catch (error) {
+      if (claimedThisRequest) liveOwnerToken = null;
       return json(res, 400, { error: String(error?.message || 'Erro ao conectar.') });
     }
   }
@@ -681,16 +666,12 @@ wss.on('connection', socket => {
 server.listen(PORT, HOST, () => {
   console.log(`Tik.io backend iniciado na porta ${PORT}.`);
   console.log('Health check: /api/health');
-  if (CONFIGURED_ADMIN_TOKEN) {
-    console.log('ADMIN_TOKEN está configurado. Insira essa mesma chave no painel do Tik.io.');
-  } else {
-    console.log('Modo local: conexão administrativa sem chave é permitida somente pelo próprio dispositivo (localhost).');
-    console.log('Para hospedagem pública, defina ADMIN_TOKEN nas variáveis de ambiente do servidor.');
-  }
+  console.log('Sessões públicas ativas: o streamer que conecta recebe um token privado para controlar sua LIVE.');
 });
 
 async function shutdown() {
   await disconnectLive();
+  liveOwnerToken = null;
   for (const socket of clients) socket.close(1001, 'Servidor encerrando');
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 3000).unref();

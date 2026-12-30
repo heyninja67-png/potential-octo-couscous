@@ -142,6 +142,8 @@ public final class ArenaRenderer implements GLSurfaceView.Renderer {
         width = Math.max(1, w);
         height = Math.max(1, h);
         GLES20.glViewport(0, 0, width, height);
+        currentWidth = this.width;
+        currentHeight = this.height;
         synchronized (lock) { cameraInitialized = false; }
     }
 
@@ -179,7 +181,7 @@ public final class ArenaRenderer implements GLSurfaceView.Renderer {
             updateEvents(System.nanoTime() / 1_000_000L);
             if (isDemo && players.isEmpty()) {
                 String[] names = {"Mars", "Sanik", "bob", "team", "Sweden", "Earth", "Green", "Nova", "Pixel"};
-                for (String name : names) createCell("bot-" + name.toLowerCase(Locale.ROOT), name, "", "", true);
+                for (String name : names) createCell("bot-" + name.toLowerCase(Locale.ROOT), name, "", "", true).bot = true;
             }
         }
     }

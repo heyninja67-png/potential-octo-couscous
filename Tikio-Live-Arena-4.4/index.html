@@ -806,7 +806,7 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
   .world-event-pulse{width:8px;height:8px}
 }
 </style>
-<link rel="stylesheet" href="retro.css?v=4.9.4">
+<link rel="stylesheet" href="retro.css?v=4.9.5">
 </head>
 <body>
 <canvas id="game" aria-label="Arena Tik.io"></canvas>
@@ -1257,7 +1257,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
     function selectedVoiceId(){return voiceProvider==='elevenlabs'?elevenVoiceId:fishVoiceId}
     function selectedVoiceKey(){return voiceProvider==='elevenlabs'?elevenApiKey:fishApiKey}
-    function selectedVoiceConfigured(){return voiceProvider==='fish'?Boolean(fishApiKey||serverFishConfigured):voiceProvider==='elevenlabs'?Boolean(elevenApiKey):false}
+    function selectedVoiceConfigured(){return voiceProvider==='fish'?Boolean(fishApiKey||serverFishConfigured):voiceProvider==='elevenlabs'?Boolean(elevenApiKey&&elevenVoiceId):false}
     function setVoiceStatus(message,kind=''){const el=$('voiceStatus');el.textContent=message;el.className='voice-status'+(kind?' '+kind:'')}
     async function refreshFishAudioStatus(){
       try{
@@ -2118,8 +2118,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   async function connectLive(){
     const raw=$('liveIdentifier').value.trim();
     if(!raw){$('liveIdentifier').focus();return}
-    await ensureDeviceSession();
     startMusicFromGesture();
+    await ensureDeviceSession();
     if(serverAuthMode==='offline'){toast('O backend público está indisponível no momento.');return}
     const btn=$('doConnect');
     btn.disabled=true;
@@ -2216,8 +2216,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const r=await fetch(apiUrl('/api/live/disconnect'),{method:'POST',headers:ownerHeaders()});
       let data={};try{data=await r.json()}catch{}
       if(!r.ok)throw new Error(data.error||'Falha ao desconectar');
-      liveOwnerToken='';try{localStorage.removeItem(LIVE_OWNER_TOKEN_KEY)}catch{}
-      setLiveStatus('idle');toast('Transmissão desconectada.');checkServer();
+      setLiveStatus('idle');toast('Transmissão desconectada neste aparelho.');checkServer();
     }catch(e){toast(e.message)}
   });
   document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{state.tab=btn.dataset.tab;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('selected',b===btn));renderDrawer()}));

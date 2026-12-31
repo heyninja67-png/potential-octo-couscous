@@ -2039,7 +2039,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function renderCleanHud(){
     const topLimit=(mobile&&H>W)?5:7;const list=[...state.cells].sort((a,b)=>b.score-a.score||b.mass-a.mass).slice(0,topLimit);
     $('cleanPlayerCount').textContent=state.cells.length+' jogador'+(state.cells.length===1?'':'es');
-    const medals=['01','02','03'];
+    const medals=['1','2','3'];
     const maxScore=Math.max(1,...list.map(c=>Number(c.score)||0));
     $('cleanLeaderboardList').innerHTML=list.length?list.map((c,i)=>{
       const pct=Math.max(4,Math.round((Math.max(0,Number(c.score)||0)/maxScore)*100));

@@ -371,3 +371,7 @@ body.world-dark .brand-mark::after {
   .clean-global-board .clean-board-pos{width:18px!important;min-width:18px!important}
   .clean-global-board .clean-board-face{width:20px!important;height:20px!important;min-width:20px!important}
 }
+
+/* The compact spectator HUD exists only while Hide UI is enabled. */
+body:not(.ui-hidden) .clean-mode-hud{display:none!important}
+body.ui-hidden .clean-mode-hud{display:block!important}

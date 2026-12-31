@@ -377,18 +377,26 @@ const server = http.createServer(async (req, res) => {
   try { url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`); }
   catch { return json(res, 400, { error: 'URL inválida.' }); }
 
+  const clientId = getClientId(req, url);
+  const session = clientId ? getSession(clientId) : null;
+
+  if (req.method === 'POST' && url.pathname === '/api/session') {
+    if (!session) return json(res, 400, { error: 'Identificador local do dispositivo inválido.' });
+    if (!rateLimit(req, 'session-init')) return json(res, 429, { error: 'Muitas tentativas para iniciar a sessão local.' });
+    const supplied = String(req.headers['x-live-owner-token'] || '');
+    if (session.ownerToken && !safeTokenMatch(session.ownerToken, supplied)) return json(res, 403, { error: 'Esta sessão local já está vinculada a outro token.' });
+    if (!session.ownerToken) session.ownerToken = supplied || randomUUID();
+    return json(res, 200, { ok: true, ownerToken: session.ownerToken });
+  }
+
   if (req.method === 'GET' && url.pathname === '/api/health') {
-    return json(res, 200, {
-      ok: true,
-      status: liveStatus,
-      username: liveUsername,
-      viewers: liveViewerCount
-    });
+    if (!session) return json(res, 200, { ok: true });
+    return json(res, 200, { ok: true, status: session.liveStatus, username: session.liveUsername, viewers: session.liveViewerCount });
   }
 
   if (req.method === 'POST' && url.pathname === '/api/audio/upload') {
-    if (!isLiveOwnerAuthorized(req)) {
-      return json(res, 403, { error: 'Este recurso só pode ser usado pelo streamer que iniciou a LIVE.' });
+    if (!session || !isLiveOwnerAuthorized(req, session)) {
+      return json(res, 403, { error: 'Este recurso só pode ser usado pelo dono desta sessão neste dispositivo.' });
     }
     if (!rateLimit(req, 'audio-upload')) return json(res, 429, { error: 'Muitos envios em sequência. Aguarde um minuto.' });
     const kind = String(req.headers['x-audio-kind'] || '');
@@ -421,90 +429,66 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  if (req.method === 'GET' && url.pathname === '/api/fish-audio/status') {
-    return json(res, 200, {
-      configured: Boolean(FISH_AUDIO_API_KEY),
-      model: FISH_AUDIO_MODEL,
-      defaultVoiceId: FISH_DEFAULT_VOICE_ID,
-      provider: 'Fish Audio'
-    });
+  if (req.method === 'GET' && (url.pathname === '/api/voice/status' || url.pathname === '/api/fish-audio/status')) {
+    return json(res, 200, { providers: { fishAudio: { serverConfigured: Boolean(FISH_AUDIO_API_KEY), model: FISH_AUDIO_MODEL, defaultVoiceId: FISH_DEFAULT_VOICE_ID }, elevenLabs: { supported: true }, hume: { supported: false, retired: true, retiredAt: '2026-11-13' } } });
   }
 
-  if (req.method === 'POST' && url.pathname === '/api/fish-audio/speech') {
-    if (!isLiveOwnerAuthorized(req)) {
-      return json(res, 403, { error: 'Somente o streamer que iniciou a LIVE pode gerar narrações.' });
-    }
-    if (!FISH_AUDIO_API_KEY) return json(res, 503, { error: 'Fish Audio não configurado. Adicione FISH_AUDIO_API_KEY ao arquivo .env e reinicie o servidor.' });
-    if (!rateLimit(req, 'fish-audio-speech')) return json(res, 429, { error: 'Muitas narrações em sequência. Aguarde um minuto.' });
+  if (req.method === 'POST' && (url.pathname === '/api/voice/speech' || url.pathname === '/api/fish-audio/speech')) {
+    if (!session || !isLiveOwnerAuthorized(req, session)) return json(res, 403, { error: 'Inicie ou recupere a sessão deste dispositivo antes de gerar a narração.' });
+    if (!rateLimit(req, 'voice-speech')) return json(res, 429, { error: 'Muitas narrações em sequência. Aguarde um minuto.' });
     try {
       const body = await readJson(req);
-      const voiceId = String(body.voiceId || FISH_DEFAULT_VOICE_ID).trim();
+      const provider = String(body.provider || (url.pathname.endsWith('/fish-audio/speech') ? 'fish' : '')).toLowerCase();
+      const voiceId = String(body.voiceId || (provider === 'fish' ? FISH_DEFAULT_VOICE_ID : '')).trim();
       const speech = String(body.text || '').trim();
-      if (!/^[A-Za-z0-9_-]{20,80}$/.test(voiceId)) return json(res, 400, { error: 'Voice ID do Fish Audio inválido.' });
+      const suppliedKey = String(req.headers['x-provider-api-key'] || '').trim();
       if (!speech || speech.length > 240) return json(res, 400, { error: 'O texto da narração deve ter entre 1 e 240 caracteres.' });
-
-      const upstream = await fetch('https://api.fish.audio/v1/tts', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${FISH_AUDIO_API_KEY}`,
-          'Content-Type': 'application/json',
-          'Accept': 'audio/mpeg',
-          'model': FISH_AUDIO_MODEL
-        },
-        body: JSON.stringify({ text: speech, reference_id: voiceId, format: 'mp3' }),
-        signal: AbortSignal.timeout(30000)
-      });
+      if (suppliedKey.length > 300) return json(res, 400, { error: 'A chave do provedor excede o tamanho permitido.' });
+      let upstream, providerName;
+      if (provider === 'fish') {
+        const apiKey = suppliedKey || FISH_AUDIO_API_KEY;
+        if (!apiKey) return json(res, 503, { error: 'Fish Audio não configurado neste dispositivo. Salve sua API key no painel de Áudio / Voz.' });
+        if (!/^[A-Za-z0-9_-]{20,80}$/.test(voiceId)) return json(res, 400, { error: 'Voice ID do Fish Audio inválido.' });
+        providerName = 'Fish Audio';
+        upstream = await fetch('https://api.fish.audio/v1/tts', { method: 'POST', headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'Accept': 'audio/mpeg', 'model': FISH_AUDIO_MODEL }, body: JSON.stringify({ text: speech, reference_id: voiceId, format: 'mp3' }), signal: AbortSignal.timeout(30000) });
+      } else if (provider === 'elevenlabs') {
+        if (!suppliedKey) return json(res, 503, { error: 'Salve sua API key da ElevenLabs nas configurações locais de Áudio / Voz.' });
+        if (!/^[A-Za-z0-9_-]{8,100}$/.test(voiceId)) return json(res, 400, { error: 'Informe um Voice ID válido da ElevenLabs.' });
+        providerName = 'ElevenLabs';
+        upstream = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, { method: 'POST', headers: { 'xi-api-key': suppliedKey, 'Content-Type': 'application/json', 'Accept': 'audio/mpeg' }, body: JSON.stringify({ text: speech, model_id: 'eleven_multilingual_v2' }), signal: AbortSignal.timeout(30000) });
+      } else if (provider === 'hume') {
+        return json(res, 410, { error: 'Hume AI encerrou as APIs hosted de voz Octave TTS e EVI em 13 de novembro de 2026. Este provedor não está disponível.' });
+      } else {
+        return json(res, 400, { error: 'Provedor de voz inválido. Escolha Fish Audio ou ElevenLabs.' });
+      }
       if (!upstream.ok) {
-        let detail = 'O Fish Audio recusou a solicitação.';
-        try {
-          const payload = await upstream.json();
-          detail = String(payload?.detail?.message || payload?.detail?.status || payload?.message || payload?.error || detail).slice(0, 240);
-        } catch {}
+        let detail = `${providerName} recusou a solicitação (HTTP ${upstream.status}).`;
+        try { const payload = await upstream.json(); detail = String(payload?.detail?.message || payload?.detail?.status || payload?.message || payload?.error || detail).slice(0, 240); } catch {}
         const status = upstream.status === 401 || upstream.status === 403 ? 401 : upstream.status === 429 ? 429 : upstream.status >= 500 ? 502 : 400;
         return json(res, status, { error: detail });
       }
       const audio = Buffer.from(await upstream.arrayBuffer());
       if (!audio.length || audio.length > 8 * 1024 * 1024) return json(res, 502, { error: 'A resposta de áudio está vazia ou é grande demais.' });
-      res.writeHead(200, {
-        'content-type': 'audio/mpeg',
-        'content-length': String(audio.length),
-        'cache-control': 'no-store',
-        'x-content-type-options': 'nosniff'
-      });
+      res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': String(audio.length), 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
       return res.end(audio);
     } catch (error) {
-      const message = error?.name === 'TimeoutError'
-        ? 'Fish Audio demorou demais para responder. Tente novamente.'
-        : String(error?.message || 'Falha ao gerar a narração no Fish Audio.').slice(0, 240);
+      const message = error?.name === 'TimeoutError' ? 'O provedor de voz demorou demais para responder. Tente novamente.' : String(error?.message || 'Falha ao gerar a narração.').slice(0, 240);
       return json(res, 502, { error: message });
     }
   }
-
   if (req.method === 'POST' && (url.pathname === '/api/live/connect' || url.pathname === '/api/live/disconnect')) {
+    if (!session) return json(res, 400, { error: 'Sessão local ausente. Recarregue o Tik.io neste dispositivo.' });
     if (!rateLimit(req, 'live-control')) return json(res, 429, { error: 'Muitas solicitações. Aguarde um minuto e tente novamente.' });
-    const supplied = String(req.headers['x-live-owner-token'] || '');
-    const ownsCurrentSession = Boolean(liveOwnerToken && supplied && supplied.length === liveOwnerToken.length && timingSafeEqual(Buffer.from(supplied), Buffer.from(liveOwnerToken)));
-    if (url.pathname === '/api/live/disconnect') {
-      if (!ownsCurrentSession) return json(res, 403, { error: 'Somente quem iniciou esta LIVE pode desconectá-la.' });
-      await disconnectLive();
-      liveOwnerToken = null;
-      return json(res, 200, { ok: true, status: liveStatus });
-    }
-    if (liveOwnerToken && !ownsCurrentSession) return json(res, 409, { error: 'A arena já está sendo usada por outra LIVE. Aguarde essa transmissão terminar para conectar a sua.' });
-    const claimedThisRequest = !liveOwnerToken;
-    if (claimedThisRequest) liveOwnerToken = randomUUID();
+    if (!isLiveOwnerAuthorized(req, session)) return json(res, 403, { error: 'Sessão não autorizada neste dispositivo. Recarregue a página e tente novamente.' });
+    if (url.pathname === '/api/live/disconnect') { await disconnectLive(session); return json(res, 200, { ok: true, status: session.liveStatus }); }
     try {
       const body = await readJson(req);
       const identifier = body.identifier ?? body.username;
       const identifierType = body.identifierType || 'username';
-      const result = await connectLive(identifier, identifierType);
-      return json(res, 200, { ok: true, status: liveStatus, ...result, ownerToken: liveOwnerToken });
-    } catch (error) {
-      if (claimedThisRequest) liveOwnerToken = null;
-      return json(res, 400, { error: String(error?.message || 'Erro ao conectar.') });
-    }
+      const result = await connectLive(session, identifier, identifierType);
+      return json(res, 200, { ok: true, status: session.liveStatus, ...result, ownerToken: session.ownerToken });
+    } catch (error) { return json(res, 400, { error: String(error?.message || 'Erro ao conectar.') }); }
   }
-
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'Método não permitido.' });
   let pathname;
   try { pathname = decodeURIComponent(url.pathname); }
@@ -556,21 +540,21 @@ const server = http.createServer(async (req, res) => {
 const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
 server.on('upgrade', (req, socket, head) => {
   let url;
-  try { url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`); }
-  catch { socket.destroy(); return; }
+  try { url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`); } catch { socket.destroy(); return; }
   if (url.pathname !== '/ws') { socket.destroy(); return; }
   const origin = req.headers.origin;
   if (origin && !ALLOWED_ORIGINS.has(String(origin))) { socket.destroy(); return; }
-  wss.handleUpgrade(req, socket, head, ws => wss.emit('connection', ws, req));
+  const clientId = getClientId(req, url);
+  if (!clientId) { socket.destroy(); return; }
+  wss.handleUpgrade(req, socket, head, ws => wss.emit('connection', ws, getSession(clientId)));
 });
-wss.on('connection', socket => {
-  clients.add(socket);
-  socket.send(JSON.stringify(statusMessage()));
-  flushLiveEvents();
-  socket.on('close', () => clients.delete(socket));
-  socket.on('error', () => clients.delete(socket));
+wss.on('connection', (socket, session) => {
+  if (!session) { socket.close(1008, 'Sessão local inválida'); return; }
+  session.clients.add(socket); session.lastAccess = Date.now();
+  socket.send(JSON.stringify(statusMessage(session))); flushLiveEvents(session);
+  socket.on('close', () => { session.clients.delete(socket); session.lastAccess = Date.now(); });
+  socket.on('error', () => { session.clients.delete(socket); session.lastAccess = Date.now(); });
 });
-
 server.listen(PORT, HOST, () => {
   console.log(`Tik.io backend iniciado na porta ${PORT}.`);
   console.log('Health check: /api/health');
@@ -578,9 +562,8 @@ server.listen(PORT, HOST, () => {
 });
 
 async function shutdown() {
-  await disconnectLive();
-  liveOwnerToken = null;
-  for (const socket of clients) socket.close(1001, 'Servidor encerrando');
+  for (const session of sessions.values()) await disconnectLive(session);
+  for (const session of sessions.values()) for (const socket of session.clients) socket.close(1001, 'Servidor encerrando');
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 3000).unref();
 }

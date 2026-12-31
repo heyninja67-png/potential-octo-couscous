@@ -925,13 +925,18 @@ document.addEventListener('DOMContentLoaded',()=>{
   try{liveOwnerToken=localStorage.getItem(LIVE_OWNER_TOKEN_KEY)||''}catch{}
   function apiUrl(path){return BACKEND_URL+(path.startsWith('/')?path:'/'+path)}
   function ownerHeaders(extra={}){const headers={...extra,'x-tikio-client-id':localDeviceId};if(liveOwnerToken)headers['x-live-owner-token']=liveOwnerToken;return headers}
+  let deviceSessionReady=false,deviceSessionPromise=null;
   async function ensureDeviceSession(){
-    const response=await fetch(apiUrl('/api/session'),{method:'POST',headers:ownerHeaders(),cache:'no-store'});
-    let data={};try{data=await response.json()}catch{}
-    if(!response.ok||!data.ownerToken)throw new Error(data.error||'Não foi possível iniciar a sessão local do Tik.io.');
-    liveOwnerToken=data.ownerToken;
-    try{localStorage.setItem(LIVE_OWNER_TOKEN_KEY,liveOwnerToken)}catch{}
-    return liveOwnerToken;
+    if(deviceSessionReady&&liveOwnerToken)return liveOwnerToken;
+    if(deviceSessionPromise)return deviceSessionPromise;
+    deviceSessionPromise=(async()=>{
+      const response=await fetch(apiUrl('/api/session'),{method:'POST',headers:ownerHeaders(),cache:'no-store'});
+      let data={};try{data=await response.json()}catch{}
+      if(!response.ok||!data.ownerToken)throw new Error(data.error||'Não foi possível iniciar a sessão local do Tik.io.');
+      liveOwnerToken=data.ownerToken;try{localStorage.setItem(LIVE_OWNER_TOKEN_KEY,liveOwnerToken)}catch{}
+      deviceSessionReady=true;return liveOwnerToken;
+    })().finally(()=>{deviceSessionPromise=null});
+    return deviceSessionPromise;
   }
   function backendWebSocketUrl(){const endpoint=new URL('/ws',BACKEND_URL);endpoint.protocol='wss:';endpoint.searchParams.set('clientId',localDeviceId);return endpoint.toString()}
   const COLORS=['#ff4d32','#13b9d4','#7046dc','#35bf61','#f4b51f','#2479e8','#ed4b88','#16a3a0','#8554ce','#ff7c32'];
@@ -2111,7 +2116,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     }catch(e){
       serverAuthMode='offline';
       dot.className='status-dot bad';
-      label.textContent='Backend indisponível. Confira a URL do servidor e tente novamente.';
+      label.textContent='Servidor oficial do Tik.io indisponível. Tente novamente mais tarde.';
     }
   }
   function updateIdentifierHint(){$('liveIdentifier').placeholder='@usuario';$('identifierHint').textContent='Digite o @nick da pessoa que está transmitindo agora. Também aceita o link do perfil TikTok.'}
@@ -2206,7 +2211,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('musicPanelToggle').addEventListener('click',toggleMusic);$('musicTrackSelect').addEventListener('change',e=>selectMusicTrack(e.target.value));
   document.addEventListener('submit',e=>{if($('audioPanel').contains(e.target)){e.preventDefault();e.stopImmediatePropagation()}},true);
   $('musicVolume').addEventListener('input',e=>{musicVolume=Number(e.target.value)/100;storyAudio.volume=musicVolume;$('musicVolumeValue').textContent=e.target.value+'%'});$('fxVolume').addEventListener('input',e=>{fxVolume=Number(e.target.value)/100;$('fxVolumeValue').textContent=e.target.value+'%'});
-  $('saveVoiceConfig').addEventListener('click',connectVoice);$('testVoiceBtn').addEventListener('click',testVoice);$('narratorToggle').addEventListener('change',e=>toggleNarrator(e.target.checked));
+  $('saveVoiceConfig').addEventListener('click',connectVoice);$('testVoiceBtn').addEventListener('click',testVoice);
   loadLocalVoiceSettings();
     $('voiceProvider').addEventListener('change',()=>{voiceProvider=$('voiceProvider').value;updateVoiceProviderFields();refreshFishAudioStatus()});
     $('narratorToggle').addEventListener('change',e=>toggleNarrator(e.target.checked));

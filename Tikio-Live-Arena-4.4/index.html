@@ -1763,7 +1763,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(videoBackdrop){
       const zoom=1.045+Math.sin(now*.00022)*.012,scale=Math.max(W/activeEventVideo.videoWidth,H/activeEventVideo.videoHeight)*zoom,iw=activeEventVideo.videoWidth*scale,ih=activeEventVideo.videoHeight*scale;
       const driftX=Math.sin(now*.00011)*(iw-W)*.075,driftY=Math.cos(now*.00009)*(ih-H)*.055;
-      ctx.save();ctx.filter='saturate(1.22) contrast(1.08)';ctx.drawImage(activeEventVideo,(W-iw)/2+driftX,(H-ih)/2+driftY,iw,ih);ctx.restore();
+      if(lowEndDevice){ctx.drawImage(activeEventVideo,(W-iw)/2+driftX,(H-ih)/2+driftY,iw,ih)}else{ctx.save();ctx.filter='saturate(1.22) contrast(1.08)';ctx.drawImage(activeEventVideo,(W-iw)/2+driftX,(H-ih)/2+driftY,iw,ih);ctx.restore()}
       const grade=ctx.createLinearGradient(0,0,W,H);
       if(tacos){grade.addColorStop(0,'rgba(45,19,7,.22)');grade.addColorStop(.48,'rgba(150,65,13,.08)');grade.addColorStop(1,'rgba(29,13,8,.34)')}
       else if(childhood){grade.addColorStop(0,'rgba(21,17,70,.34)');grade.addColorStop(.50,'rgba(41,26,92,.12)');grade.addColorStop(1,'rgba(9,18,48,.42)')}
@@ -1982,6 +1982,13 @@ document.addEventListener('DOMContentLoaded',()=>{
     });
     const maxLabels=mobile?38:76;
     if(visible.length>maxLabels)visible.length=maxLabels;
+    const plannedLabelIds=new Set(visible.map(item=>item.cell.id));
+    const plannedRadius=cell=>{
+      const actual=Math.max(1,cell.radius*state.zoom),important=plannedLabelIds.has(cell.id),isLeader=cell===lead;
+      if(state.camera!=='overview')return Math.max(actual,isLeader?(mobile?19:22):important?(mobile?15:17):(mobile?12:13));
+      return Math.max(actual,isLeader?(mobile?17:19):important?(mobile?13.5:15):(mobile?10.5:11.5));
+    };
+    for(const item of visible)item.radius=plannedRadius(item.cell);
     const gridSize=96,cellGrid=new Map(),labelGrid=new Map();
     const gridKeys=box=>{
       const keys=[],minX=Math.floor(box.x/gridSize),maxX=Math.floor((box.x+box.w)/gridSize),minY=Math.floor(box.y/gridSize),maxY=Math.floor((box.y+box.h)/gridSize);
@@ -1996,7 +2003,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     };
     const cellCircles=[];
     for(const cell of state.cells){
-      const point=worldToScreen(cell.x,cell.y),radius=cellDisplayRadius(cell,cell===lead);
+      const point=worldToScreen(cell.x,cell.y),radius=plannedRadius(cell);
       if(point.x<-radius-90||point.x>W+radius+90||point.y<-radius-90||point.y>H+radius+90)continue;
       const circle={key:String(cell.id),cell,x:point.x,y:point.y,r:radius};cellCircles.push(circle);
       insertGrid(cellGrid,{x:point.x-radius,y:point.y-radius,w:radius*2,h:radius*2},circle);
@@ -2100,7 +2107,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const box={x:point.x+tag.x-tag.width/2,y:point.y+tag.y-tag.height/2,w:tag.width,h:tag.height};
       const nearX=clamp(point.x,box.x,box.x+box.w),nearY=clamp(point.y,box.y,box.y+box.h);
       const dx=nearX-point.x,dy=nearY-point.y,dist=Math.hypot(dx,dy)||1;
-      const bodyRadius=Math.max(cell.radius*state.zoom,cell===best?(mobile?18:21):(mobile?13:15));
+      const bodyRadius=cellDisplayRadius(cell,cell===best);
       const startX=point.x+dx/dist*bodyRadius,startY=point.y+dy/dist*bodyRadius;
       ctx.save();
       if(dist>bodyRadius+4){ctx.globalAlpha=.78;ctx.strokeStyle=cell===best?'rgba(255,208,104,.95)':'rgba(255,255,255,.78)';ctx.lineWidth=cell===best?1.6:1.15;ctx.beginPath();ctx.moveTo(startX,startY);ctx.lineTo(nearX,nearY);ctx.stroke()}

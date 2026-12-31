@@ -806,7 +806,7 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
   .world-event-pulse{width:8px;height:8px}
 }
 </style>
-<link rel="stylesheet" href="retro.css?v=4.10.1">
+<link rel="stylesheet" href="retro.css?v=4.10.2">
 </head>
 <body>
 <canvas id="game" aria-label="Arena Tik.io"></canvas>
@@ -937,8 +937,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   const COLORS=['#ff4d32','#13b9d4','#7046dc','#35bf61','#f4b51f','#2479e8','#ed4b88','#16a3a0','#8554ce','#ff7c32'];
   let mobile=innerWidth<=760||Math.min(innerWidth,innerHeight)<=560;
   const BUCKET=180,MAX_CELL_RADIUS=270;
-  const lowEndDevice=(navigator.hardwareConcurrency||4)<=4;
-  let FOOD_TARGET=mobile?(lowEndDevice?760:1050):(lowEndDevice?1450:1900),MAX_CELLS=mobile?115:190;
+  const lowEndDevice=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||4)<=4;
+  let FOOD_TARGET=mobile?(lowEndDevice?480:680):(lowEndDevice?950:1350),MAX_CELLS=mobile?105:170;
   const POWERUP_TARGET=mobile?10:18;
   const POWERUP_TYPES=[
     {id:'speed',name:'Turbo',color:'#52c8ff'},
@@ -950,7 +950,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const foodOffsetX=Math.random(),foodOffsetY=Math.random(),powerupOffsetX=Math.random(),powerupOffsetY=Math.random();
   let lastFoodRefresh=0,lastPowerupRefresh=0,lastFoodView=null;
   let FPS=(mobile||lowEndDevice)?30:45,FRAME_MS=1000/FPS;
-  const state={cells:[],foods:[],powerups:[],powerupsCollected:0,liveViewers:0,particles:[],deathEffects:[],feed:[],cameraX:0,cameraY:0,zoom:.5,targetX:0,targetY:0,targetZoom:.5,camera:'overview',directorEnabled:true,directorNextSwitch:0,lastDirectorMode:'overview',tab:'ranking',labelIds:new Set(),labelPositions:new Map(),lastFrame:0,lastHud:0,paused:false,started:false,demo:false,liveConnected:false,liveConnecting:false,uiHidden:false,autoTimer:null,kills:0,lastLeaderId:'',matchStartedAt:0,worldTheme:'light',worldEvent:'none',lastWorldUi:0};
+  const state={cells:[],foods:[],powerups:[],powerupsCollected:0,liveViewers:0,particles:[],deathEffects:[],feed:[],cameraX:0,cameraY:0,zoom:.5,targetX:0,targetY:0,targetZoom:.5,camera:'overview',directorEnabled:true,directorNextSwitch:0,lastDirectorMode:'overview',tab:'ranking',labelIds:new Set(),labelPositions:new Map(),lastFrame:0,lastHud:0,labelRenderList:[],paused:false,started:false,demo:false,liveConnected:false,liveConnecting:false,uiHidden:false,autoTimer:null,kills:0,lastLeaderId:'',matchStartedAt:0,worldTheme:'light',worldEvent:'none',lastWorldUi:0};
   let W=innerWidth,H=innerHeight,dpr=1,feedId=0,wsRetry=0,wsRetryTimer=null,serverAuthMode='unknown';
   const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
   const initials=s=>String(s||'?').trim().split(/[\s_]+/).slice(0,2).map(v=>v[0]||'').join('').toUpperCase().slice(0,2)||'?';
@@ -1108,9 +1108,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     W=Math.max(1,Math.round(window.visualViewport?.width||innerWidth));
     H=Math.max(1,Math.round(window.visualViewport?.height||innerHeight));
     const wasMobile=mobile;mobile=W<=760||Math.min(W,H)<=560;
-    FOOD_TARGET=mobile?(lowEndDevice?760:1050):(lowEndDevice?1450:1900);
-    MAX_CELLS=mobile?115:190;FPS=(mobile||lowEndDevice)?30:45;FRAME_MS=1000/FPS;
-    dpr=Math.min(devicePixelRatio||1,mobile?(lowEndDevice?1.35:1.65):1.85);
+    FOOD_TARGET=mobile?(lowEndDevice?480:680):(lowEndDevice?950:1350);
+    MAX_CELLS=mobile?105:170;FPS=(mobile||lowEndDevice)?30:40;FRAME_MS=1000/FPS;
+    dpr=Math.min(devicePixelRatio||1,mobile?(lowEndDevice?1.05:1.3):(lowEndDevice?1.35:1.65));
     canvas.width=Math.max(1,Math.floor(W*dpr));canvas.height=Math.max(1,Math.floor(H*dpr));
     canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
     if(wasMobile!==mobile){if(mobile)$('drawer').classList.add('collapsed');else $('drawer').classList.remove('collapsed');state.lastFrame=0}
@@ -1903,9 +1903,8 @@ document.addEventListener('DOMContentLoaded',()=>{
       const x=(f.x-state.cameraX)*state.zoom+W/2,y=(f.y-state.cameraY)*state.zoom+H/2;
       if(x<-12||x>W+12||y<-12||y>H+12)continue;
       const palette=theme==='space'?'#83d8ff':theme==='crab'?'#63d8c9':theme==='tacos'?'#f5bd55':theme==='childhood'?'#f49bc9':theme==='treasure'?'#f3c65a':theme==='rainbow'?['#fb86bd','#a99aff','#67d6e7','#76dfaa'][Math.abs(Math.floor(f.x+f.y))%4]:f.color;
-      const r=Math.max(2.1,f.r*state.zoom),size=Math.max(7.2,r*2.9),sprite=pelletSprite(palette,theme,f.variant||0);
-      const pulse=1+Math.sin(now*.0035+(f.x+f.y)*.012)*.035;
-      ctx.save();ctx.globalAlpha=.98;ctx.shadowColor=palette+'99';ctx.shadowBlur=theme==='classic'?2.5:4.5;ctx.drawImage(sprite,x-size*pulse/2,y-size*pulse/2,size*pulse,size*pulse);ctx.restore();
+      const size=Math.max(6.5,f.r*state.zoom*2.55),sprite=pelletSprite(palette,theme,f.variant||0);
+      ctx.drawImage(sprite,x-size/2,y-size/2,size,size);
     }
   }
   const ballSpriteCache=new Map();
@@ -1963,75 +1962,89 @@ document.addEventListener('DOMContentLoaded',()=>{
     return Math.max(actual,floor);
   }
   function refreshLabelPriority(){
-    const lead=leader(),ranked=[...state.cells].sort((a,b)=>b.score-a.score||b.mass-a.mass);
-    const rankMap=new Map(ranked.map((cell,index)=>[cell.id,index]));
-    const visible=state.cells.map(cell=>({cell,point:worldToScreen(cell.x,cell.y),radius:Math.max(cell.radius*state.zoom,mobile?12:14)}))
-      .filter(item=>item.point.x>-item.radius-100&&item.point.x<W+item.radius+100&&item.point.y>-item.radius-100&&item.point.y<H+item.radius+100);
-    if(!visible.length){state.labelIds.clear();state.labelPositions.clear();return}
+    const lead=leader(),killer=killLeader();
+    const visible=[];
+    for(const cell of state.cells){
+      const point=worldToScreen(cell.x,cell.y),radius=cellDisplayRadius(cell,cell===lead);
+      if(point.x<-radius-70||point.x>W+radius+70||point.y<-radius-70||point.y>H+radius+70)continue;
+      visible.push({cell,point,radius});
+    }
+    if(!visible.length){state.labelIds.clear();state.labelPositions.clear();state.labelRenderList=[];return}
     let centerX=0,centerY=0;
     for(const item of visible){centerX+=item.point.x;centerY+=item.point.y}
     centerX/=visible.length;centerY/=visible.length;
     visible.sort((a,b)=>{
       if(a.cell===lead)return -1;if(b.cell===lead)return 1;
-      const ar=rankMap.get(a.cell.id)??9999,br=rankMap.get(b.cell.id)??9999;
-      if(ar!==br)return ar-br;
+      if(a.cell===killer)return -1;if(b.cell===killer)return 1;
+      const score=(Number(b.cell.score)||0)-(Number(a.cell.score)||0);
+      if(Math.abs(score)>.001)return score;
       return Math.hypot(a.point.x-centerX,a.point.y-centerY)-Math.hypot(b.point.x-centerX,b.point.y-centerY);
     });
-    const positions=new Map(),placed=[];
-    const circles=visible.map(item=>({cell:item.cell,x:item.point.x,y:item.point.y,r:Math.max(item.radius,item.cell===lead?(mobile?18:21):(mobile?13:15))}));
-    const angleCount=mobile?16:20;
-    const rings=[0,20,44,74,110,154,206,268,340];
+    const maxLabels=mobile?38:76;
+    if(visible.length>maxLabels)visible.length=maxLabels;
+    const gridSize=96,cellGrid=new Map(),labelGrid=new Map();
+    const gridKeys=box=>{
+      const keys=[],minX=Math.floor(box.x/gridSize),maxX=Math.floor((box.x+box.w)/gridSize),minY=Math.floor(box.y/gridSize),maxY=Math.floor((box.y+box.h)/gridSize);
+      for(let gy=minY;gy<=maxY;gy++)for(let gx=minX;gx<=maxX;gx++)keys.push(gx+','+gy);
+      return keys;
+    };
+    const insertGrid=(grid,box,item)=>{for(const key of gridKeys(box)){let bucket=grid.get(key);if(!bucket)grid.set(key,bucket=[]);bucket.push(item)}};
+    const queryGrid=(grid,box)=>{
+      const found=[],seen=new Set();
+      for(const key of gridKeys(box)){const bucket=grid.get(key);if(!bucket)continue;for(const item of bucket){if(seen.has(item.key))continue;seen.add(item.key);found.push(item)}}
+      return found;
+    };
+    const cellCircles=[];
+    for(const cell of state.cells){
+      const point=worldToScreen(cell.x,cell.y),radius=cellDisplayRadius(cell,cell===lead);
+      if(point.x<-radius-90||point.x>W+radius+90||point.y<-radius-90||point.y>H+radius+90)continue;
+      const circle={key:String(cell.id),cell,x:point.x,y:point.y,r:radius};cellCircles.push(circle);
+      insertGrid(cellGrid,{x:point.x-radius,y:point.y-radius,w:radius*2,h:radius*2},circle);
+    }
+    const positions=new Map(),renderList=[];
+    const angles=mobile?12:14,rings=[0,16,34];
     for(const item of visible){
-      const cell=item.cell,point=item.point;
-      const circle=circles.find(entry=>entry.cell===cell);
-      const radius=circle?.r||item.radius;
-      const raw=String(cell.handle||normalizeHandle(cell.username||cell.id));
-      const label=raw.length>16?raw.slice(0,14)+'…':raw;
-      const fontSize=clamp(radius*.30,mobile?7:7.4,mobile?8.5:9.4);
+      const cell=item.cell,point=item.point,radius=item.radius;
+      const raw=String(cell.handle||normalizeHandle(cell.username||cell.id)),label=raw.length>16?raw.slice(0,14)+'…':raw;
+      const fontSize=clamp(radius*.29,mobile?7:7.4,mobile?8.2:9.2);
       ctx.save();ctx.font='900 '+fontSize+'px system-ui';
-      const maxWidth=mobile?Math.min(116,W*.28):Math.min(158,W*.22);
-      const width=Math.min(Math.max(48,ctx.measureText(label).width+16),maxWidth);ctx.restore();
-      const height=Math.max(15,fontSize*1.85),halfDiag=Math.hypot(width/2,height/2);
+      const maxWidth=mobile?Math.min(108,W*.29):Math.min(150,W*.22);
+      const width=Math.min(Math.max(46,ctx.measureText(label).width+15),maxWidth);ctx.restore();
+      const height=Math.max(14,fontSize*1.8),halfDiag=Math.hypot(width/2,height/2);
       let preferred=Math.atan2(point.y-centerY,point.x-centerX);
       if(!Number.isFinite(preferred)||Math.hypot(point.x-centerX,point.y-centerY)<3)preferred=(hash(cell.id)%6283)/1000;
-      preferred+=((hash(cell.id+'|label')%1000)/1000-.5)*.22;
-      let best=null,bestScore=Infinity;
+      let chosen=null,chosenScore=Infinity;
       for(const extra of rings){
-        const distance=radius+halfDiag+10+extra;
-        for(let k=0;k<angleCount;k++){
-          const angle=preferred+k*(Math.PI*2/angleCount);
-          const cx=point.x+Math.cos(angle)*distance,cy=point.y+Math.sin(angle)*distance;
+        const distance=radius+halfDiag+9+extra;
+        for(let k=0;k<angles;k++){
+          const angle=preferred+k*(Math.PI*2/angles),cx=point.x+Math.cos(angle)*distance,cy=point.y+Math.sin(angle)*distance;
           const box={x:cx-width/2,y:cy-height/2,w:width,h:height};
-          if(box.x<4||box.y<4||box.x+box.w>W-4||box.y+box.h>H-4)continue;
-          let score=distance*.26;
-          let labelOverlap=false;
-          for(const other of placed){
-            const ox=Math.max(0,Math.min(box.x+box.w,other.x+other.w)-Math.max(box.x,other.x));
-            const oy=Math.max(0,Math.min(box.y+box.h,other.y+other.h)-Math.max(box.y,other.y));
-            if(ox>0&&oy>0){score+=100000+ox*oy*180;labelOverlap=true}
+          if(box.x<3||box.y<3||box.x+box.w>W-3||box.y+box.h>H-3)continue;
+          let blocked=false;
+          for(const other of queryGrid(labelGrid,box)){
+            if(box.x<other.x+other.w+3&&box.x+box.w>other.x-3&&box.y<other.y+other.h+3&&box.y+box.h>other.y-3){blocked=true;break}
           }
-          if(labelOverlap)continue;
-          let bodyOverlap=false;
-          for(const other of circles){
+          if(blocked)continue;
+          const nearby=queryGrid(cellGrid,{x:box.x-6,y:box.y-6,w:box.w+12,h:box.h+12});
+          for(const other of nearby){
             if(other.cell===cell)continue;
             const nx=clamp(other.x,box.x,box.x+box.w),ny=clamp(other.y,box.y,box.y+box.h);
-            const clearance=Math.hypot(other.x-nx,other.y-ny)-other.r;
-            if(clearance<3){score+=10000+(3-clearance)*(3-clearance)*150;bodyOverlap=true}
+            if(Math.hypot(other.x-nx,other.y-ny)<other.r+5){blocked=true;break}
           }
-          if(bodyOverlap)continue;
-          const edge=Math.min(box.x,box.y,W-box.x-box.w,H-box.y-box.h);
-          score+=Math.max(0,24-edge)*.05;
-          if(score<bestScore){bestScore=score;best={x:cx-point.x,y:cy-point.y,width,height,fontSize,label,box};}
-          if(bestScore<distance*.26+1)break;
+          if(blocked)continue;
+          const edge=Math.min(box.x,box.y,W-box.x-box.w,H-box.y-box.h),score=distance+Math.max(0,20-edge)*.18+k*.035;
+          if(score<chosenScore){chosenScore=score;chosen={x:cx-point.x,y:cy-point.y,width,height,fontSize,label,box}}
         }
-        if(best&&bestScore<radius+halfDiag+18)break;
       }
-      if(best&&bestScore<18000){positions.set(cell.id,best);placed.push(best.box)}
+      if(chosen){
+        positions.set(cell.id,chosen);renderList.push(cell);
+        const placed={key:String(cell.id),x:chosen.box.x,y:chosen.box.y,w:chosen.box.w,h:chosen.box.h};
+        insertGrid(labelGrid,chosen.box,placed);
+      }
     }
-    state.labelPositions=positions;
-    state.labelIds=new Set(positions.keys());
+    state.labelPositions=positions;state.labelIds=new Set(positions.keys());state.labelRenderList=renderList;
   }
-      function drawCell(c,now,best,killBest){
+        function drawCell(c,now,best,killBest){
     const isLeader=c===best,isKillLeader=c===killBest&&(Number(c.kills)||0)>0;
     const x=(c.x-state.cameraX)*state.zoom+W/2,y=(c.y-state.cameraY)*state.zoom+H/2,r=cellDisplayRadius(c,isLeader);
     if(x<-r-34||x>W+r+34||y<-r-38||y>H+r+38)return;
@@ -2081,7 +2094,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     ctx.restore();
   }
   function drawPlayerLabels(best){
-    const ordered=[...state.cells].filter(cell=>state.labelPositions.has(cell.id)).sort((a,b)=>a===best?-1:b===best?1:0);
+    const ordered=state.labelRenderList;
     for(const cell of ordered){
       const tag=state.labelPositions.get(cell.id),point=worldToScreen(cell.x,cell.y);
       const box={x:point.x+tag.x-tag.width/2,y:point.y+tag.y-tag.height/2,w:tag.width,h:tag.height};
@@ -2100,9 +2113,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   const avatarCache=new Map(),avatarFailed=new Set();
   function avatarImage(url){
+    const cacheKey=typeof url==='string'?url:String(url||'');
+    let img=avatarCache.get(cacheKey);if(img)return img;
     const src=firstImageUrl(url);if(!src||avatarFailed.has(src))return null;
-    let img=avatarCache.get(src);
-    if(!img){img=new Image();img.referrerPolicy='no-referrer';img.decoding='async';img.onload=()=>{avatarFailed.delete(src)};img.onerror=()=>{avatarCache.delete(src);avatarFailed.add(src)};img.src=src;avatarCache.set(src,img);if(avatarCache.size>140){const oldest=avatarCache.keys().next().value;avatarCache.delete(oldest);avatarFailed.delete(oldest)}}
+    img=avatarCache.get(src);
+    if(!img){img=new Image();img.referrerPolicy='no-referrer';img.decoding='async';img.onload=()=>{avatarFailed.delete(src)};img.onerror=()=>{avatarCache.delete(src);avatarCache.delete(cacheKey);avatarFailed.add(src)};img.src=src;avatarCache.set(src,img)}
+    avatarCache.set(cacheKey,img);
+    if(avatarCache.size>220){const oldest=avatarCache.keys().next().value;avatarCache.delete(oldest);avatarFailed.delete(oldest)}
     return img;
   }
   function drawParticles(){for(const p of state.particles){const x=(p.x-state.cameraX)*state.zoom+W/2,y=(p.y-state.cameraY)*state.zoom+H/2;if(x<-10||x>W+10||y<-10||y>H+10)continue;ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(x,y,Math.max(.8,p.size*state.zoom),0,6.283);ctx.fill()}ctx.globalAlpha=1}
@@ -2174,7 +2191,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     try{maintainWorldPickups(t)}catch(error){console.warn('World pickups:',error)}
     try{if(Date.now()-state.lastWorldUi>950)updateWorldEvents()}catch(error){console.warn('World event UI:',error)}
     try{render(t)}catch(error){console.error('Render step:',error)}
-    if(t-state.lastHud>900){try{refreshLabelPriority();updateHud();renderDrawer()}catch(error){console.warn('HUD update:',error)}state.lastHud=t}
+    if(t-state.lastHud>900){try{updateHud();renderDrawer()}catch(error){console.warn('HUD update:',error)}state.lastHud=t}
+    if(t-(state.lastLabelLayout||0)>420){try{refreshLabelPriority()}catch(error){console.warn('Label layout:',error)}state.lastLabelLayout=t}
   }
   function startDemo(){if(state.liveConnected||state.liveConnecting){toast('A demonstração fica indisponível durante uma LIVE real');return}if(state.demo){toast('A demonstração já está ativa');return}state.started=true;startMatchClock(true);startMusicFromGesture();state.demo=true;$('demoLaunchBtn').classList.add('active');$('liveBadgeText').textContent='MODO DEMO';$('liveStatus').textContent='DEMONSTRAÇÃO';for(let i=0;i<9;i++)spawnBot();addFeed('🧪','Modo demonstração iniciado','Jogadores fictícios');soundEffect('join');toast('Demonstração offline iniciada');updateHud()}
   function showConnect(){ $('connectModal').classList.remove('hidden');checkServer() }

@@ -1249,7 +1249,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         fishVoiceId=localStorage.getItem('tikio.fish.voiceId')||FISH_DEFAULT_VOICE_ID;
         elevenVoiceId=localStorage.getItem('tikio.voice.eleven.voiceId')||'';
         const savedProvider=localStorage.getItem('tikio.voice.provider')||'';
-        voiceProvider=['fish','elevenlabs'].includes(savedProvider)?savedProvider:(elevenApiKey&&!fishApiKey?'elevenlabs':'fish');
+        voiceProvider=fishApiKey&&!elevenApiKey?'fish':elevenApiKey&&!fishApiKey?'elevenlabs':['fish','elevenlabs'].includes(savedProvider)?savedProvider:'fish';
         narratorEnabled=localStorage.getItem('tikio.narratorEnabled')==='1';
       }catch{}
       $('voiceProvider').value=voiceProvider;$('fishApiKey').value=fishApiKey;$('elevenApiKey').value=elevenApiKey;

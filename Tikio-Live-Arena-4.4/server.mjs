@@ -18,19 +18,32 @@ const ALLOWED_ORIGINS = new Set(
   String(process.env.ALLOWED_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000')
     .split(',').map(origin => origin.trim()).filter(Boolean)
 );
-const clients = new Set();
 const rateBuckets = new Map();
-let liveConnection = null;
-let liveOwnerToken = null;
-let liveIdentifier = '';
-let liveIdentifierType = '';
-let liveUsername = '';
-let liveRoomId = '';
-let liveStatus = 'idle';
-let lastError = '';
-let liveViewerCount = 0;
-let liveChatReceived = 0;
-let liveGiftReceived = 0;
+const sessions = new Map();
+const CLIENT_ID_RE = /^[a-f0-9-]{36}$/i;
+function getClientId(req, url) {
+  const value = String(req.headers['x-tikio-client-id'] || url?.searchParams?.get('clientId') || '').trim();
+  return CLIENT_ID_RE.test(value) ? value : '';
+}
+function getSession(clientId, create = true) {
+  if (!CLIENT_ID_RE.test(String(clientId || ''))) return null;
+  let session = sessions.get(clientId);
+  if (!session && create) {
+    session = { clientId, clients: new Set(), liveConnection: null, ownerToken: null, liveIdentifier: '', liveIdentifierType: '', liveUsername: '', liveRoomId: '', liveStatus: 'idle', lastError: '', liveViewerCount: 0, liveChatReceived: 0, liveGiftReceived: 0, pendingGiftEvents: [], pendingChatEvents: [], lastAccess: Date.now() };
+    sessions.set(clientId, session);
+  }
+  if (session) session.lastAccess = Date.now();
+  return session || null;
+}
+function getRequestSession(req, url, create = true) {
+  const clientId = getClientId(req, url);
+  return clientId ? getSession(clientId, create) : null;
+}
+function safeTokenMatch(expectedValue, suppliedValue) {
+  const expected = Buffer.from(String(expectedValue || ''));
+  const supplied = Buffer.from(String(suppliedValue || ''));
+  return Boolean(expected.length && supplied.length === expected.length && timingSafeEqual(supplied, expected));
+}
 
 const json = (res, status, body) => {
   res.writeHead(status, {
@@ -48,68 +61,53 @@ function applyCors(req, res) {
   res.setHeader('Access-Control-Allow-Origin', origin);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Live-Owner-Token, X-Audio-Kind, X-Audio-Filename');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Tikio-Client-Id, X-Live-Owner-Token, X-Audio-Kind, X-Audio-Filename, X-Provider-Api-Key');
   res.setHeader('Access-Control-Max-Age', '86400');
   return true;
 }
 
-function isLiveOwnerAuthorized(req) {
-  const supplied = Buffer.from(String(req.headers['x-live-owner-token'] || ''));
-  const expected = Buffer.from(String(liveOwnerToken || ''));
-  return Boolean(expected.length && supplied.length === expected.length && timingSafeEqual(supplied, expected));
+function isLiveOwnerAuthorized(req, session) {
+  return Boolean(session && safeTokenMatch(session.ownerToken, req.headers['x-live-owner-token']));
 }
-
-function statusMessage() {
-  return {
-    type: 'status',
-    status: liveStatus,
-    username: liveUsername,
-    viewers: liveViewerCount,
-    message: String(lastError || '').slice(0, 160)
-  };
+function statusMessage(session) {
+  return { type: 'status', status: session.liveStatus, username: session.liveUsername, viewers: session.liveViewerCount, message: String(session.lastError || '').slice(0, 160) };
 }
-
-function broadcast(data) {
+function broadcast(session, data) {
+  if (!session) return;
   const raw = JSON.stringify(data);
-  for (const socket of clients) {
-    if (socket.readyState === WebSocket.OPEN) socket.send(raw);
-  }
+  for (const socket of session.clients) if (socket.readyState === WebSocket.OPEN && socket.bufferedAmount < 768 * 1024) socket.send(raw);
 }
-
-const pendingGiftEvents = [];
-const pendingChatEvents = [];
-function queueLiveEvent(event) {
-  if (!event) return;
-  const queue = event.type === 'gift' ? pendingGiftEvents : pendingChatEvents;
+function queueLiveEvent(session, event) {
+  if (!session || !event) return;
+  const queue = event.type === 'gift' ? session.pendingGiftEvents : session.pendingChatEvents;
   const max = event.type === 'gift' ? 240 : 1500;
   if (queue.length >= max) queue.shift();
   queue.push({ ...event, _queuedAt: Date.now() });
 }
-function flushLiveEvents() {
-  if (!pendingGiftEvents.length && !pendingChatEvents.length) return;
-  if (!clients.size) {
+function flushLiveEvents(session) {
+  if (!session) return;
+  const giftsQueue = session.pendingGiftEvents, chatQueue = session.pendingChatEvents;
+  if (!giftsQueue.length && !chatQueue.length) return;
+  if (!session.clients.size) {
     const cutoff = Date.now() - 30000;
-    while (pendingGiftEvents.length && pendingGiftEvents[0]._queuedAt < cutoff) pendingGiftEvents.shift();
-    while (pendingChatEvents.length && pendingChatEvents[0]._queuedAt < cutoff) pendingChatEvents.shift();
+    while (giftsQueue.length && giftsQueue[0]._queuedAt < cutoff) giftsQueue.shift();
+    while (chatQueue.length && chatQueue[0]._queuedAt < cutoff) chatQueue.shift();
     return;
   }
-  const gifts = pendingGiftEvents.splice(0, 30);
-  const comments = pendingChatEvents.splice(0, 60);
-  const batch = gifts.concat(comments);
+  const batch = giftsQueue.splice(0, 30).concat(chatQueue.splice(0, 60));
   const raw = JSON.stringify({ type: 'events', events: batch });
-  for (const socket of clients) {
-    if (socket.readyState === WebSocket.OPEN && socket.bufferedAmount < 768 * 1024) {
-      socket.send(raw);
-    }
-  }
+  for (const socket of session.clients) if (socket.readyState === WebSocket.OPEN && socket.bufferedAmount < 768 * 1024) socket.send(raw);
 }
-const eventFlushTimer = setInterval(flushLiveEvents, 50);
+const eventFlushTimer = setInterval(() => { for (const session of sessions.values()) flushLiveEvents(session); }, 50);
 eventFlushTimer.unref?.();
-
-function setStatus(status, message = '') {
-  liveStatus = status;
-  lastError = message;
-  broadcast(statusMessage());
+const sessionCleanupTimer = setInterval(() => {
+  const cutoff = Date.now() - 4 * 60 * 60 * 1000;
+  for (const [id, session] of sessions) if (!session.liveConnection && !session.clients.size && session.lastAccess < cutoff) sessions.delete(id);
+}, 15 * 60 * 1000);
+sessionCleanupTimer.unref?.();
+function setStatus(session, status, message = '') {
+  session.liveStatus = status; session.lastError = message; session.lastAccess = Date.now();
+  broadcast(session, statusMessage(session));
 }
 
 function getClientIp(req) {

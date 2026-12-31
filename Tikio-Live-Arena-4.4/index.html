@@ -949,6 +949,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   let foodSpawnIndex=1+Math.floor(Math.random()*250000),powerupSpawnIndex=1+Math.floor(Math.random()*90000);
   const foodOffsetX=Math.random(),foodOffsetY=Math.random(),powerupOffsetX=Math.random(),powerupOffsetY=Math.random();
   let lastFoodRefresh=0,lastPowerupRefresh=0,lastFoodView=null;
+  let foodInitialized=false,foodsEatenSinceRefill=0,foodCycleStartCount=0,foodCycleStartedAt=0,foodRefillPending=0,foodRefillBounds=null,lastFoodMaintenance=0,lastPlayerCull=0;
   let FPS=(mobile||lowEndDevice)?30:45,FRAME_MS=1000/FPS;
   const state={cells:[],foods:[],powerups:[],powerupsCollected:0,liveViewers:0,particles:[],deathEffects:[],feed:[],cameraX:0,cameraY:0,zoom:.5,targetX:0,targetY:0,targetZoom:.5,camera:'overview',directorEnabled:true,directorNextSwitch:0,lastDirectorMode:'overview',tab:'ranking',labelIds:new Set(),labelPositions:new Map(),lastFrame:0,lastHud:0,labelRenderList:[],paused:false,started:false,demo:false,liveConnected:false,liveConnecting:false,uiHidden:false,autoTimer:null,kills:0,lastLeaderId:'',matchStartedAt:0,worldTheme:'light',worldEvent:'none',worldTransition:null,lastWorldUi:0};
   let W=innerWidth,H=innerHeight,dpr=1,feedId=0,wsRetry=0,wsRetryTimer=null,serverAuthMode='unknown';
@@ -971,6 +972,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
   const colorFor=id=>COLORS[hash(String(id))%COLORS.length];
+  const stableIdentity=value=>String(value||'').normalize('NFKC').trim().toLowerCase().replace(/^@+/,'').replace(/\\s+/g,'').slice(0,96);
   function skinFor(name){const n=String(name||'').toLowerCase();if(n.includes('mars'))return 'mars';if(n.includes('sweden')||n.includes('suécia')||n.includes('suecia'))return 'sweden';if(n==='earth'||n.includes('earth'))return 'earth';if(n==='8'||n.includes('eight'))return 'eight';return 'plain'}
   function shade(hex,amount){const n=parseInt(hex.slice(1),16),r=clamp((n>>16)+amount,0,255),g=clamp(((n>>8)&255)+amount,0,255),b=clamp((n&255)+amount,0,255);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
   const SPACE_EVENT_START=25*60*1000,SPACE_EVENT_END=50*60*1000,THEME_INTERVAL=10*60*1000,HOUR=60*60*1000;
@@ -1459,15 +1461,22 @@ document.addEventListener('DOMContentLoaded',()=>{
     return best||{x:centerX+rand(-maxSpread,maxSpread),y:centerY+rand(-maxSpread,maxSpread)};
   }
   function createCell({id,username,handle='',avatar='',isBot=false,isDemo=false,radius=54}){
-    let c=state.cells.find(v=>v.id===id);
-    if(c){c.username=username||c.username;c.handle=handle?normalizeHandle(handle,username):c.handle||normalizeHandle(username);c.avatar=avatar||c.avatar;c.isBot=!!isBot;c.isDemo=!!isDemo;c.lastSeen=performance.now();return c}
+    const publicHandle=normalizeHandle(handle||username||id);
+    const identityKey=stableIdentity(handle||username||id)||stableIdentity(id);
+    let c=state.cells.find(v=>v.id===id||(!isBot&&!isDemo&&v.identityKey===identityKey));
+    if(c){
+      c.username=username||c.username;c.handle=handle?publicHandle:c.handle||publicHandle;
+      c.avatar=avatar||c.avatar;c.isBot=!!isBot;c.isDemo=!!isDemo;c.lastSeen=performance.now();c.presenceAlpha=1;
+      if(!c.identityKey)c.identityKey=identityKey;
+      return c;
+    }
     if(state.cells.length>=MAX_CELLS){let oldest=0;for(let i=1;i<state.cells.length;i++)if(state.cells[i].lastSeen<state.cells[oldest].lastSeen)oldest=i;state.cells.splice(oldest,1)}
-    const skin=skinFor(username),skinColors={mars:'#ee4a25',sweden:'#254dbe',earth:'#225bc6',eight:'#181818'},color=skinColors[skin]||colorFor(id);
+    const skin=skinFor(username),skinColors={mars:'#ee4a25',sweden:'#254dbe',earth:'#225bc6',eight:'#181818'},color=skinColors[skin]||colorFor(identityKey||id);
     const anchor=leader()||{x:state.cameraX,y:state.cameraY};
     const spawn=findSafeSpawn(anchor.x,anchor.y,radius);
-    c={id,username:username||'Espectador',handle:normalizeHandle(handle||username||id),avatar,color,skin,light:shade(color,52),dark:shade(color,-48),isBot,isDemo,x:spawn.x,y:spawn.y,vx:0,vy:0,dx:rand(-1,1),dy:rand(-1,1),radius,mass:Math.round(radius*radius/4),score:0,kills:0,powerups:0,shieldUntil:0,magnetUntil:0,spawnUntil:performance.now()+650,powerUntil:0,boostUntil:0,lastSeen:performance.now(),turnAt:performance.now()+rand(1800,4200),lastMovedAt:performance.now(),lastX:spawn.x,lastY:spawn.y,stoppedUntil:0,flash:0,joinAt:performance.now()};
+    c={id,identityKey,username:username||'Espectador',handle:publicHandle,avatar,color,skin,light:shade(color,52),dark:shade(color,-48),isBot,isDemo,x:spawn.x,y:spawn.y,vx:0,vy:0,dx:rand(-1,1),dy:rand(-1,1),radius,mass:Math.round(radius*radius/4),score:0,kills:0,powerups:0,shieldUntil:0,magnetUntil:0,spawnUntil:performance.now()+650,powerUntil:0,boostUntil:0,lastSeen:performance.now(),presenceAlpha:1,turnAt:performance.now()+rand(1800,4200),lastMovedAt:performance.now(),lastX:spawn.x,lastY:spawn.y,stoppedUntil:0,flash:0,joinAt:performance.now()};
     const len=Math.hypot(c.dx,c.dy)||1;c.dx/=len;c.dy/=len;state.cells.push(c);
-    ensureFood(lastFoodView?.bounds||cameraFoodBounds(1.24));if(state.camera==='overview')refreshPowerups();
+    if(!foodInitialized)ensureFood(foodWorldBounds());if(state.camera==='overview'&&lastPowerupRefresh===0)refreshPowerups();
     addFeed(isBot?'🤖':'🟢',username+' entrou na arena',isBot?'Bot de demonstração':'Espectador participante');if(state.started&&!isBot)queueJoinNarration(username);return c;
   }
   function halton(index,base){let result=0,fraction=1/base,n=index;while(n>0){result+=fraction*(n%base);n=Math.floor(n/base);fraction/=base}return result}
@@ -1562,12 +1571,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   function applyLiveEvent(event){
     if(!event)return;
-    const rawId=event.uniqueId||event.userId||event.id||event.username;
+    const rawId=event.uniqueId||event.unique_id||event.handle||event.displayId||event.display_id||event.username||event.nickname||event.userId||event.id;
     if(!rawId)return;
-    const uid=String(rawId).toLowerCase().slice(0,100);
+    const uid=stableIdentity(rawId).slice(0,100);
     const name=String(event.username||event.nickname||event.displayId||'Espectador').slice(0,50);
     const avatar=firstImageUrl(event.profilePictureUrls||event.profile_picture_urls||event.avatarLarger||event.avatar_larger||event.profilePictureUrl||event.profile_picture_url||event.avatarMedium||event.avatar_medium||event.userDetails?.profilePictureUrls||event.user?.profilePictureUrl||event.user?.profilePicture||event.profilePicture||event.avatarUrl||event.avatar||event.avatarThumb||event.picture||event.image||'');
-    const publicHandle=event.uniqueId||event.unique_id||event.displayId||event.display_id||event.handle||event.nickname||name;
+    const publicHandle=event.uniqueId||event.unique_id||event.handle||event.displayId||event.display_id||event.nickname||name;
     const c=createCell({id:'viewer-'+uid,username:name,handle:publicHandle,avatar,isDemo:!!event.isDemo});
     c.lastSeen=performance.now();
     if(event.type==='comment'){

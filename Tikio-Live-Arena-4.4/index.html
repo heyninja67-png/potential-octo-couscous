@@ -806,7 +806,7 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
   .world-event-pulse{width:8px;height:8px}
 }
 </style>
-<link rel="stylesheet" href="retro.css?v=4.11.1">
+<link rel="stylesheet" href="retro.css?v=4.11.2">
 </head>
 <body>
 <canvas id="game" aria-label="Arena Tik.io"></canvas>
@@ -1542,12 +1542,12 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(command&&now-last<110)return;
     lastCommentQueued.set(id,now);
     if(lastCommentQueued.size>1800){for(const [key,time] of lastCommentQueued)if(now-time>60000)lastCommentQueued.delete(key)}
-    if(incomingCommentEvents.length-commentRead>=1050){commentRead++;}
+    if(incomingCommentEvents.length-commentRead>=2400){commentRead++;}
     incomingCommentEvents.push(event);
   }
   function takeEvent(queue,head){if(head>=queue.length)return [null,head];const item=queue[head++];return [item,compactEventQueue(queue,head)]}
   function drainLiveEvents(){
-    const limit=mobile?7:18;let processed=0,giftsThisFrame=0;
+    const limit=mobile?9:24;let processed=0,giftsThisFrame=0;
     while(processed<limit){
       let next=null;
       const giftAvailable=giftRead<incomingGiftEvents.length;
@@ -2218,7 +2218,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const maxScore=Math.max(1,...list.map(c=>Number(c.score)||0));
     $('cleanLeaderboardList').innerHTML=list.length?list.map((c,i)=>{
       const pct=Math.max(4,Math.round((Math.max(0,Number(c.score)||0)/maxScore)*100));
-      return `<div class="clean-board-row rank-${i+1} ${i===0?'is-leader':''}" style="--rank-pct:${pct}%"><span class="clean-board-pos">${medals[i]||i+1}</span><span class="clean-board-face ${c.avatar?'has-avatar':'no-avatar'}" style="${c.avatar?'background:transparent':'background:'+c.color}">${c.avatar?`<img src="${safe(c.avatar)}" alt="" referrerpolicy="no-referrer">`:safe(initials(c.username))}</span><span class="clean-board-name">${safe(c.username)}</span><span class="clean-board-score">${Math.round(c.score).toLocaleString('pt-BR')}</span><i class="clean-board-meter" aria-hidden="true"></i></div>`;
+      return `<div class="clean-board-row rank-${i+1} ${i===0?'is-leader':''}" style="--rank-pct:${pct}%"><span class="clean-board-pos">${medals[i]||i+1}</span><span class="clean-board-face ${c.avatar?'has-avatar':'no-avatar'}" style="display:grid;width:20px;height:20px;min-width:20px;max-width:20px;min-height:20px;max-height:20px;overflow:hidden;place-items:center;flex:none;${c.avatar?'background:transparent':'background:'+c.color}">${c.avatar?`<img src="${safe(c.avatar)}" alt="" referrerpolicy="no-referrer">`:safe(initials(c.username))}</span><span class="clean-board-name">${safe(c.username)}</span><span class="clean-board-score">${Math.round(c.score).toLocaleString('pt-BR')}</span><i class="clean-board-meter" aria-hidden="true"></i></div>`;
     }).join(''):'<div class="clean-board-row"><span class="clean-board-name">Aguardando comentários...</span></div>';
     const killer=killLeader();$('cleanCurrentKing').textContent=killer&&(Number(killer.kills)||0)>0?`🔴 KILL LEADER: ${killer.username} · ${killer.kills} kills`:(list.length?`👑 LÍDER GLOBAL: ${list[0].username} · ${Math.round(list[0].score).toLocaleString('pt-BR')} pts`:'👑 Aguardando o primeiro líder');
   }

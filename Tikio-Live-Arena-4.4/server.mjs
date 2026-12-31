@@ -64,13 +64,8 @@ function statusMessage() {
     type: 'status',
     status: liveStatus,
     username: liveUsername,
-    identifier: liveIdentifier,
-    identifierType: liveIdentifierType,
-    roomId: liveRoomId,
     viewers: liveViewerCount,
-    chatReceived: liveChatReceived,
-    giftsReceived: liveGiftReceived,
-    message: lastError
+    message: String(lastError || '').slice(0, 160)
   };
 }
 
@@ -456,17 +451,7 @@ const server = http.createServer(async (req, res) => {
       ok: true,
       status: liveStatus,
       username: liveUsername,
-      roomId: liveRoomId,
-      identifierType: liveIdentifierType,
-      viewers: liveViewerCount,
-      chatReceived: liveChatReceived,
-      giftsReceived: liveGiftReceived,
-      queuedComments: pendingChatEvents.length,
-      queuedGifts: pendingGiftEvents.length,
-      authMode: 'public-session',
-      liveControlMode: 'public-session',
-      ownerActive: Boolean(liveOwnerToken && (liveStatus === 'connected' || liveStatus === 'connecting')),
-      message: ''
+      viewers: liveViewerCount
     });
   }
 
@@ -597,8 +582,12 @@ const server = http.createServer(async (req, res) => {
   if (pathname.split('/').some(segment => segment.startsWith('.'))) {
     return json(res, 403, { error: 'Acesso negado.' });
   }
+  const publicPage = pathname === '/index.html' || pathname === '/retro.css';
+  const publicAsset = pathname.startsWith('/assets/');
+  if (!publicPage && !publicAsset) return json(res, 404, { error: 'Recurso não encontrado.' });
   const filePath = path.resolve(__dirname, `.${pathname}`);
-  if (!filePath.startsWith(__dirname + path.sep) && filePath !== path.join(__dirname, 'index.html')) {
+  const assetRoot = path.resolve(__dirname, 'assets') + path.sep;
+  if (!filePath.startsWith(__dirname + path.sep) || (publicAsset && !filePath.startsWith(assetRoot))) {
     return json(res, 403, { error: 'Acesso negado.' });
   }
   fs.stat(filePath, (error, stats) => {

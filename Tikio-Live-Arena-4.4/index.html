@@ -806,7 +806,7 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
   .world-event-pulse{width:8px;height:8px}
 }
 </style>
-<link rel="stylesheet" href="retro.css?v=4.11.0">
+<link rel="stylesheet" href="retro.css?v=4.11.1">
 </head>
 <body>
 <canvas id="game" aria-label="Arena Tik.io"></canvas>
@@ -1011,6 +1011,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     video.className='event-video-source';video.style.cssText='position:fixed;left:-10000px;top:-10000px;width:1px;height:1px;opacity:0;pointer-events:none;';video.muted=true;video.defaultMuted=true;video.volume=0;
     video.playsInline=true;video.setAttribute('playsinline','');video.preload='auto';video.loop=true;video.src=src;
     video.addEventListener('ended',()=>{if(video.loop){try{video.currentTime=0;video.play().catch(()=>{})}catch{}}});
+    video.addEventListener('loadeddata',()=>{if(video===activeEventVideo)activeEventVideoStartedAt=performance.now()});
+    video.addEventListener('playing',()=>{if(video===activeEventVideo)activeEventVideoStartedAt=performance.now()});
     document.body.appendChild(video);return video;
   }
   const eventVideos={

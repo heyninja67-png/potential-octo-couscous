@@ -806,7 +806,7 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
   .world-event-pulse{width:8px;height:8px}
 }
 </style>
-<link rel="stylesheet" href="retro.css?v=4.9.2">
+<link rel="stylesheet" href="retro.css?v=4.9.3">
 </head>
 <body>
 <canvas id="game" aria-label="Arena Tik.io"></canvas>
@@ -948,7 +948,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const foodOffsetX=Math.random(),foodOffsetY=Math.random(),powerupOffsetX=Math.random(),powerupOffsetY=Math.random();
   let lastFoodRefresh=0,lastPowerupRefresh=0,lastFoodView=null;
   let FPS=(mobile||lowEndDevice)?30:45,FRAME_MS=1000/FPS;
-  const state={cells:[],foods:[],powerups:[],powerupsCollected:0,liveViewers:0,particles:[],deathEffects:[],feed:[],cameraX:0,cameraY:0,zoom:.5,targetX:0,targetY:0,targetZoom:.5,camera:'overview',directorEnabled:true,directorNextSwitch:0,lastDirectorMode:'overview',tab:'ranking',labelIds:new Set(),lastFrame:0,lastHud:0,paused:false,started:false,demo:false,liveConnected:false,liveConnecting:false,uiHidden:false,autoTimer:null,kills:0,lastLeaderId:'',matchStartedAt:0,worldTheme:'light',worldEvent:'none',lastWorldUi:0};
+  const state={cells:[],foods:[],powerups:[],powerupsCollected:0,liveViewers:0,particles:[],deathEffects:[],feed:[],cameraX:0,cameraY:0,zoom:.5,targetX:0,targetY:0,targetZoom:.5,camera:'overview',directorEnabled:true,directorNextSwitch:0,lastDirectorMode:'overview',tab:'ranking',labelIds:new Set(),labelPositions:new Map(),lastFrame:0,lastHud:0,paused:false,started:false,demo:false,liveConnected:false,liveConnecting:false,uiHidden:false,autoTimer:null,kills:0,lastLeaderId:'',matchStartedAt:0,worldTheme:'light',worldEvent:'none',lastWorldUi:0};
   let W=innerWidth,H=innerHeight,dpr=1,feedId=0,wsRetry=0,wsRetryTimer=null,serverAuthMode='unknown';
   const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
   const initials=s=>String(s||'?').trim().split(/[\s_]+/).slice(0,2).map(v=>v[0]||'').join('').toUpperCase().slice(0,2)||'?';
@@ -1602,8 +1602,8 @@ document.addEventListener('DOMContentLoaded',()=>{
         if(j<=i||removed[j]||removed[i])continue;
         const b=state.cells[j],dx=b.x-a.x,dy=b.y-a.y,sum=a.radius+b.radius,d2=dx*dx+dy*dy;
         const centerDistance=Math.sqrt(d2);
-        if(centerDistance<sum+22){
-          const pressure=clamp((sum+22-centerDistance)/Math.max(18,Math.min(a.radius,b.radius)*.34),0,.96);
+        if(centerDistance<sum+4){
+          const pressure=clamp((sum+4-centerDistance)/Math.max(14,Math.min(a.radius,b.radius)*.26),0,.84);
           const angle=Math.atan2(dy,dx);
           markJellyContact(a,angle,pressure,now);
           markJellyContact(b,angle+Math.PI,pressure,now);
@@ -1872,29 +1872,64 @@ document.addEventListener('DOMContentLoaded',()=>{
   function refreshLabelPriority(){
     const lead=leader(),ranked=[...state.cells].sort((a,b)=>b.score-a.score||b.mass-a.mass);
     const rankMap=new Map(ranked.map((cell,index)=>[cell.id,index]));
-    const visible=state.cells.filter(cell=>{const p=worldToScreen(cell.x,cell.y);return p.x>-42&&p.x<W+42&&p.y>-48&&p.y<H+48});
+    const visible=state.cells.filter(cell=>{
+      const p=worldToScreen(cell.x,cell.y),radius=Math.max(cell.radius*state.zoom,mobile?13:15);
+      return p.x>-radius-90&&p.x<W+radius+90&&p.y>-radius-90&&p.y<H+radius+90;
+    });
     visible.sort((a,b)=>{
       if(a===lead)return -1;if(b===lead)return 1;
-      const ar=rankMap.get(a.id)??9999,br=rankMap.get(b.id)??9999,limit=mobile?5:8;
-      const ap=ar<limit?ar:9999,bp=br<limit?br:9999;if(ap!==bp)return ap-bp;
+      const ar=rankMap.get(a.id)??9999,br=rankMap.get(b.id)??9999;
+      if(ar!==br)return ar-br;
       const pa=worldToScreen(a.x,a.y),pb=worldToScreen(b.x,b.y);
       return Math.hypot(pa.x-W/2,pa.y-H/2)-Math.hypot(pb.x-W/2,pb.y-H/2);
     });
-    const maxLabels=mobile?6:14,chosen=[],boxes=[];
+    state.labelIds=new Set(visible.map(cell=>cell.id));
+    const positions=new Map(),placed=[];
+    const radiusFor=cell=>Math.max(cell.radius*state.zoom,cell===lead?(mobile?19:22):(mobile?13.5:15));
     for(const cell of visible){
-      if(chosen.length>=maxLabels)break;
-      const point=worldToScreen(cell.x,cell.y),radius=Math.max(cell.radius*state.zoom,cell===lead?(mobile?19:22):(mobile?13:15));
-      const raw=String(cell.handle||normalizeHandle(cell.username||cell.id)),label=raw.length>18?raw.slice(0,16)+'…':raw;
-      const fontSize=clamp(radius*.34,7.4,10.8);ctx.save();ctx.font='900 '+fontSize+'px system-ui';
+      const point=worldToScreen(cell.x,cell.y),radius=radiusFor(cell);
+      const raw=String(cell.handle||normalizeHandle(cell.username||cell.id));
+      const label=raw.length>18?raw.slice(0,16)+'…':raw;
+      const fontSize=clamp(radius*.34,7.4,10.8);
+      ctx.save();ctx.font='900 '+fontSize+'px system-ui';
       const width=Math.min(Math.max(44,ctx.measureText(label).width+14),Math.max(56,W*.36));ctx.restore();
-      const height=Math.max(13,fontSize*1.72),centerX=clamp(point.x,width/2+5,W-width/2-5),centerY=clamp(point.y+radius+fontSize*1.24,height/2+5,H-height/2-5);
-      const box={x:centerX,y:centerY,w:width,h:height};
-      if(boxes.some(other=>Math.abs(box.x-other.x)<(box.w+other.w)/2+7&&Math.abs(box.y-other.y)<(box.h+other.h)/2+5))continue;
-      boxes.push(box);chosen.push(cell.id);
+      const height=Math.max(13,fontSize*1.72),gap=6;
+      const candidates=[
+        {x:point.x,y:point.y+radius+height/2+gap},
+        {x:point.x,y:point.y-radius-height/2-gap},
+        {x:point.x-radius-width/2-gap,y:point.y},
+        {x:point.x+radius+width/2+gap,y:point.y},
+        {x:point.x-radius*.72-width*.32,y:point.y-radius*.72-height*.32},
+        {x:point.x+radius*.72+width*.32,y:point.y-radius*.72-height*.32},
+        {x:point.x-radius*.72-width*.32,y:point.y+radius*.72+height*.32},
+        {x:point.x+radius*.72+width*.32,y:point.y+radius*.72+height*.32}
+      ];
+      let best=null,bestScore=Infinity;
+      for(const candidate of candidates){
+        const cx=clamp(candidate.x,width/2+4,Math.max(width/2+4,W-width/2-4));
+        const cy=clamp(candidate.y,height/2+4,Math.max(height/2+4,H-height/2-4));
+        const box={x:cx-width/2,y:cy-height/2,w:width,h:height};
+        let score=0;
+        for(const other of placed){
+          const overlapX=Math.max(0,Math.min(box.x+box.w,other.x+other.w)-Math.max(box.x,other.x));
+          const overlapY=Math.max(0,Math.min(box.y+box.h,other.y+other.h)-Math.max(box.y,other.y));
+          score+=overlapX*overlapY*8;
+        }
+        for(const other of visible){
+          const otherPoint=worldToScreen(other.x,other.y),otherRadius=radiusFor(other);
+          const nearestX=clamp(otherPoint.x,box.x,box.x+box.w),nearestY=clamp(otherPoint.y,box.y,box.y+box.h);
+          const clearance=Math.hypot(otherPoint.x-nearestX,otherPoint.y-nearestY)-otherRadius;
+          if(clearance<4)score+=(4-clearance)*(4-clearance)*5;
+        }
+        const edgePenalty=(candidate.x<width/2+4||candidate.x>W-width/2-4?2:0)+(candidate.y<height/2+4||candidate.y>H-height/2-4?2:0);
+        score+=edgePenalty;
+        if(score<bestScore){bestScore=score;best={x:cx-point.x,y:cy-point.y,width,height,fontSize,label,box};}
+      }
+      if(best){positions.set(cell.id,best);placed.push(best.box);}
     }
-    state.labelIds=new Set(chosen);
+    state.labelPositions=positions;
   }
-  function drawCell(c,now,best,killBest){
+    function drawCell(c,now,best,killBest){
     const isLeader=c===best,isKillLeader=c===killBest&&(Number(c.kills)||0)>0;
     const x=(c.x-state.cameraX)*state.zoom+W/2,y=(c.y-state.cameraY)*state.zoom+H/2,r=cellDisplayRadius(c,isLeader);
     if(x<-r-34||x>W+r+34||y<-r-38||y>H+r+38)return;
@@ -1903,7 +1938,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const breathe=1+Math.sin(now*(isLeader ? .0022 : .0017)+phase)*(isLeader ? .012 : .007);
     ctx.scale(breathe,breathe);
     const faceR=Math.max(6,Math.min(r*.94,Math.max(7.5,r*.94)));
-    if(isKillLeader){ctx.save();const pulse=.5+.5*Math.sin(now*.006+phase),radiusAura=faceR*(2.25+.18*pulse),aura=ctx.createRadialGradient(0,0,faceR*.72,0,0,radiusAura);aura.addColorStop(0,'rgba(255,25,45,.10)');aura.addColorStop(.48,`rgba(255,20,38,${.25+.12*pulse})`);aura.addColorStop(.76,`rgba(12,12,18,${.22+.10*(1-pulse)})`);aura.addColorStop(1,'rgba(255,0,30,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,radiusAura,0,6.283);ctx.fill();ctx.lineWidth=Math.max(2,faceR*.075);ctx.strokeStyle=`rgba(255,35,52,${.58+.3*pulse})`;ctx.shadowColor='#ff142f';ctx.shadowBlur=10+12*pulse;ctx.setLineDash([faceR*.32,faceR*.17]);ctx.lineDashOffset=-now*.035;ctx.beginPath();ctx.arc(0,0,faceR*(1.22+.07*pulse),0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.restore();}
+    if(isKillLeader){ctx.save();const pulse=.5+.5*Math.sin(now*.006+phase),radiusAura=faceR*(2.25+.18*pulse),aura=ctx.createRadialGradient(0,0,faceR*.72,0,0,radiusAura);aura.addColorStop(0,'rgba(255,25,45,.10)');aura.addColorStop(.48,`rgba(255,20,38,${.25+.12*pulse})`);aura.addColorStop(.76,`rgba(255,24,48,${.08+.05*pulse})`);aura.addColorStop(1,'rgba(255,0,30,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,radiusAura,0,6.283);ctx.fill();ctx.lineWidth=Math.max(2,faceR*.075);ctx.strokeStyle=`rgba(255,35,52,${.58+.3*pulse})`;ctx.shadowColor='#ff142f';ctx.shadowBlur=10+12*pulse;ctx.setLineDash([faceR*.32,faceR*.17]);ctx.lineDashOffset=-now*.035;ctx.beginPath();ctx.arc(0,0,faceR*(1.22+.07*pulse),0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.restore();}
     if(isLeader&&!isKillLeader){
       ctx.save();
       const glow=ctx.createRadialGradient(0,0,faceR*.28,0,0,faceR*2.15);
@@ -1940,15 +1975,13 @@ document.addEventListener('DOMContentLoaded',()=>{
       ctx.fillStyle='#b87818';ctx.fillRect(-crownW*.51,crownH*.35,crownW*1.02,crownH*.16);ctx.restore();
     }
     if(c.flash>0){ctx.save();ctx.globalAlpha=Math.min(.20,c.flash*.20);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,faceR*.72,0,6.283);ctx.fill();ctx.restore()}
-    if(state.labelIds.has(c.id)){
-      const raw=String(c.handle||normalizeHandle(c.username||c.id)),label=raw.length>18?raw.slice(0,16)+'…':raw;
-      const fs=clamp(r*.34,7.4,10.8),labelY=faceR+fs*1.24;
-      ctx.font='900 '+fs+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
-      const width=Math.min(Math.max(44,ctx.measureText(label).width+14),Math.max(56,W*.36)),boxH=Math.max(13,fs*1.72);
+    const tag=state.labelPositions.get(c.id);
+    if(tag){
+      ctx.font='900 '+tag.fontSize+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
       ctx.save();ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-      ctx.fillStyle='rgba(6,10,16,.94)';ctx.beginPath();ctx.roundRect(-width/2,labelY-boxH/2,width,boxH,Math.min(6,fs*.52));ctx.fill();
-      ctx.lineWidth=.8;ctx.strokeStyle='rgba(255,255,255,.88)';ctx.stroke();ctx.restore();
-      ctx.fillStyle='#fff';ctx.fillText(label,0,labelY,Math.max(28,width-8));
+      ctx.fillStyle='rgba(6,10,16,.96)';ctx.beginPath();ctx.roundRect(tag.x-tag.width/2,tag.y-tag.height/2,tag.width,tag.height,Math.min(6,tag.fontSize*.52));ctx.fill();
+      ctx.lineWidth=.8;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.stroke();ctx.restore();
+      ctx.fillStyle='#fff';ctx.fillText(tag.label,tag.x,tag.y,Math.max(28,tag.width-8));
     }
     ctx.restore();
   }

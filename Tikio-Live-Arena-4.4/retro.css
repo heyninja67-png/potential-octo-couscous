@@ -318,3 +318,56 @@ body.world-dark .brand-mark::after {
     height: 40px !important;
   }
 }
+
+
+/* Global leaderboard: consistent spacing for positions, avatars and names */
+.clean-global-board .clean-board-list{
+  gap:4px !important;
+  padding-top:5px !important;
+}
+.clean-global-board .clean-board-row,
+.clean-global-board .clean-board-row.rank-1,
+.clean-global-board .clean-board-row.rank-2,
+.clean-global-board .clean-board-row.rank-3{
+  display:grid !important;
+  grid-template-columns:18px 21px minmax(0,1fr) auto !important;
+  align-items:center !important;
+  column-gap:7px !important;
+  padding:3px 5px !important;
+  min-height:27px !important;
+  box-sizing:border-box !important;
+}
+.clean-global-board .clean-board-pos{
+  display:block !important;
+  width:18px !important;
+  min-width:18px !important;
+  margin:0 !important;
+  padding:0 !important;
+  text-align:center !important;
+}
+.clean-global-board .clean-board-face{
+  width:20px !important;
+  height:20px !important;
+  min-width:20px !important;
+  margin:0 !important;
+  justify-self:center !important;
+  box-sizing:border-box !important;
+}
+.clean-global-board .clean-board-name{
+  min-width:0 !important;
+  margin:0 !important;
+}
+@media(max-width:760px){
+  .clean-global-board .clean-board-list{gap:4px!important;padding-top:5px!important}
+  .clean-global-board .clean-board-row,
+  .clean-global-board .clean-board-row.rank-1,
+  .clean-global-board .clean-board-row.rank-2,
+  .clean-global-board .clean-board-row.rank-3{
+    grid-template-columns:18px 21px minmax(0,1fr) auto!important;
+    column-gap:7px!important;
+    padding:3px 5px!important;
+    min-height:27px!important;
+  }
+  .clean-global-board .clean-board-pos{width:18px!important;min-width:18px!important}
+  .clean-global-board .clean-board-face{width:20px!important;height:20px!important;min-width:20px!important}
+}

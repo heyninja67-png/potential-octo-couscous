@@ -1828,7 +1828,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     const key=theme+'|'+color+'|'+variant;let sprite=pelletCache.get(key);if(sprite)return sprite;
     sprite=document.createElement('canvas');sprite.width=48;sprite.height=48;const g=sprite.getContext('2d');
     const center=24;
-    const glow=g.createRadialGradient(24,23,4,24,24,24);glow.addColorStop(0,color+'55');glow.addColorStop(1,color+'00');g.fillStyle=glow;g.beginPath();g.arc(24,24,23,0,6.283);g.fill();
+    const glow=g.createRadialGradient(24,23,4,24,24,24);glow.addColorStop(0,color+'38');glow.addColorStop(1,color+'00');g.fillStyle=glow;g.beginPath();g.arc(24,24,23,0,6.283);g.fill();
+    if(theme==='classic'){const core=g.createRadialGradient(18,16,1,24,25,20);core.addColorStop(0,shade(color,72));core.addColorStop(.48,color);core.addColorStop(1,shade(color,-42));g.fillStyle=core;g.beginPath();g.arc(24,24,16.5,0,6.283);g.fill();g.strokeStyle='rgba(255,255,255,.96)';g.lineWidth=1.7;g.stroke();g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.ellipse(18,16,5.4,2.8,-.45,0,6.283);g.fill()}
     const metal=(a,b,c)=>{const grad=g.createLinearGradient(10,7,36,41);grad.addColorStop(0,a);grad.addColorStop(.52,b);grad.addColorStop(1,c);return grad};
     if(theme==='tacos'){
       g.save();g.translate(center,center+1);g.rotate(-.08);g.shadowColor='rgba(75,35,8,.32)';g.shadowBlur=3;g.shadowOffsetY=2;
@@ -1904,11 +1905,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(x<-12||x>W+12||y<-12||y>H+12)continue;
       const palette=theme==='space'?'#83d8ff':theme==='crab'?'#63d8c9':theme==='tacos'?'#f5bd55':theme==='childhood'?'#f49bc9':theme==='treasure'?'#f3c65a':theme==='rainbow'?['#fb86bd','#a99aff','#67d6e7','#76dfaa'][Math.abs(Math.floor(f.x+f.y))%4]:f.color;
       const size=Math.max(9.2,f.r*state.zoom*3.15),sprite=pelletSprite(palette,theme,f.variant||0);
-      const foodColor=theme==='classic'?f.color:palette;
-      const core=ctx.createRadialGradient(x-size*.18,y-size*.22,1,x,y,size*.52);
-      core.addColorStop(0,'rgba(255,255,255,.98)');core.addColorStop(.24,foodColor);core.addColorStop(.78,foodColor);core.addColorStop(1,shade(foodColor,-34));
-      ctx.save();ctx.globalAlpha=1;ctx.fillStyle=core;ctx.beginPath();ctx.arc(x,y,size*.36,0,6.283);ctx.fill();
-      ctx.strokeStyle='rgba(255,255,255,.96)';ctx.lineWidth=1.05;ctx.stroke();ctx.drawImage(sprite,x-size/2,y-size/2,size,size);ctx.restore();
+      ctx.drawImage(sprite,x-size/2,y-size/2,size,size);
     }
   }
   const ballSpriteCache=new Map();

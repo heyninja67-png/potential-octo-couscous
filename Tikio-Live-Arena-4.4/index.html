@@ -1497,9 +1497,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function makeFoodPellet(bounds=foodWorldBounds()){
     const index=foodSpawnIndex++,u=(halton(index,2)+foodOffsetX)%1,v=(halton(index,3)+foodOffsetY)%1;
     const spanX=Math.max(1,bounds.maxX-bounds.minX),spanY=Math.max(1,bounds.maxY-bounds.minY);
-    const cols=Math.max(1,Math.ceil(Math.sqrt(FOOD_TARGET*spanX/spanY))),rows=Math.ceil(FOOD_TARGET/cols),slot=(index-1)%FOOD_TARGET;
-    const col=slot%cols,row=Math.floor(slot/cols),gx=(col+.08+.84*u)/cols,gy=(row+.08+.84*v)/rows;
-    return {x:bounds.minX+gx*spanX,y:bounds.minY+gy*spanY,r:rand(5.2,7.1),color:COLORS[(Math.random()*COLORS.length)|0],variant:Math.floor(rand(0,4))};
+    return {x:bounds.minX+u*spanX,y:bounds.minY+v*spanY,r:rand(5.2,7.1),color:COLORS[(Math.random()*COLORS.length)|0],variant:Math.floor(rand(0,4))};
   }
   function makePowerUp(bounds=cameraFoodBounds(1.4)){
     const index=powerupSpawnIndex++,u=(halton(index,2)+powerupOffsetX)%1,v=(halton(index,3)+powerupOffsetY)%1;

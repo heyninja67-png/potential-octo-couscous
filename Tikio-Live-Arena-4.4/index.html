@@ -926,8 +926,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   function apiUrl(path){return BACKEND_URL+(path.startsWith('/')?path:'/'+path)}
   function ownerHeaders(extra={}){const headers={...extra,'x-tikio-client-id':localDeviceId};if(liveOwnerToken)headers['x-live-owner-token']=liveOwnerToken;return headers}
   let deviceSessionReady=false,deviceSessionPromise=null;
-  async function ensureDeviceSession(){
-    if(deviceSessionReady&&liveOwnerToken)return liveOwnerToken;
+  async function ensureDeviceSession(force=false){
+    if(deviceSessionReady&&liveOwnerToken&&!force)return liveOwnerToken;
     if(deviceSessionPromise)return deviceSessionPromise;
     deviceSessionPromise=(async()=>{
       const response=await fetch(apiUrl('/api/session'),{method:'POST',headers:ownerHeaders(),cache:'no-store'});
@@ -2182,7 +2182,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         try{this.socket=new WebSocket(backendWebSocketUrl())}catch(error){finish(error);return}
         const socket=this.socket;
         timer=setTimeout(()=>{finish(new Error('O canal de eventos não respondeu. Verifique se o servidor está funcionando.'));try{socket.close()}catch{}},6500);
-        socket.onopen=()=>{this.connected=true;wsRetry=0;finish();};
+        socket.onopen=()=>{ensureDeviceSession(true).then(()=>{this.connected=true;wsRetry=0;finish()}).catch(error=>{this.connected=false;finish(error);try{socket.close()}catch{}})};
         socket.onmessage=e=>{try{
           const msg=JSON.parse(e.data);
           if(msg.type==='event')enqueueLiveEvent(msg.event);

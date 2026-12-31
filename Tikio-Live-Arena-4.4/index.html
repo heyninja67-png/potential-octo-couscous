@@ -806,14 +806,20 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
   .world-event-pulse{width:8px;height:8px}
 }
 </style>
-<link rel="stylesheet" href="retro.css?v=4.9.1">
+<link rel="stylesheet" href="retro.css?v=4.9.2">
 </head>
 <body>
 <canvas id="game" aria-label="Arena Tik.io"></canvas>
 <div class="arena-vignette" aria-hidden="true"></div>
 <div class="event-atmosphere" id="eventAtmosphere" aria-hidden="true"></div>
 <header class="topbar">
-  <div class="brand"><div class="brand-mark" aria-label="TikTok"><img class="tiktok-logo" src="assets/tiktok-logo.png?v=4.9.1" alt="TikTok"></div><div class="brand-name">Tik.io</div></div>
+  <div class="brand"><div class="brand-mark" aria-label="TikTok">
+    <svg class="tiktok-logo" viewBox="0 0 64 64" role="img" aria-label="TikTok" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#25F4EE" d="M38 5h10c.8 8.3 5.2 13.3 13 15v10c-5.2-.1-9.7-1.8-13-4.5V45c0 10.1-7.5 17-17.4 17C20.7 62 13 54.7 13 45.2c0-10 8.2-17.4 18.3-16.6v10.2c-4.8-.8-8.2 1.8-8.2 6.3 0 4 3 6.8 6.8 6.8 4.1 0 8.1-2.8 8.1-8.5V5z" transform="translate(-3 0)"/>
+      <path fill="#FE2C55" d="M38 5h10c.8 8.3 5.2 13.3 13 15v10c-5.2-.1-9.7-1.8-13-4.5V45c0 10.1-7.5 17-17.4 17C20.7 62 13 54.7 13 45.2c0-10 8.2-17.4 18.3-16.6v10.2c-4.8-.8-8.2 1.8-8.2 6.3 0 4 3 6.8 6.8 6.8 4.1 0 8.1-2.8 8.1-8.5V5z" transform="translate(3 0)"/>
+      <path fill="#FFFFFF" d="M38 5h10c.8 8.3 5.2 13.3 13 15v10c-5.2-.1-9.7-1.8-13-4.5V45c0 10.1-7.5 17-17.4 17C20.7 62 13 54.7 13 45.2c0-10 8.2-17.4 18.3-16.6v10.2c-4.8-.8-8.2 1.8-8.2 6.3 0 4 3 6.8 6.8 6.8 4.1 0 8.1-2.8 8.1-8.5V5z"/>
+    </svg>
+  </div><div class="brand-name">Tik.io</div></div>
   <div class="live-pill"><i class="pulse"></i><span id="liveBadgeText">AGUARDANDO LIVE</span></div>
   <div class="stats"><div class="stat"><small>Jogadores</small><strong id="cellCount">0</strong></div><div class="stat"><small>Líder</small><strong id="leaderName">—</strong></div><div class="stat stat-accent"><small>Eliminações</small><strong id="killCount">0</strong></div><div class="stat stat-food"><small>Comida ativa</small><strong id="foodCount">0</strong></div><div class="stat stat-powerups"><small>⚡ Power-ups</small><strong id="powerupCount">0</strong></div></div>
   <div class="actions">

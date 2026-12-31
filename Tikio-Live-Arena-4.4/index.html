@@ -813,7 +813,7 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
 <div class="arena-vignette" aria-hidden="true"></div>
 <div class="event-atmosphere" id="eventAtmosphere" aria-hidden="true"></div>
 <header class="topbar">
-  <div class="brand"><div class="brand-mark" aria-label="TikTok"><img class="tiktok-logo" src="assets/tiktok-logo.png" alt="TikTok"></div><div class="brand-name">Tik.io</div></div>
+  <div class="brand"><div class="brand-mark" aria-label="TikTok"><img class="tiktok-logo" src="assets/tiktok-logo.webp" alt="TikTok"></div><div class="brand-name">Tik.io</div></div>
   <div class="live-pill"><i class="pulse"></i><span id="liveBadgeText">AGUARDANDO LIVE</span></div>
   <div class="stats"><div class="stat"><small>Jogadores</small><strong id="cellCount">0</strong></div><div class="stat"><small>Líder</small><strong id="leaderName">—</strong></div><div class="stat stat-accent"><small>Eliminações</small><strong id="killCount">0</strong></div><div class="stat stat-food"><small>Comida ativa</small><strong id="foodCount">0</strong></div><div class="stat stat-powerups"><small>⚡ Power-ups</small><strong id="powerupCount">0</strong></div></div>
   <div class="actions">
@@ -930,8 +930,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   let mobile=innerWidth<=760||Math.min(innerWidth,innerHeight)<=560;
   const BUCKET=180,MAX_CELL_RADIUS=270;
   const lowEndDevice=(navigator.hardwareConcurrency||4)<=4;
-  // Food density scales with device class, but spawn coordinates are unrestricted across the full world.
-  // The world has no playable edge. Pickups stream around the active camera/player area.
   let FOOD_TARGET=mobile?(lowEndDevice?760:1050):(lowEndDevice?1450:1900),MAX_CELLS=mobile?115:190;
   const POWERUP_TARGET=mobile?10:18;
   const POWERUP_TYPES=[
@@ -977,6 +975,26 @@ document.addEventListener('DOMContentLoaded',()=>{
     {id:'rainbow',start:52*60*1000,end:57*60*1000,icon:'COLOR',title:'RAINBOW RUSH',hint:'Trilhas coloridas + crescimento',toast:'RAINBOW RUSH! Efeitos coloridos e crescimento extra'},
     {id:'aura',start:57*60*1000,end:60*60*1000,icon:'AURA',title:'AURA',hint:'Vídeo e trilha AURA em loop',toast:'AURA chegou à arena!'}
   ];
+  const WORLD_ART={
+    beach:'https://images.unsplash.com/photo-1752508665260-2de33d429e5c?auto=format&fit=crop&w=420&q=68',
+    crab:'https://images.unsplash.com/photo-1752508665260-2de33d429e5c?auto=format&fit=crop&w=420&q=68',
+    tacos:'https://images.unsplash.com/photo-1574782093051-5c9b8bd72d0f?auto=format&fit=crop&w=420&q=68',
+    treasure:'assets/event-treasure.svg?v=4.9',
+    childhood:'https://images.unsplash.com/photo-1542625202-258b9106f29e?auto=format&fit=crop&w=420&q=68',
+    space:'assets/event-galaxy.webp?v=4.9',
+    rainbow:'https://images.unsplash.com/photo-1634898027454-45173c6024d5?auto=format&fit=crop&w=420&q=68',
+    aura:'assets/event-night.webp?v=4.9',
+    night:'assets/event-night.webp?v=4.9'
+  };
+  function setWorldArt(id){
+    const icon=$('worldEventIcon'),src=WORLD_ART[id]||WORLD_ART.beach;
+    if(icon.dataset.art===src&&icon.querySelector('img'))return;
+    icon.dataset.art=src;
+    const image=document.createElement('img');
+    image.src=src;image.alt='';image.decoding='async';image.referrerPolicy='no-referrer';
+    image.addEventListener('error',()=>{image.remove();icon.dataset.art=''});
+    icon.replaceChildren(image);icon.classList.add('has-image');
+  }
   const spaceStars=Array.from({length:220},()=>({x:rand(0,2400),y:rand(0,1800),r:rand(.7,2.0),phase:rand(0,Math.PI*2),tone:Math.random()<.18?'#b8dcff':'#ffffff'}));
   const eventBackgrounds={crab:new Image(),space:new Image(),rainbow:new Image(),night:new Image(),treasure:new Image()};
   eventBackgrounds.crab.src='assets/event-beach.webp?v=4.8';eventBackgrounds.space.src='assets/event-galaxy.webp?v=4.8';eventBackgrounds.rainbow.src='assets/event-rainbow.webp?v=4.8';eventBackgrounds.night.src='assets/event-night.webp?v=4.8';eventBackgrounds.treasure.src='assets/event-treasure.svg?v=4.8';
@@ -1015,7 +1033,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   function startMatchClock(reset=false){
     if(reset||!state.matchStartedAt){
       state.matchStartedAt=Date.now();state.lastWorldUi=0;
-      // The director clock starts with the actual match, never while the page is idle.
       if(state.directorEnabled){state.camera='overview';state.directorNextSwitch=performance.now()+30000}
     }
     updateWorldEvents(Date.now(),true);
@@ -1024,7 +1041,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function updateWorldEvents(now=Date.now(),force=false){
     if(!state.matchStartedAt){
       state.worldTheme='light';state.worldEvent='none';
-      if(force||now-state.lastWorldUi>1000){$('worldEventIcon').textContent='START';$('worldEventTitle').textContent='MUNDO INICIAL';$('worldEventTimer').textContent='Evento da Praia em 05:00';$('worldEventBadge').classList.remove('space','crab','treasure','rainbow','night','tacos','childhood','aura');document.body.classList.remove('world-dark','world-night','world-space','world-crab','world-treasure','world-rainbow','world-tacos','world-childhood','world-aura');syncEventVideo('none');syncEventMusic('none',true);state.lastWorldUi=now}
+      if(force||now-state.lastWorldUi>1000){setWorldArt('beach');$('worldEventTitle').textContent='MUNDO INICIAL';$('worldEventTimer').textContent='Evento da Praia em 05:00';$('worldEventBadge').classList.remove('space','crab','treasure','rainbow','night','tacos','childhood','aura');document.body.classList.remove('world-dark','world-night','world-space','world-crab','world-treasure','world-rainbow','world-tacos','world-childhood','world-aura');syncEventVideo('none');syncEventMusic('none',true);state.lastWorldUi=now}
       return;
     }
     const elapsed=Math.max(0,now-state.matchStartedAt),hourPhase=elapsed%HOUR,themeIndex=Math.floor(elapsed/THEME_INTERVAL);
@@ -1071,10 +1088,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
     if(force||now-state.lastWorldUi>=950){
       const icon=$('worldEventIcon'),title=$('worldEventTitle'),timer=$('worldEventTimer'),badge=$('worldEventBadge');
-      if(active){icon.textContent=active.icon;title.textContent=active.title;timer.textContent='Termina em '+formatClock(active.end-hourPhase)+' · '+active.hint;}
+      if(active){setWorldArt(active.id);title.textContent=active.title;timer.textContent='Termina em '+formatClock(active.end-hourPhase)+' · '+active.hint;}
       else{
         const upcoming=WORLD_EVENTS.find(e=>e.start>hourPhase)||WORLD_EVENTS[0],remaining=upcoming.start>hourPhase?upcoming.start-hourPhase:HOUR-hourPhase+upcoming.start;
-        icon.textContent=nextTheme==='dark'?'NIGHT':'START';title.textContent=nextTheme==='dark'?'NOITE':'MUNDO INICIAL';timer.textContent='Troca em '+formatClock(THEME_INTERVAL-(elapsed%THEME_INTERVAL))+' · '+upcoming.title+' em '+formatClock(remaining);
+        setWorldArt(nextTheme==='dark'?'night':'beach');title.textContent=nextTheme==='dark'?'NOITE':'MUNDO INICIAL';timer.textContent='Troca em '+formatClock(THEME_INTERVAL-(elapsed%THEME_INTERVAL))+' · '+upcoming.title+' em '+formatClock(remaining);
       }
       state.lastWorldUi=now;
     }
@@ -1124,8 +1141,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     clearTimeout(giftAlertTimer);giftAlertTimer=setTimeout(()=>{card.classList.remove('show');if(pendingGiftAlerts.length){const next=pendingGiftAlerts.shift();setTimeout(()=>showGiftAlert(next),180)}},3600);
   }
 
-  // Tik.io 3.1: somente as duas faixas extraídas dos vídeos enviados pelo usuário.
-  // Cada áudio fica em loop contínuo; não há trilhas sintetizadas ou trocas automáticas por evento.
   let audioContext=null,musicEnabled=false,musicVolume=.35,fxVolume=.70;
   const AUDIO_TRACKS={
     tiktokClip1:{name:'Áudio TikTok 1 · 30 s',audio:'assets/tiktok-audio-1.m4a'},
@@ -1152,7 +1167,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     const eventAudio=EVENT_AUDIO[eventId]||'';
     const eventAudioChanged=eventAudio!==activeEventAudio;
     activeEventAudio=eventAudio;
-    // A faixa do evento ativo tem prioridade sobre a trilha padrão de 30/60 segundos.
     const wantsLong=eventId==='space'||(state.worldTheme==='dark'&&eventId!=='rainbow'&&eventId!=='crab'&&eventId!=='tacos'&&eventId!=='childhood');
     const trackId=wantsLong?'tiktokClip2':'tiktokClip1';
     const trackChanged=trackId!==currentTrack;
@@ -1164,7 +1178,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!force&&!eventAudioChanged&&!trackChanged)return;
     const requestId=++eventMusicRequest;
     const url=eventAudio||currentTrackData().audio;
-    // Invalidate older pending play() completions so a slow previous track cannot win a later transition.
     startStoryAudio(url).then(()=>{
       if(requestId!==eventMusicRequest)return;
       if(status)status.textContent=label+' · tocando em loop.';
@@ -1197,8 +1210,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     const btn=$('soundToggle'),panelBtn=$('musicPanelToggle'),status=$('musicStatus');
     if(musicEnabled){musicEnabled=false;stopAllMusic();btn.textContent='MÚSICA: OFF';btn.classList.remove('active');btn.setAttribute('aria-pressed','false');panelBtn.textContent='TOCAR TRILHA';if(status)status.textContent='Trilha pausada.';return}
     musicEnabled=true;
-    // Start HTMLMediaElement playback synchronously in the click stack before awaiting
-    // AudioContext.resume(); this avoids Android Chrome losing transient user activation.
     const playPromise=startCurrentMusic();
     btn.textContent='MÚSICA: ON';btn.classList.add('active');btn.setAttribute('aria-pressed','true');panelBtn.textContent='PAUSAR TRILHA';
     try{
@@ -1215,7 +1226,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   function soundEffect(kind){if(!musicEnabled||!audioContext||fxVolume<=0)return;const v=fxVolume;if(kind==='kill'){playTone(392,.15,'triangle',.045*v);playTone(261.63,.26,'sine',.035*v,.08);playTone(196,.32,'sine',.025*v,.16)}else if(kind==='gift'){playTone(880,.22,'sine',.06*v);playTone(1174.66,.25,'triangle',.05*v,.07);playTone(1567.98,.36,'sine',.04*v,.14)}else if(kind==='join'){playTone(659.25,.12,'triangle',.035*v);playTone(880,.16,'sine',.03*v,.08)}else if(kind==='camera'){playTone(523.25,.09,'sine',.025*v);playTone(784,.13,'triangle',.028*v,.08)}else if(kind==='comment'){playTone(740,.07,'sine',.018*v)}else{playTone(740,.07,'sine',.018*v)}}
 
-  // Fish Audio server-side TTS. The API key never reaches the browser.
   const FISH_DEFAULT_VOICE_ID='f3282a1dd177420b852d24169e398d31';
   let fishVoiceId=FISH_DEFAULT_VOICE_ID,fishAudioConfigured=false,narratorEnabled=false,voiceBusy=false,lastNarrationAt=0,lastPowerNarrationAt=0;
   const narrationQueue=[];let narrationPumpRunning=false;let joinNames=[],joinNarrationTimer=null;
@@ -1313,26 +1323,21 @@ document.addEventListener('DOMContentLoaded',()=>{
     particleBurst(x,y,'#fff1c7',mobile?6:10);
   }
   function findSafeSpawn(baseX,baseY,radius=42){
-    // Keep live participants in one readable arena instead of spawning them
-    // thousands of world units away. Maximin placement prevents overlaps while
-    // preserving a compact group for both overview and leader-follow shots.
     const count=state.cells.length;
-    if(!count){const a=rand(0,Math.PI*2),d=rand(180,520);return {x:baseX+Math.cos(a)*d,y:baseY+Math.sin(a)*d}}
+    if(!count){const a=rand(0,Math.PI*2),d=rand(220,640);return {x:baseX+Math.cos(a)*d,y:baseY+Math.sin(a)*d}}
     let centerX=0,centerY=0;
     for(const c of state.cells){centerX+=c.x;centerY+=c.y}
     centerX/=count;centerY/=count;
-    const minGap=radius+58+210;
-    const minGapSq=minGap*minGap;
-    const maxSpread=clamp(620+Math.sqrt(count)*118,900,1850);
-    const attempts=Math.min(150,90+Math.floor(count*.55));
+    const minGap=radius+88+276,minGapSq=minGap*minGap;
+    const maxSpread=clamp(1250+Math.sqrt(count)*310,1700,5600);
+    const attempts=Math.min(620,220+Math.floor(count*2.1));
     let best=null,bestScore=-Infinity;
     for(let attempt=0;attempt<attempts;attempt++){
-      const angle=rand(0,Math.PI*2),distance=rand(280,maxSpread);
+      const angle=rand(0,Math.PI*2),distance=rand(420,maxSpread);
       const x=centerX+Math.cos(angle)*distance,y=centerY+Math.sin(angle)*distance;
       let nearestSq=Infinity;
       for(const other of state.cells){const dx=x-other.x,dy=y-other.y,d2=dx*dx+dy*dy;if(d2<nearestSq)nearestSq=d2}
-      // Prefer open space, but add a small penalty for drifting far from the arena center.
-      const score=nearestSq-distance*distance*.025+rand(0,24000);
+      const score=nearestSq-distance*distance*.012+rand(0,30000);
       if(score>bestScore){bestScore=score;best={x,y}}
       if(nearestSq>minGapSq)return {x,y};
     }
@@ -1347,13 +1352,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     const spawn=findSafeSpawn(anchor.x,anchor.y,radius);
     c={id,username:username||'Espectador',handle:normalizeHandle(handle||username||id),avatar,color,skin,light:shade(color,52),dark:shade(color,-48),isBot,isDemo,x:spawn.x,y:spawn.y,vx:0,vy:0,dx:rand(-1,1),dy:rand(-1,1),radius,mass:Math.round(radius*radius/4),score:0,kills:0,powerups:0,shieldUntil:0,magnetUntil:0,spawnUntil:performance.now()+650,powerUntil:0,boostUntil:0,lastSeen:performance.now(),turnAt:performance.now()+rand(1800,4200),lastMovedAt:performance.now(),lastX:spawn.x,lastY:spawn.y,stoppedUntil:0,flash:0,joinAt:performance.now()};
     const len=Math.hypot(c.dx,c.dy)||1;c.dx/=len;c.dy/=len;state.cells.push(c);
-    // Keep food globally distributed. A joining spectator must not create a dense local clump.
     ensureFood(lastFoodView?.bounds||cameraFoodBounds(1.24));if(state.camera==='overview')refreshPowerups();
     addFeed(isBot?'🤖':'🟢',username+' entrou na arena',isBot?'Bot de demonstração':'Espectador participante');if(state.started&&!isBot)queueJoinNarration(username);return c;
   }
   function halton(index,base){let result=0,fraction=1/base,n=index;while(n>0){result+=fraction*(n%base);n=Math.floor(n/base);fraction/=base}return result}
   function activeWorldBounds(padding=900){
-    // Stream an open world around the camera viewport and every active player.
     const z=Math.max(.000001,state.zoom||.55);
     const viewW=Math.max(1500,(W/z)*.76),viewH=Math.max(1100,(H/z)*.76);
     let minX=state.cameraX-viewW,maxX=state.cameraX+viewW,minY=state.cameraY-viewH,maxY=state.cameraY+viewH;
@@ -1363,15 +1366,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   function pointInBounds(point,b,pad=0){return point.x>=b.minX-pad&&point.x<=b.maxX+pad&&point.y>=b.minY-pad&&point.y<=b.maxY+pad}
   function cameraFoodBounds(expand=1.24){
-    // Food is generated from the rectangle the camera actually displays, not from a
-    // world-wide bounding box that can become biased when players are far apart.
     const z=Math.max(.000001,state.zoom||state.targetZoom||.45);
     const halfW=Math.max(900,W/(2*z))*expand,halfH=Math.max(900,H/(2*z))*expand;
     return {minX:state.cameraX-halfW,maxX:state.cameraX+halfW,minY:state.cameraY-halfH,maxY:state.cameraY+halfH};
   }
   function makeFoodPellet(bounds=cameraFoodBounds()){
-    // Two-dimensional stratified placement: every new batch fills the complete
-    // camera area instead of forming a strip or a cluster around a player.
     const index=foodSpawnIndex++,u=(halton(index,2)+foodOffsetX)%1,v=(halton(index,3)+foodOffsetY)%1;
     const spanX=Math.max(1,bounds.maxX-bounds.minX),spanY=Math.max(1,bounds.maxY-bounds.minY);
     const cols=Math.max(1,Math.ceil(Math.sqrt(FOOD_TARGET*spanX/spanY))),rows=Math.ceil(FOOD_TARGET/cols),slot=(index-1)%FOOD_TARGET;
@@ -1389,9 +1388,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   function ensurePowerups(){const bounds=cameraFoodBounds(1.55),target=powerupTarget();if(state.powerups.length>target)state.powerups.length=target;while(state.powerups.length<target)state.powerups.push(makePowerUp(bounds))}
   function refreshPowerups(){const bounds=cameraFoodBounds(1.55);state.powerups=Array.from({length:powerupTarget()},()=>makePowerUp(bounds))}
   function maintainWorldPickups(now){
-    // Re-seed only when the camera has moved/zoomed enough to reveal a new field.
-    // This guarantees that portrait and landscape viewports are both filled from
-    // edge to edge, while keeping pellets stable between camera changes.
     if(now-lastFoodRefresh>700){
       const bounds=cameraFoodBounds(1.24),cx=(bounds.minX+bounds.maxX)/2,cy=(bounds.minY+bounds.maxY)/2,sx=bounds.maxX-bounds.minX,sy=bounds.maxY-bounds.minY;
       const moved=!lastFoodView||Math.abs(cx-lastFoodView.x)>Math.max(180,sx*.22)||Math.abs(cy-lastFoodView.y)>Math.max(180,sy*.22)||Math.abs(Math.log(sx/lastFoodView.sx))>.20||Math.abs(Math.log(sy/lastFoodView.sy))>.20;
@@ -1401,8 +1397,6 @@ document.addEventListener('DOMContentLoaded',()=>{
         lastFoodView={x:cx,y:cy,sx,sy,bounds};
         if(state.camera==='overview')refreshPowerups();
       }else{
-        // Remove stale pellets only outside a generous retention rectangle; newly
-        // uncovered space is topped up from the same current camera field.
         const keep=cameraFoodBounds(2.15);
         if(state.foods.length>FOOD_TARGET)state.foods.length=FOOD_TARGET;
         state.foods=state.foods.filter(f=>pointInBounds(f,keep));
@@ -1504,12 +1498,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   function bucketGet(map,x,y){return map.get(x+','+y)||EMPTY}
   const EMPTY=[];
   function canEatCell(eater,victim,now,distance=Math.hypot(eater.x-victim.x,eater.y-victim.y)){
-    // Agar.io-inspired: 10% size advantage and a clear overlap, not just edge contact.
     const sizeAdvantage=eater.radius>=victim.radius*1.10;
     const engulfDistance=Math.max(4,eater.radius-victim.radius*.25);
     return sizeAdvantage&&distance<=engulfDistance&&now>=(victim.spawnUntil||0)&&now>=(victim.shieldUntil||0);
   }
-  // Jelly deformation affects only the rendered contour. Gameplay hitboxes remain circular.
   function markJellyContact(cell,angle,strength,now){
     const value=clamp(strength,0,.96);
     const current=cell.jellyStrength||0;
@@ -1550,7 +1542,6 @@ document.addEventListener('DOMContentLoaded',()=>{
         const speed=(c.isBot?72:88)/Math.pow(Math.max(1,c.radius/24),.18)*personalBoost*eventBoost;
         c.vx=lerp(c.vx,c.dx*speed,Math.min(1,8*dt));c.vy=lerp(c.vy,c.dy*speed,Math.min(1,8*dt));
       }
-      // No arena walls: the world streams infinitely in every direction.
       c.x+=c.vx*dt;c.y+=c.vy*dt;
       const moved=Math.hypot(c.x-(c.lastX??c.x),c.y-(c.lastY??c.y));
       if(moved>.18){c.lastMovedAt=now;c.lastX=c.x;c.lastY=c.y;}
@@ -1558,7 +1549,6 @@ document.addEventListener('DOMContentLoaded',()=>{
       c.jellyStrength=(c.jellyStrength||0)*Math.exp(-dt*4.4);
     }
 
-    // Food grid: only inspect nearby buckets instead of testing every pellet against every cell.
     const magnetBuckets=buildBuckets(state.foods,BUCKET);for(const c of state.cells){if(now<(c.magnetUntil||0)){const gx=Math.floor(c.x/BUCKET),gy=Math.floor(c.y/BUCKET);for(let ox=-3;ox<=3;ox++)for(let oy=-3;oy<=3;oy++)for(const fi of bucketGet(magnetBuckets,gx+ox,gy+oy)){const f=state.foods[fi],dx=c.x-f.x,dy=c.y-f.y,d2=dx*dx+dy*dy;if(d2>1&&d2<440*440){const d=Math.sqrt(d2);f.x+=dx/d*dt*115;f.y+=dy/d*dt*115}}}}
     const foodBuckets=buildBuckets(state.foods,BUCKET),eaten=new Uint8Array(state.foods.length);let eatenCount=0;
     for(const c of state.cells){const gx=Math.floor(c.x/BUCKET),gy=Math.floor(c.y/BUCKET),reach=Math.max(1,Math.ceil((c.radius+8)/BUCKET));
@@ -1580,7 +1570,6 @@ document.addEventListener('DOMContentLoaded',()=>{
       state.foods=next;ensureFood(bounds);
     }
 
-    // Power-ups are collectible in both leader-follow and overview shots.
     if(state.powerups.length){
       const powerBuckets=buildBuckets(state.powerups,BUCKET),powerTaken=new Uint8Array(state.powerups.length),collected=[];
       for(const c of state.cells){const gx=Math.floor(c.x/BUCKET),gy=Math.floor(c.y/BUCKET),reach=Math.max(1,Math.ceil((c.radius+24)/BUCKET));
@@ -1599,8 +1588,6 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(collected.length){state.powerups=state.powerups.filter((_,i)=>!powerTaken[i]);ensurePowerups();const latest=collected[collected.length-1];if(Date.now()-lastPowerNarrationAt>8500){lastPowerNarrationAt=Date.now();speakAnnouncement(`${latest.cell.username} coletou o poder ${latest.power.name}!`,false,1)}}
     }
 
-    // Agar.io-inspired contact: a cell must be clearly larger (10%) to absorb another.
-    // A short spawn grace protects only the newly spawned victim, not both players.
     const cellBuckets=buildBuckets(state.cells,320),removed=new Uint8Array(state.cells.length);let removedCount=0;
     for(let i=0;i<state.cells.length;i++){
       const a=state.cells[i];if(removed[i])continue;
@@ -1609,7 +1596,6 @@ document.addEventListener('DOMContentLoaded',()=>{
         if(j<=i||removed[j]||removed[i])continue;
         const b=state.cells[j],dx=b.x-a.x,dy=b.y-a.y,sum=a.radius+b.radius,d2=dx*dx+dy*dy;
         const centerDistance=Math.sqrt(d2);
-        // Edge pressure is visual only: radius, hitbox, and death conditions are unchanged.
         if(centerDistance<sum+22){
           const pressure=clamp((sum+22-centerDistance)/Math.max(18,Math.min(a.radius,b.radius)*.34),0,.96);
           const angle=Math.atan2(dy,dx);
@@ -1621,8 +1607,6 @@ document.addEventListener('DOMContentLoaded',()=>{
         if(!canEatCell(eater,victim,now,centerDistance)){
           const hasSizeAdvantage=eater.radius>=victim.radius*1.10;
           const victimProtected=now<(victim.spawnUntil||0)||now<(victim.shieldUntil||0);
-          // Once a larger cell touches a vulnerable smaller one, allow overlap to deepen
-          // until the engulf threshold is reached. Repelling them here made eating impossible.
           if(hasSizeAdvantage&&!victimProtected)continue;
           const dist=centerDistance||.001;
           let nx=dx/dist,ny=dy/dist;
@@ -1650,7 +1634,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   function leader(){let best=null;for(const c of state.cells)if(!best||c.score>best.score)best=c;return best}
   function killLeader(){const mainLeader=leader();let best=null;for(const c of state.cells){if(c===mainLeader)continue;const kills=Number(c.kills)||0;if(kills<=0)continue;if(!best||kills>(Number(best.kills)||0))best=c}return best}
   function updateDirector(now){
-    // Director never runs before a match starts and never pauses the simulation.
     if(state.directorEnabled){
       if(!state.started||!state.cells.length){
         state.camera='overview';state.directorNextSwitch=0;
@@ -1681,8 +1664,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     return {minX:minX-px,minY:minY-py,maxX:maxX+px,maxY:maxY+py};
   }
   function updateCamera(dt){
-    // Camera is purely presentational: player physics always runs on world coordinates.
-    // Follow shots are centred on the actual leader, never on a group centroid.
     const safeTop=mobile?(state.uiHidden?156:142):108;
     const safeBottom=mobile?118:96;
     const availableW=Math.max(180,W-(mobile?28:60));
@@ -1710,7 +1691,6 @@ document.addEventListener('DOMContentLoaded',()=>{
         const padX=Math.max(130,halfX*.25),padY=Math.max(160,halfY*.25);
         state.targetZoom=clamp(Math.min(availableW/(2*(halfX+padX)),availableH/(2*(halfY+padY))),.22,.88);
         state.targetX=lead.x;
-        // Shift for the safe HUD region while keeping the leader visually central.
         const visibleCenterOffset=(safeTop+(H-safeBottom))/2-H/2;
         state.targetY=lead.y-visibleCenterOffset/state.targetZoom;
       }
@@ -1726,7 +1706,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(!state._cameraInitialized||!valid){
       state.cameraX=state.targetX;state.cameraY=state.targetY;state.zoom=state.targetZoom;state._cameraInitialized=true;return;
     }
-    // Follow reacts faster than overview so a new leader never stays outside the shot.
     const panRate=state.camera==='follow'?15.5:7.2;
     const zoomRate=state.camera==='follow'?9.0:4.8;
     const safeDt=clamp(Number.isFinite(dt)?dt:.016,.001,.05);
@@ -1779,7 +1758,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     ctx.fillStyle=space?'rgba(151,190,255,.20)':(tacos||childhood)?'rgba(255,255,255,.16)':dark?'rgba(173,193,218,.14)':'rgba(106,139,155,.12)';
     for(let x=mx;x<W;x+=major)for(let y=my;y<H;y+=major){ctx.beginPath();ctx.arc(x,y,1.35,0,6.283);ctx.fill()}
     if(space){
-      // A few soft nebula clouds and a parallax star field create a space-event atmosphere.
       const clouds=[[-.32*W,-.25*H,Math.max(W,H)*.62,'rgba(80,94,230,.20)'],[.42*W,.28*H,Math.max(W,H)*.72,'rgba(166,73,220,.15)'],[.05*W,-.38*H,Math.max(W,H)*.48,'rgba(48,163,218,.13)']];
       for(const [sx,sy,r,color] of clouds){const x=W/2+sx,y=H/2+sy,g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill()}
       for(const star of spaceStars){const x=((star.x-state.cameraX*.13)%W+W)%W,y=((star.y-state.cameraY*.13)%H+H)%H;ctx.globalAlpha=.38+.48*(.5+.5*Math.sin(now*.0012+star.phase));ctx.fillStyle=star.tone;ctx.beginPath();ctx.arc(x,y,Math.max(.6,star.r),0,6.283);ctx.fill()}
@@ -1793,7 +1771,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     }else if(rainbow){
       ctx.save();ctx.globalAlpha=.13;const band=ctx.createLinearGradient(0,0,W,H);band.addColorStop(0,'#ed70a9');band.addColorStop(.34,'#f4be57');band.addColorStop(.65,'#49c9b1');band.addColorStop(1,'#7c88e9');ctx.strokeStyle=band;ctx.lineWidth=10;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(W*.52,H*.54,Math.max(W,H)*(.24+i*.045),-.9,1.3);ctx.stroke()}ctx.restore();ctx.globalAlpha=1;
     }
-    // No world-edge rectangle is drawn: the broadcast camera stays visually open.
   }
   const pelletCache=new Map();
   function pelletSprite(color){let sprite=pelletCache.get(color);if(sprite)return sprite;sprite=document.createElement('canvas');sprite.width=24;sprite.height=24;const g=sprite.getContext('2d');const grad=g.createRadialGradient(8,7,1,12,12,11);grad.addColorStop(0,'#ffffff');grad.addColorStop(.2,color);grad.addColorStop(.82,color);grad.addColorStop(1,shade(color,-48));g.fillStyle=grad;g.beginPath();g.arc(12,12,10.5,0,6.283);g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.2;g.stroke();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(8.2,7.5,2.1,0,6.283);g.fill();pelletCache.set(color,sprite);return sprite}
@@ -1822,7 +1799,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
   }
   function drawFood(now=0){
-    // A dense, evenly distributed food field remains readable at overview zoom.
     const space=state.worldEvent==='space',crab=state.worldEvent==='crab',treasure=state.worldEvent==='treasure',rainbow=state.worldEvent==='rainbow';
     for(const f of state.foods){
       const x=(f.x-state.cameraX)*state.zoom+W/2,y=(f.y-state.cameraY)*state.zoom+H/2;
@@ -1870,7 +1846,6 @@ document.addEventListener('DOMContentLoaded',()=>{
       g.globalAlpha=.08;g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();g.arc(80,78,57,Math.PI*1.04,Math.PI*1.86);g.stroke();
     }
     g.restore();
-    // Inner rim, upper-left gloss and lower reflection are baked once per skin/color.
     g.strokeStyle='rgba(255,255,255,.36)';g.lineWidth=2.2;g.beginPath();g.arc(80,78,68.5,0,6.283);g.stroke();
     const shine=g.createLinearGradient(28,18,115,90);shine.addColorStop(0,'rgba(255,255,255,.5)');shine.addColorStop(.5,'rgba(255,255,255,.08)');shine.addColorStop(1,'rgba(255,255,255,0)');
     g.fillStyle=shine;g.beginPath();g.ellipse(72,41,48,16,-.2,Math.PI,Math.PI*2);g.fill();
@@ -1884,39 +1859,43 @@ document.addEventListener('DOMContentLoaded',()=>{
   function cellDisplayRadius(c,isLeader=false){
     const actual=Math.max(1,c.radius*state.zoom);
     const important=state.labelIds.has(c.id);
-    // A readable minimum diameter prevents ordinary spectators becoming tiny dots
-    // when the director zooms out to include a busy room.
     if(state.camera!=='overview')return Math.max(actual,isLeader?(mobile?19:22):important?(mobile?15:17):(mobile?12:13));
     const floor=isLeader?(mobile?17:19):important?(mobile?13.5:15):(mobile?10.5:11.5);
     return Math.max(actual,floor);
   }
   function refreshLabelPriority(){
     const lead=leader(),ranked=[...state.cells].sort((a,b)=>b.score-a.score||b.mass-a.mass);
-    const maxLabels=mobile?72:120,visible=[];
-    for(const c of state.cells){
-      const p=worldToScreen(c.x,c.y);
-      if(p.x>-42&&p.x<W+42&&p.y>-48&&p.y<H+48)visible.push(c);
-    }
+    const rankMap=new Map(ranked.map((cell,index)=>[cell.id,index]));
+    const visible=state.cells.filter(cell=>{const p=worldToScreen(cell.x,cell.y);return p.x>-42&&p.x<W+42&&p.y>-48&&p.y<H+48});
     visible.sort((a,b)=>{
       if(a===lead)return -1;if(b===lead)return 1;
-      const da=Math.hypot(worldToScreen(a.x,a.y).x-W/2,worldToScreen(a.x,a.y).y-H/2);
-      const db=Math.hypot(worldToScreen(b.x,b.y).x-W/2,worldToScreen(b.x,b.y).y-H/2);
-      return da-db;
+      const ar=rankMap.get(a.id)??9999,br=rankMap.get(b.id)??9999,limit=mobile?5:8;
+      const ap=ar<limit?ar:9999,bp=br<limit?br:9999;if(ap!==bp)return ap-bp;
+      const pa=worldToScreen(a.x,a.y),pb=worldToScreen(b.x,b.y);
+      return Math.hypot(pa.x-W/2,pa.y-H/2)-Math.hypot(pb.x-W/2,pb.y-H/2);
     });
-    state.labelIds=new Set(visible.slice(0,maxLabels).map(c=>c.id));
-    for(const c of ranked.slice(0,mobile?8:12))state.labelIds.add(c.id);
-    if(lead)state.labelIds.add(lead.id);
+    const maxLabels=mobile?6:14,chosen=[],boxes=[];
+    for(const cell of visible){
+      if(chosen.length>=maxLabels)break;
+      const point=worldToScreen(cell.x,cell.y),radius=Math.max(cell.radius*state.zoom,cell===lead?(mobile?19:22):(mobile?13:15));
+      const raw=String(cell.handle||normalizeHandle(cell.username||cell.id)),label=raw.length>18?raw.slice(0,16)+'…':raw;
+      const fontSize=clamp(radius*.34,7.4,10.8);ctx.save();ctx.font='900 '+fontSize+'px system-ui';
+      const width=Math.min(Math.max(44,ctx.measureText(label).width+14),Math.max(56,W*.36));ctx.restore();
+      const height=Math.max(13,fontSize*1.72),centerX=clamp(point.x,width/2+5,W-width/2-5),centerY=clamp(point.y+radius+fontSize*1.24,height/2+5,H-height/2-5);
+      const box={x:centerX,y:centerY,w:width,h:height};
+      if(boxes.some(other=>Math.abs(box.x-other.x)<(box.w+other.w)/2+7&&Math.abs(box.y-other.y)<(box.h+other.h)/2+5))continue;
+      boxes.push(box);chosen.push(cell.id);
+    }
+    state.labelIds=new Set(chosen);
   }
   function drawCell(c,now,best,killBest){
     const isLeader=c===best,isKillLeader=c===killBest&&(Number(c.kills)||0)>0;
     const x=(c.x-state.cameraX)*state.zoom+W/2,y=(c.y-state.cameraY)*state.zoom+H/2,r=cellDisplayRadius(c,isLeader);
     if(x<-r-34||x>W+r+34||y<-r-38||y>H+r+38)return;
     ctx.save();ctx.translate(x,y);
-    // Tiny breathing motion gives cells life without adding rings or expensive effects.
     const phase=(hash(c.id)%997)*.013;
     const breathe=1+Math.sin(now*(isLeader ? .0022 : .0017)+phase)*(isLeader ? .012 : .007);
     ctx.scale(breathe,breathe);
-    // Premium leader spotlight: soft radial bloom and tiny drifting sparkles, never an avatar ring.
     const faceR=Math.max(6,Math.min(r*.94,Math.max(7.5,r*.94)));
     if(isKillLeader){ctx.save();const pulse=.5+.5*Math.sin(now*.006+phase),radiusAura=faceR*(2.25+.18*pulse),aura=ctx.createRadialGradient(0,0,faceR*.72,0,0,radiusAura);aura.addColorStop(0,'rgba(255,25,45,.10)');aura.addColorStop(.48,`rgba(255,20,38,${.25+.12*pulse})`);aura.addColorStop(.76,`rgba(12,12,18,${.22+.10*(1-pulse)})`);aura.addColorStop(1,'rgba(255,0,30,0)');ctx.fillStyle=aura;ctx.beginPath();ctx.arc(0,0,radiusAura,0,6.283);ctx.fill();ctx.lineWidth=Math.max(2,faceR*.075);ctx.strokeStyle=`rgba(255,35,52,${.58+.3*pulse})`;ctx.shadowColor='#ff142f';ctx.shadowBlur=10+12*pulse;ctx.setLineDash([faceR*.32,faceR*.17]);ctx.lineDashOffset=-now*.035;ctx.beginPath();ctx.arc(0,0,faceR*(1.22+.07*pulse),0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.restore();}
     if(isLeader&&!isKillLeader){
@@ -1945,7 +1924,6 @@ document.addEventListener('DOMContentLoaded',()=>{
       ctx.font=`1000 ${Math.max(8,Math.min(15,faceR*.95))}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(initials(c.username),0,.5);
     }
     ctx.restore();
-    // Leader identity: a small animated crown above the photo; no ring or avatar border.
     if(isLeader||isKillLeader){
       ctx.save();
       const crownW=clamp(faceR*.92,17,27),crownH=crownW*.62,cy=-faceR-crownH*.58-4+Math.sin(now*.003+phase)*1.1;
@@ -1956,17 +1934,15 @@ document.addEventListener('DOMContentLoaded',()=>{
       ctx.fillStyle='#b87818';ctx.fillRect(-crownW*.51,crownH*.35,crownW*1.02,crownH*.16);ctx.restore();
     }
     if(c.flash>0){ctx.save();ctx.globalAlpha=Math.min(.20,c.flash*.20);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,faceR*.72,0,6.283);ctx.fill();ctx.restore()}
-    // Public TikTok @handle is displayed directly below the photo.
-    // Keep labels subtle and short so the arena stays clean on small screens.
     if(state.labelIds.has(c.id)){
       const raw=String(c.handle||normalizeHandle(c.username||c.id)),label=raw.length>18?raw.slice(0,16)+'…':raw;
       const fs=clamp(r*.34,7.4,10.8),labelY=faceR+fs*1.24;
-      ctx.font=`800 ${fs}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
-      const width=Math.min(Math.max(34,ctx.measureText(label).width+12),Math.max(56,W*.36));
-      const boxH=Math.max(12,fs*1.72);
-      ctx.save();ctx.shadowColor='rgba(20,35,50,.18)';ctx.shadowBlur=4;ctx.shadowOffsetY=1.5;
-      ctx.fillStyle='rgba(18,32,47,.80)';ctx.beginPath();ctx.roundRect(-width/2,labelY-boxH/2,width,boxH,Math.min(6,fs*.52));ctx.fill();ctx.restore();
-      ctx.fillStyle='rgba(255,255,255,.99)';ctx.fillText(label,0,labelY,Math.max(28,width-8));
+      ctx.font='900 '+fs+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+      const width=Math.min(Math.max(44,ctx.measureText(label).width+14),Math.max(56,W*.36)),boxH=Math.max(13,fs*1.72);
+      ctx.save();ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+      ctx.fillStyle='rgba(6,10,16,.94)';ctx.beginPath();ctx.roundRect(-width/2,labelY-boxH/2,width,boxH,Math.min(6,fs*.52));ctx.fill();
+      ctx.lineWidth=.8;ctx.strokeStyle='rgba(255,255,255,.88)';ctx.stroke();ctx.restore();
+      ctx.fillStyle='#fff';ctx.fillText(label,0,labelY,Math.max(28,width-8));
     }
     ctx.restore();
   }
@@ -2028,7 +2004,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const maxScore=Math.max(1,...list.map(c=>Number(c.score)||0));
     $('cleanLeaderboardList').innerHTML=list.length?list.map((c,i)=>{
       const pct=Math.max(4,Math.round((Math.max(0,Number(c.score)||0)/maxScore)*100));
-      return `<div class="clean-board-row rank-${i+1} ${i===0?'is-leader':''}" style="--rank-pct:${pct}%"><span class="clean-board-pos">${medals[i]||i+1}</span><span class="clean-board-face" style="background:${c.color}">${c.avatar?`<img src="${safe(c.avatar)}" alt="" referrerpolicy="no-referrer">`:safe(initials(c.username))}</span><span class="clean-board-name">${safe(c.username)}</span><span class="clean-board-score">${Math.round(c.score).toLocaleString('pt-BR')}</span><i class="clean-board-meter" aria-hidden="true"></i></div>`;
+      return `<div class="clean-board-row rank-${i+1} ${i===0?'is-leader':''}" style="--rank-pct:${pct}%"><span class="clean-board-pos">${medals[i]||i+1}</span><span class="clean-board-face ${c.avatar?'has-avatar':'no-avatar'}" style="${c.avatar?'background:transparent':'background:'+c.color}">${c.avatar?`<img src="${safe(c.avatar)}" alt="" referrerpolicy="no-referrer">`:safe(initials(c.username))}</span><span class="clean-board-name">${safe(c.username)}</span><span class="clean-board-score">${Math.round(c.score).toLocaleString('pt-BR')}</span><i class="clean-board-meter" aria-hidden="true"></i></div>`;
     }).join(''):'<div class="clean-board-row"><span class="clean-board-name">Aguardando comentários...</span></div>';
     const killer=killLeader();$('cleanCurrentKing').textContent=killer&&(Number(killer.kills)||0)>0?`🔴 KILL LEADER: ${killer.username} · ${killer.kills} kills`:(list.length?`👑 LÍDER GLOBAL: ${list[0].username} · ${Math.round(list[0].score).toLocaleString('pt-BR')} pts`:'👑 Aguardando o primeiro líder');
   }
@@ -2040,7 +2016,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     const elapsed=state.lastFrame?((t-state.lastFrame)/1000):1/60;
     const dt=clamp(Number.isFinite(elapsed)?elapsed:1/60,.001,.05);
     state.lastFrame=t;
-    // Isolate stages: a temporary UI/audio/particle error must not freeze camera or physics.
     try{drainLiveEvents()}catch(error){console.warn('Live event queue:',error)}
     if(state.started&&!state.paused){try{updateCells(dt,t)}catch(error){console.error('Simulation step:',error)}}
     try{updateDirector(t);updateCamera(dt)}catch(error){console.error('Camera step:',error)}

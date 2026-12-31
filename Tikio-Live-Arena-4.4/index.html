@@ -1295,7 +1295,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       await new Promise((resolve,reject)=>{source.addEventListener('ended',resolve,{once:true});try{source.start(0)}catch(error){reject(error)}});
     }
   function speakAnnouncement(text,force=false,priority=1){
-    if(!fishAudioConfigured||!fishVoiceId||(!narratorEnabled&&!force))return false;
+    if(!selectedVoiceConfigured()||!selectedVoiceId()||(!narratorEnabled&&!force))return false;
     const clean=String(text||'').replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,230);if(!clean)return false;
     if(narrationQueue.some(item=>item.text===clean))return true;
     const item={text:clean,force,priority,queuedAt:Date.now(),attempts:0};
@@ -1314,12 +1314,12 @@ document.addEventListener('DOMContentLoaded',()=>{
           voiceBusy=true;setVoiceStatus('Preparando narração: '+item.text);
           const blob=await requestSpeech(item.text);lastNarrationAt=Date.now();
           await playNarrationBlob(blob);
-          setVoiceStatus('Narrador Fish Audio ativo · próxima fala na fila.','ok');
+          setVoiceStatus('Narrador '+(voiceProvider==='fish'?'Fish Audio':'ElevenLabs')+' ativo · próxima fala na fila.','ok');
         }catch(error){
           const rateLimited=error.status===429&&item.attempts<2;
           const temporaryFailure=(error.status>=500||error instanceof TypeError)&&item.attempts<1;
           if(rateLimited||temporaryFailure){item.attempts++;setVoiceStatus(rateLimited?'Limite temporário do Fish Audio. A fala será tentada novamente.':'Falha temporária no Fish Audio. Tentando novamente.','bad');narrationQueue.unshift(item);await narrationDelay(rateLimited?Math.max(12000,error.retryAfter*1000||15000):5000);}
-          else{setVoiceStatus(error.message||'Falha na narração.','bad');console.warn('Fish Audio:',error)}
+          else{setVoiceStatus(error.message||'Falha na narração.','bad');console.warn('Narrador IA:',error)}
         }
         voiceBusy=false;
       }

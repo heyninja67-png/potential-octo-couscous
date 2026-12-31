@@ -375,3 +375,93 @@ body.world-dark .brand-mark::after {
 /* The compact spectator HUD exists only while Hide UI is enabled. */
 body:not(.ui-hidden) .clean-mode-hud{display:none!important}
 body.ui-hidden .clean-mode-hud{display:block!important}
+
+
+/* Uniform scoreboard geometry: every rank, including row four and below. */
+body.ui-hidden .clean-global-board .clean-board-list > .clean-board-row{
+  display:grid!important;
+  grid-template-columns:10px 18px minmax(0,1fr) auto!important;
+  align-items:center!important;
+  justify-items:stretch!important;
+  column-gap:4px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:22px!important;
+  padding:2px 1px!important;
+  box-sizing:border-box!important;
+}
+body.ui-hidden .clean-global-board .clean-board-list > .clean-board-row > .clean-board-pos{
+  display:block!important;
+  width:10px!important;
+  min-width:10px!important;
+  max-width:10px!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:center!important;
+  line-height:1!important;
+}
+body.ui-hidden .clean-global-board .clean-board-list > .clean-board-row > .clean-board-face{
+  display:grid!important;
+  place-items:center!important;
+  width:18px!important;
+  height:18px!important;
+  min-width:18px!important;
+  min-height:18px!important;
+  max-width:18px!important;
+  max-height:18px!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  justify-self:center!important;
+  align-self:center!important;
+  flex:none!important;
+  box-sizing:border-box!important;
+  border-radius:50%!important;
+  line-height:0!important;
+}
+body.ui-hidden .clean-global-board .clean-board-list > .clean-board-row > .clean-board-face img{
+  position:static!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  transform:none!important;
+  border:0!important;
+  border-radius:50%!important;
+}
+body.ui-hidden .clean-global-board .clean-board-list > .clean-board-row > .clean-board-name{
+  display:block!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+  line-height:1.15!important;
+}
+body.ui-hidden .clean-global-board .clean-board-list > .clean-board-row > .clean-board-score{
+  display:block!important;
+  min-width:0!important;
+  max-width:22px!important;
+  margin:0!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+  line-height:1!important;
+}
+@media(max-width:390px){
+  body.ui-hidden .clean-global-board .clean-board-list > .clean-board-row{
+    grid-template-columns:10px 16px minmax(0,1fr) auto!important;
+    column-gap:3px!important;
+    min-height:20px!important;
+  }
+  body.ui-hidden .clean-global-board .clean-board-list > .clean-board-row > .clean-board-face{
+    width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;max-width:16px!important;max-height:16px!important;
+  }
+}

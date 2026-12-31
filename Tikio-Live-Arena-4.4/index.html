@@ -2124,8 +2124,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     const raw=$('liveIdentifier').value.trim();
     if(!raw){$('liveIdentifier').focus();return}
     startMusicFromGesture();
-    await ensureDeviceSession();
-    if(serverAuthMode==='offline'){toast('O backend público está indisponível no momento.');return}
+    try{await ensureDeviceSession()}catch(error){toast(error.message||'Não foi possível iniciar a sessão local deste aparelho.');return}
+    if(serverAuthMode==='offline'){toast('O backend oficial do Tik.io está indisponível no momento.');return}
     const btn=$('doConnect');
     btn.disabled=true;
     btn.textContent='Abrindo canal...';

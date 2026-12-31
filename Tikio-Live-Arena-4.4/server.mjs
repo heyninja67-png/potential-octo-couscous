@@ -250,166 +250,99 @@ function userData(user, fallback = {}) {
   };
 }
 
-async function disconnectLive() {
-  const old = liveConnection;
-  liveConnection = null;
-  liveIdentifier = '';
-  liveIdentifierType = '';
-  liveUsername = '';
-  liveRoomId = '';
-  liveViewerCount = 0;
-  if (old) {
-    try { await old.disconnect(); }
-    catch (error) { console.warn('Erro ao encerrar conexão:', error?.message || error); }
-  }
-  setStatus('idle');
+async function disconnectLive(session) {
+  const old = session.liveConnection;
+  session.liveConnection = null;
+  session.liveIdentifier = ''; session.liveIdentifierType = ''; session.liveUsername = ''; session.liveRoomId = '';
+  session.liveViewerCount = 0; session.liveChatReceived = 0; session.liveGiftReceived = 0;
+  session.pendingGiftEvents.length = 0; session.pendingChatEvents.length = 0;
+  if (old) { try { await old.disconnect(); } catch (error) { console.warn('Erro ao encerrar conexão:', error?.message || error); } }
+  setStatus(session, 'idle');
 }
 
-async function connectLive(rawIdentifier, identifierType) {
+async function connectLive(session, rawIdentifier, identifierType) {
   const target = parseLiveIdentifier(rawIdentifier, identifierType);
-  if (liveConnection) await disconnectLive();
-
-  liveIdentifier = target.value;
-  liveIdentifierType = target.type;
-  liveUsername = target.username || 'Live por ID';
-  liveRoomId = target.roomId || '';
-  liveViewerCount = 0;
-  liveChatReceived = 0;
-  liveGiftReceived = 0;
-  setStatus('connecting');
-
-  const connection = new TikTokLiveConnection(target.username || 'room', {
-    ...(target.roomId ? { roomId: target.roomId } : {}),
-    processInitialData: true,
-    reconnect: { maxAttempts: 10, maxDelayMs: 60_000 }
-  });
-  liveConnection = connection;
-
+  if (session.liveConnection) await disconnectLive(session);
+  session.liveIdentifier = target.value; session.liveIdentifierType = target.type;
+  session.liveUsername = target.username || 'Live por ID'; session.liveRoomId = target.roomId || '';
+  session.liveViewerCount = 0; session.liveChatReceived = 0; session.liveGiftReceived = 0;
+  session.pendingGiftEvents.length = 0; session.pendingChatEvents.length = 0;
+  setStatus(session, 'connecting');
+  const connection = new TikTokLiveConnection(target.username || 'room', { ...(target.roomId ? { roomId: target.roomId } : {}), processInitialData: true, reconnect: { maxAttempts: 10, maxDelayMs: 60_000 } });
+  session.liveConnection = connection;
   connection.on('chat', event => {
-    const user = userData(event?.user, event);
-    const text = String(event?.content || event?.text || event?.comment || '').slice(0, 300);
-    if (!user.uniqueId) return;
-    if (!text.trim()) return;
-    liveChatReceived++;
-    queueLiveEvent({ type: 'comment', ...user, text });
+    if (session.liveConnection !== connection) return;
+    const user = userData(event?.user, event), text = String(event?.content || event?.text || event?.comment || '').slice(0, 300);
+    if (!user.uniqueId || !text.trim()) return;
+    session.liveChatReceived++; queueLiveEvent(session, { type: 'comment', ...user, text });
   });
-
   connection.on('emote', event => {
-    const user = userData(event?.user, event);
-    if (!user.uniqueId) return;
+    if (session.liveConnection !== connection) return;
+    const user = userData(event?.user, event); if (!user.uniqueId) return;
     const emotes = Array.isArray(event?.emoteList) ? event.emoteList : [];
     const text = emotes.map(item => String(item?.name || item?.emoteId || item?.id || '🎭')).join(' ').slice(0, 120) || '🎭';
-    liveChatReceived++;
-    queueLiveEvent({ type: 'comment', ...user, text });
+    session.liveChatReceived++; queueLiveEvent(session, { type: 'comment', ...user, text });
   });
-
   connection.on('roomUser', event => {
+    if (session.liveConnection !== connection) return;
     const total = Number(event?.total ?? event?.totalUser ?? event?.viewerCount ?? 0);
-    if (Number.isFinite(total) && total >= 0) {
-      liveViewerCount = Math.min(100000000, Math.floor(total));
-      broadcast({ type: 'audience', viewers: liveViewerCount });
-    }
+    if (Number.isFinite(total) && total >= 0) { session.liveViewerCount = Math.min(100000000, Math.floor(total)); broadcast(session, { type: 'audience', viewers: session.liveViewerCount }); }
   });
   connection.on('member', event => {
+    if (session.liveConnection !== connection) return;
     const total = Number(event?.memberCount ?? event?.total ?? 0);
-    if (Number.isFinite(total) && total > 0) {
-      liveViewerCount = Math.min(100000000, Math.floor(total));
-      broadcast({ type: 'audience', viewers: liveViewerCount });
-    }
+    if (Number.isFinite(total) && total > 0) { session.liveViewerCount = Math.min(100000000, Math.floor(total)); broadcast(session, { type: 'audience', viewers: session.liveViewerCount }); }
   });
-
   connection.on('gift', event => {
-    const streakable = Boolean(
-      event?.gift?.streakable ?? event?.gift?.repeatable ?? event?.gift?.isStreakable ??
-      event?.streakable ?? event?.repeatable ?? event?.isStreakable ?? false
-    );
+    if (session.liveConnection !== connection) return;
+    const streakable = Boolean(event?.gift?.streakable ?? event?.gift?.repeatable ?? event?.gift?.isStreakable ?? event?.streakable ?? event?.repeatable ?? event?.isStreakable ?? false);
     if (streakable && !isStreakEnd(event)) return;
-    const user = userData(event?.user, event);
-    if (!user.uniqueId) return;
+    const user = userData(event?.user, event); if (!user.uniqueId) return;
     const giftObject = event?.gift && typeof event.gift === 'object' ? event.gift : {};
-    const gift = String(
-      giftObject?.name || giftObject?.giftName || giftObject?.title || event?.giftName ||
-      event?.extendedGiftInfo?.name || event?.giftInfo?.name ||
-      (event?.giftId || giftObject?.id ? `Presente #${event?.giftId || giftObject?.id}` : 'Presente')
-    ).trim().slice(0, 80);
+    const gift = String(giftObject?.name || giftObject?.giftName || giftObject?.title || event?.giftName || event?.extendedGiftInfo?.name || event?.giftInfo?.name || (event?.giftId || giftObject?.id ? `Presente #${event?.giftId || giftObject?.id}` : 'Presente')).trim().slice(0, 80);
     const giftId = String(event?.giftId || giftObject?.giftId || giftObject?.id || '').slice(0, 40);
-    const giftImageValue = giftObject?.image || giftObject?.imageUrl || giftObject?.icon || giftObject?.imageInfo ||
-      event?.giftImage || event?.giftImageUrl || event?.extendedGiftInfo?.image;
-    const giftImage = firstImageUrl(giftImageValue);
-    const safeGiftImage = /^https:\/\//i.test(giftImage) ? giftImage.slice(0, 500) : '';
+    const giftImageValue = giftObject?.image || giftObject?.imageUrl || giftObject?.icon || giftObject?.imageInfo || event?.giftImage || event?.giftImageUrl || event?.extendedGiftInfo?.image;
+    const giftImage = firstImageUrl(giftImageValue), safeGiftImage = /^https:\/\//i.test(giftImage) ? giftImage.slice(0, 500) : '';
     const repeat = Math.max(1, Math.min(99, Number(event?.repeatCount ?? event?.repeat ?? giftObject?.repeatCount ?? 1)));
-    liveGiftReceived++;
-    queueLiveEvent({ type: 'gift', ...user, gift, giftId, giftImage: safeGiftImage, repeat });
+    session.liveGiftReceived++; queueLiveEvent(session, { type: 'gift', ...user, gift, giftId, giftImage: safeGiftImage, repeat });
   });
-
   connection.on('connected', event => {
-    if (liveConnection !== connection) return;
-    liveRoomId = String(event?.roomId || connection.roomId || liveRoomId || '');
-    setStatus('connected');
+    if (session.liveConnection !== connection) return;
+    session.liveRoomId = String(event?.roomId || connection.roomId || session.liveRoomId || ''); setStatus(session, 'connected');
   });
-
   connection.on('reconnecting', event => {
-    if (liveConnection !== connection) return;
-    setStatus('connecting', `Reconectando à LIVE (tentativa ${event?.attempt || '?'})...`);
+    if (session.liveConnection === connection) setStatus(session, 'connecting', `Reconectando à LIVE (tentativa ${event?.attempt || '?'})...`);
   });
-
   connection.on('disconnected', event => {
-    if (liveConnection !== connection) return;
-    if (event?.willReconnect) {
-      setStatus('connecting', 'Conexão interrompida; tentando reconectar automaticamente.');
-      return;
-    }
-    liveConnection = null;
-    const reason = String(event?.reason || 'A conexão foi encerrada.');
-    setStatus('error', reason.slice(0, 220));
-    liveOwnerToken = null;
+    if (session.liveConnection !== connection) return;
+    if (event?.willReconnect) { setStatus(session, 'connecting', 'Conexão interrompida; tentando reconectar automaticamente.'); return; }
+    session.liveConnection = null; setStatus(session, 'error', String(event?.reason || 'A conexão foi encerrada.').slice(0, 220));
   });
-
   connection.on('streamEnd', event => {
-    if (liveConnection !== connection) return;
-    liveConnection = null;
-    const detail = event?.action === 'suspended' ? 'A transmissão foi suspensa.' : 'A transmissão terminou.';
-    setStatus('error', detail);
-    liveOwnerToken = null;
+    if (session.liveConnection !== connection) return;
+    session.liveConnection = null; setStatus(session, 'error', event?.action === 'suspended' ? 'A transmissão foi suspensa.' : 'A transmissão terminou.');
   });
-
   connection.on('error', error => {
-    const code = String(error?.code || 'CONNECTOR_ERROR');
-    let message = String(error?.message || 'Erro recebido do Tokio Connector.');
-    if (code === 'PREMIUM_REQUIRED') {
-      message = 'O assinador Euler recusou esta conexão por exigir um plano pago. O Tokio Connector é open-source, mas o assinador padrão ainda usa o serviço Euler; é necessário configurar outro Signer compatível para eliminar essa dependência.';
-    } else if (code === 'RATE_LIMITED') {
-      message = 'Limite temporário do assinador atingido. Aguarde antes de tentar novamente.';
-    }
+    const code = String(error?.code || 'CONNECTOR_ERROR'); let message = String(error?.message || 'Erro recebido do Tokio Connector.');
+    if (code === 'PREMIUM_REQUIRED') message = 'O assinador Euler recusou esta conexão por exigir um plano pago. O Tokio Connector é open-source, mas o assinador padrão ainda usa o serviço Euler; é necessário configurar outro Signer compatível para eliminar essa dependência.';
+    else if (code === 'RATE_LIMITED') message = 'Limite temporário do assinador atingido. Aguarde antes de tentar novamente.';
     console.error(`Tokio Connector [${code}]:`, message);
-    if (liveConnection === connection && liveStatus !== 'connected') setStatus('error', message.slice(0, 260));
+    if (session.liveConnection === connection && session.liveStatus !== 'connected') setStatus(session, 'error', message.slice(0, 260));
   });
-
   try {
     const result = await connection.connect();
-    if (liveConnection === connection) {
-      liveRoomId = String(result?.roomId || connection.roomId || liveRoomId || '');
-      setStatus('connected');
-    }
-    return { identifier: target.value, identifierType: target.type, username: liveUsername, roomId: liveRoomId };
+    if (session.liveConnection === connection) { session.liveRoomId = String(result?.roomId || connection.roomId || session.liveRoomId || ''); setStatus(session, 'connected'); }
+    return { identifier: target.value, identifierType: target.type, username: session.liveUsername, roomId: session.liveRoomId };
   } catch (error) {
-    if (liveConnection === connection) liveConnection = null;
-    const code = String(error?.code || 'CONNECT_FAILED');
-    let message = String(error?.message || 'Não foi possível conectar à transmissão.');
-    if (code === 'PREMIUM_REQUIRED') {
-      message = 'O assinador padrão Euler exigiu um plano pago. O Tokio Connector é gratuito/open-source, mas seu assinador padrão depende do Euler. Para conexão sem esse serviço, será necessário um Signer alternativo compatível.';
-    } else if (code === 'RATE_LIMITED') {
-      message = 'Limite gratuito do assinador atingido. Aguarde e tente novamente mais tarde.';
-    } else if (code === 'OFFLINE') {
-      message = 'Esse perfil não está ao vivo agora. Inicie a LIVE e tente novamente.';
-    } else if (code === 'ROOM_NOT_FOUND') {
-      message = 'Não foi possível localizar uma LIVE para esse @nick. Confira o identificador e se a transmissão está pública.';
-    }
-    setStatus('error', `${code}: ${message}`.slice(0, 280));
-    throw new Error(message);
+    if (session.liveConnection === connection) session.liveConnection = null;
+    const code = String(error?.code || 'CONNECT_FAILED'); let message = String(error?.message || 'Não foi possível conectar à transmissão.');
+    if (code === 'PREMIUM_REQUIRED') message = 'O assinador padrão Euler exigiu um plano pago. O Tokio Connector é gratuito/open-source, mas seu assinador padrão depende do Euler. Para conexão sem esse serviço, será necessário um Signer alternativo compatível.';
+    else if (code === 'RATE_LIMITED') message = 'Limite gratuito do assinador atingido. Aguarde e tente novamente mais tarde.';
+    else if (code === 'OFFLINE') message = 'Esse perfil não está ao vivo agora. Inicie a LIVE e tente novamente.';
+    else if (code === 'ROOM_NOT_FOUND') message = 'Não foi possível localizar uma LIVE para esse @nick. Confira o identificador e se a transmissão está pública.';
+    setStatus(session, 'error', `${code}: ${message}`.slice(0, 280)); throw new Error(message);
   }
 }
-
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',

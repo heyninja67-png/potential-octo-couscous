@@ -972,7 +972,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
   const colorFor=id=>COLORS[hash(String(id))%COLORS.length];
-  const stableIdentity=value=>String(value||'').normalize('NFKC').trim().toLowerCase().replace(/^@+/,'').replace(/\\s+/g,'').slice(0,96);
+  const stableIdentity=value=>String(value||'').normalize('NFKC').trim().toLowerCase().replace(/^@+/,'').replace(/\s+/g,'').slice(0,96);
   function skinFor(name){const n=String(name||'').toLowerCase();if(n.includes('mars'))return 'mars';if(n.includes('sweden')||n.includes('suécia')||n.includes('suecia'))return 'sweden';if(n==='earth'||n.includes('earth'))return 'earth';if(n==='8'||n.includes('eight'))return 'eight';return 'plain'}
   function shade(hex,amount){const n=parseInt(hex.slice(1),16),r=clamp((n>>16)+amount,0,255),g=clamp(((n>>8)&255)+amount,0,255),b=clamp((n&255)+amount,0,255);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
   const SPACE_EVENT_START=25*60*1000,SPACE_EVENT_END=50*60*1000,THEME_INTERVAL=10*60*1000,HOUR=60*60*1000;
@@ -1494,7 +1494,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const halfW=Math.max(900,W/(2*z))*expand,halfH=Math.max(900,H/(2*z))*expand;
     return {minX:state.cameraX-halfW,maxX:state.cameraX+halfW,minY:state.cameraY-halfH,maxY:state.cameraY+halfH};
   }
-  function makeFoodPellet(bounds=cameraFoodBounds()){
+  function makeFoodPellet(bounds=foodWorldBounds()){
     const index=foodSpawnIndex++,u=(halton(index,2)+foodOffsetX)%1,v=(halton(index,3)+foodOffsetY)%1;
     const spanX=Math.max(1,bounds.maxX-bounds.minX),spanY=Math.max(1,bounds.maxY-bounds.minY);
     const cols=Math.max(1,Math.ceil(Math.sqrt(FOOD_TARGET*spanX/spanY))),rows=Math.ceil(FOOD_TARGET/cols),slot=(index-1)%FOOD_TARGET;
@@ -1507,30 +1507,42 @@ document.addEventListener('DOMContentLoaded',()=>{
     const x=bounds.minX+u*(bounds.maxX-bounds.minX),y=bounds.minY+v*(bounds.maxY-bounds.minY);
     return {id:index,type:type.id,icon:type.icon,name:type.name,color:type.color,x,y,r:18,phase:rand(0,Math.PI*2),bornAt:performance.now()};
   }
-  function ensureFood(bounds=lastFoodView?.bounds||cameraFoodBounds()){while(state.foods.length<FOOD_TARGET)state.foods.push(makeFoodPellet(bounds))}
+  function foodWorldBounds(){
+    return state.cells.length?cameraBounds(state.cells,1500,1200):cameraFoodBounds(1.45);
+  }
+  function ensureFood(bounds=foodWorldBounds()){
+    if(foodInitialized)return;
+    foodInitialized=true;
+    const initialBounds=bounds||foodWorldBounds();
+    while(state.foods.length<FOOD_TARGET)state.foods.push(makeFoodPellet(initialBounds));
+    foodCycleStartCount=Math.max(1,state.foods.length);foodCycleStartedAt=performance.now();foodsEatenSinceRefill=0;
+  }
   function powerupTarget(){return state.worldEvent==='treasure'?POWERUP_TARGET*2:POWERUP_TARGET}
   function ensurePowerups(){const bounds=cameraFoodBounds(1.55),target=powerupTarget();if(state.powerups.length>target)state.powerups.length=target;while(state.powerups.length<target)state.powerups.push(makePowerUp(bounds))}
   function refreshPowerups(){const bounds=cameraFoodBounds(1.55);state.powerups=Array.from({length:powerupTarget()},()=>makePowerUp(bounds))}
-  function maintainWorldPickups(now){
-    if(now-lastFoodRefresh>700){
-      const bounds=cameraFoodBounds(1.24),cx=(bounds.minX+bounds.maxX)/2,cy=(bounds.minY+bounds.maxY)/2,sx=bounds.maxX-bounds.minX,sy=bounds.maxY-bounds.minY;
-      const moved=!lastFoodView||Math.abs(cx-lastFoodView.x)>Math.max(180,sx*.22)||Math.abs(cy-lastFoodView.y)>Math.max(180,sy*.22)||Math.abs(Math.log(sx/lastFoodView.sx))>.20||Math.abs(Math.log(sy/lastFoodView.sy))>.20;
-      if(moved){
-        state.foods.length=0;
-        for(let i=0;i<FOOD_TARGET;i++)state.foods.push(makeFoodPellet(bounds));
-        lastFoodView={x:cx,y:cy,sx,sy,bounds};
-        if(state.camera==='overview')refreshPowerups();
-      }else{
-        const keep=cameraFoodBounds(2.15);
-        if(state.foods.length>FOOD_TARGET)state.foods.length=FOOD_TARGET;
-        state.foods=state.foods.filter(f=>pointInBounds(f,keep));
-        ensureFood(lastFoodView?.bounds||bounds);
-      }
-      lastFoodRefresh=now;
+  function maintainFoodPopulation(now){
+    if(!foodInitialized){ensureFood(foodWorldBounds());return}
+    const target=FOOD_TARGET,current=state.foods.length;
+    const consumedRatio=foodsEatenSinceRefill/Math.max(1,foodCycleStartCount);
+    const lowFood=current<=target*.40;
+    const timedRefill=now-foodCycleStartedAt>=130000&&consumedRatio>=.32&&current<=target*.72;
+    if(foodRefillPending<=0&&(lowFood||timedRefill)){
+      foodRefillPending=Math.max(0,target-current);
+      foodRefillBounds=foodWorldBounds();
+      foodCycleStartCount=target;foodsEatenSinceRefill=0;foodCycleStartedAt=now;
     }
-    if(now-lastPowerupRefresh>1800){const bounds=cameraFoodBounds(1.8);state.powerups=state.powerups.filter(p=>pointInBounds(p,bounds,500));ensurePowerups();lastPowerupRefresh=now}
+    if(foodRefillPending>0){
+      const batchSize=mobile?34:68;
+      const amount=Math.min(batchSize,foodRefillPending);
+      for(let i=0;i<amount;i++)state.foods.push(makeFoodPellet(foodRefillBounds||foodWorldBounds()));
+      foodRefillPending-=amount;
+      if(foodRefillPending<=0){foodRefillPending=0;foodRefillBounds=null;foodCycleStartCount=Math.max(1,state.foods.length)}
+    }
   }
-  ensureFood();ensurePowerups();
+  function maintainWorldPickups(now){
+    if(now-lastFoodMaintenance>850){maintainFoodPopulation(now);lastFoodMaintenance=now}
+    if(now-lastPowerupRefresh>1800){const bounds=activeWorldBounds(1500);state.powerups=state.powerups.filter(p=>pointInBounds(p,bounds,700));ensurePowerups();lastPowerupRefresh=now}
+  }  ensureFood();ensurePowerups();
   function setDirection(c,text){const t=String(text||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const dirs=[[/(!up|\bcima\b|\bup\b|⬆|↑)/,{x:0,y:-1}],[/(!down|\bbaixo\b|\bdown\b|⬇|↓)/,{x:0,y:1}],[/(!left|\besquerda\b|\bleft\b|⬅|←)/,{x:-1,y:0}],[/(!right|\bdireita\b|\bright\b|➡|→)/,{x:1,y:0}]];for(const [re,d] of dirs)if(re.test(t)){c.dx=d.x;c.dy=d.y;c.turnAt=performance.now()+3800;return 'movimento'}if(/(!stop|\bparar\b|\bstop\b|⏸)/.test(t)){c.dx=0;c.dy=0;c.stoppedUntil=performance.now()+1800;c.turnAt=c.stoppedUntil;return 'parou'}if(/(!boost|\bturbo\b|\bboost\b|⚡)/.test(t)){c.boostUntil=performance.now()+2400;return 'turbo'}if(!c.dx&&!c.dy){const a=rand(0,Math.PI*2);c.dx=Math.cos(a);c.dy=Math.sin(a)}return 'comentário'}
   const incomingGiftEvents=[],incomingCommentEvents=[];let giftRead=0,commentRead=0;
   const lastCommentQueued=new Map();const lastCommentFeedAt=new Map();let lastCommentSfxAt=0,lastGiftSfxAt=0;
@@ -1626,25 +1638,25 @@ document.addEventListener('DOMContentLoaded',()=>{
     const engulfDistance=Math.max(4,eater.radius-victim.radius*.25);
     return sizeAdvantage&&distance<=engulfDistance&&now>=(victim.spawnUntil||0)&&now>=(victim.shieldUntil||0);
   }
-  function markJellyContact(cell,angle,strength,now){
-    const value=clamp(strength,0,.96);
+  function markJellyContact(cell,angle,strength,now,impact=0){
+    const value=clamp(strength+Math.min(.18,impact*.0035),.045,.82);
     const current=cell.jellyStrength||0;
-    cell.jellyStrength=clamp(Math.max(current*.78,value)+Math.min(.10,value*.16),0,.96);
-    cell.jellyAngle=angle;
-    cell.jellyAt=now;
+    cell.jellyStrength=clamp(Math.max(current*.72,value),0,.86);
+    cell.jellyAngle=angle;cell.jellyAt=now;cell.jellyImpact=impact;
   }
   function traceJellyShape(radius,angle,strength,now,seed){
-    const amount=clamp(strength||0,0,.96);
-    if(amount<.018){ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);return}
-    const steps=40;
+    const amount=clamp(strength||0,0,.86),phase=Number(seed)||0;
+    const steps=48;
     for(let i=0;i<=steps;i++){
       const a=i/steps*Math.PI*2;
       const facing=Math.max(0,Math.cos(a-angle));
-      const flank=Math.pow(Math.abs(Math.sin(a-angle)),5);
-      const ripple=(Math.sin(a*16+now*.016+seed)*.022+Math.sin(a*23-now*.011+seed*.7)*.012)*amount;
-      const dent=radius*amount*.40*Math.pow(facing,4);
-      const bulge=radius*amount*.13*flank;
-      const rr=Math.max(radius*.72,radius-dent+bulge+radius*ripple);
+      const flank=Math.pow(Math.abs(Math.sin(a-angle)),4);
+      const idle=(Math.sin(a*3+now*.0018+phase)*.022+Math.sin(a*5-now*.00125+phase*.73)*.012+Math.sin(a*2+now*.0011+phase*1.7)*.006);
+      const ripple=amount*(Math.sin(a*11+now*.008+phase)*.035+Math.sin(a*17-now*.006+phase*.7)*.018);
+      const dent=radius*amount*.37*Math.pow(facing,4);
+      const bulge=radius*amount*.12*flank;
+      const recoil=radius*amount*.045*Math.sin(a*4-angle*1.4+now*.004+phase);
+      const rr=Math.max(radius*.70,radius*(1+idle+ripple)-dent+bulge+recoil);
       const px=Math.cos(a)*rr,py=Math.sin(a)*rr;
       if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
     }
@@ -1670,7 +1682,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const moved=Math.hypot(c.x-(c.lastX??c.x),c.y-(c.lastY??c.y));
       if(moved>.18){c.lastMovedAt=now;c.lastX=c.x;c.lastY=c.y;}
       c.flash=Math.max(0,c.flash-dt);
-      c.jellyStrength=(c.jellyStrength||0)*Math.exp(-dt*4.4);
+      c.jellyStrength=(c.jellyStrength||0)*Math.exp(-dt*3.35);
     }
 
     const magnetBuckets=buildBuckets(state.foods,BUCKET);for(const c of state.cells){if(now<(c.magnetUntil||0)){const gx=Math.floor(c.x/BUCKET),gy=Math.floor(c.y/BUCKET);for(let ox=-3;ox<=3;ox++)for(let oy=-3;oy<=3;oy++)for(const fi of bucketGet(magnetBuckets,gx+ox,gy+oy)){const f=state.foods[fi],dx=c.x-f.x,dy=c.y-f.y,d2=dx*dx+dy*dy;if(d2>1&&d2<440*440){const d=Math.sqrt(d2);f.x+=dx/d*dt*115;f.y+=dy/d*dt*115}}}}
@@ -1688,10 +1700,10 @@ document.addEventListener('DOMContentLoaded',()=>{
       }
     }
     if(eatenCount){
-      const bounds=lastFoodView?.bounds||cameraFoodBounds(1.24);
-      const next=[];
-      for(let i=0;i<state.foods.length;i++)next.push(eaten[i]?makeFoodPellet(bounds):state.foods[i]);
-      state.foods=next;ensureFood(bounds);
+      foodsEatenSinceRefill+=eatenCount;
+      const remaining=[];
+      for(let i=0;i<state.foods.length;i++)if(!eaten[i])remaining.push(state.foods[i]);
+      state.foods=remaining;
     }
 
     if(state.powerups.length){
@@ -1720,11 +1732,12 @@ document.addEventListener('DOMContentLoaded',()=>{
         if(j<=i||removed[j]||removed[i])continue;
         const b=state.cells[j],dx=b.x-a.x,dy=b.y-a.y,sum=a.radius+b.radius,d2=dx*dx+dy*dy;
         const centerDistance=Math.sqrt(d2);
-        if(centerDistance<sum+4){
-          const pressure=clamp((sum+4-centerDistance)/Math.max(14,Math.min(a.radius,b.radius)*.26),0,.84);
-          const angle=Math.atan2(dy,dx);
-          markJellyContact(a,angle,pressure,now);
-          markJellyContact(b,angle+Math.PI,pressure,now);
+        const overlap=sum-centerDistance;
+        if(overlap>.35){
+          const angle=Math.atan2(dy,dx),relativeSpeed=Math.hypot(a.vx-b.vx,a.vy-b.vy);
+          const pressure=clamp(overlap/Math.max(16,Math.min(a.radius,b.radius)*.17)*.46,.045,.68);
+          markJellyContact(a,angle,pressure,now,relativeSpeed);
+          markJellyContact(b,angle+Math.PI,pressure,now,relativeSpeed);
         }
         if(d2>=sum*sum)continue;
         let eater=a.radius>=b.radius?a:b,victim=eater===a?b:a;

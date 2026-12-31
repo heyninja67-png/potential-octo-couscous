@@ -2037,21 +2037,12 @@ document.addEventListener('DOMContentLoaded',()=>{
     ctx.restore();
   }
   function drawPlayerLabels(best){
-    const ordered=state.labelRenderList;
-    for(const cell of ordered){
+    for(const cell of state.labelRenderList){
       const tag=state.labelPositions.get(cell.id);if(!tag)continue;
-      const point=worldToScreen(cell.x,cell.y);
-      const radius=cellDisplayRadius(cell,cell===best);
-      const half=tag.width/2;
+      const point=worldToScreen(cell.x,cell.y),radius=cellDisplayRadius(cell,cell===best),half=tag.width/2;
       const labelX=clamp(point.x,half+3,Math.max(half+3,W-half-3));
-      let labelY=point.y+radius+tag.height/2+5;
-      let above=false;
-      if(labelY+tag.height/2>H-3){labelY=point.y-radius-tag.height/2-5;above=true}
-      labelY=clamp(labelY,tag.height/2+3,H-tag.height/2-3);
+      const labelY=clamp(point.y+radius+tag.height/2+5,tag.height/2+3,H-tag.height/2-3);
       ctx.save();
-      if(above){ctx.globalAlpha=.75;ctx.strokeStyle=cell===best?'rgba(255,207,112,.92)':'rgba(255,255,255,.62)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(point.x,point.y-radius);ctx.lineTo(labelX,labelY+tag.height/2);ctx.stroke()}
-      else{ctx.globalAlpha=.72;ctx.strokeStyle=cell===best?'rgba(255,207,112,.92)':'rgba(255,255,255,.62)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(point.x,point.y+radius);ctx.lineTo(labelX,labelY-tag.height/2);ctx.stroke()}
-      ctx.globalAlpha=1;
       ctx.shadowColor='rgba(0,0,0,.24)';ctx.shadowBlur=3;ctx.shadowOffsetY=1;
       ctx.fillStyle=cell===best?'rgba(14,17,25,.98)':'rgba(6,10,16,.96)';
       ctx.beginPath();ctx.roundRect(labelX-tag.width/2,labelY-tag.height/2,tag.width,tag.height,Math.min(6,tag.fontSize*.52));ctx.fill();

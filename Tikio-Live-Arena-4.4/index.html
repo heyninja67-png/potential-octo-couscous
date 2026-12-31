@@ -860,21 +860,33 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
     <label class="audio-range-row" for="musicVolume"><span>Volume da música</span><b id="musicVolumeValue">35%</b><input id="musicVolume" type="range" min="0" max="100" value="35" step="1"></label>
     <label class="audio-range-row" for="fxVolume"><span>Volume dos efeitos</span><b id="fxVolumeValue">70%</b><input id="fxVolume" type="range" min="0" max="100" value="70" step="1"></label>
   </div>
-  <div class="audio-block">
-    <div class="audio-block-title"><span>🎙 NARRADOR FISH AUDIO</span><small>Português brasileiro</small></div>
-    <div class="fish-voice-card">
-      <div class="fish-voice-avatar">VOICE</div>
-      <div class="fish-voice-copy"><b>Narrador Brooklyn — Todo Mundo Odeia o Chris</b><small>Voz da comunidade Fish Audio · predefinida no Tik.io</small></div>
-      <span class="fish-voice-tag">PT-BR</span>
+    <div class="audio-block" id="voiceProviderBlock">
+    <div class="audio-block-title"><span>🎙 NARRADOR IA</span><small>Configuração local deste aparelho</small></div>
+    <label class="input-label" for="voiceProvider">PROVEDOR DE VOZ</label>
+    <select class="field" id="voiceProvider">
+      <option value="fish">Fish Audio</option>
+      <option value="elevenlabs">ElevenLabs</option>
+      <option value="hume" disabled>Hume AI — API de voz encerrada</option>
+    </select>
+    <div id="fishVoiceSettings">
+      <label class="input-label" for="fishApiKey">FISH AUDIO API KEY</label>
+      <input class="field" id="fishApiKey" type="password" placeholder="Cole sua API key do Fish Audio" autocomplete="off" spellcheck="false">
+      <label class="input-label" for="fishVoiceId">VOICE ID DO FISH AUDIO</label>
+      <input class="field" id="fishVoiceId" value="f3282a1dd177420b852d24169e398d31" placeholder="Cole o ID da voz" autocomplete="off" spellcheck="false">
+      <div class="field-hint">Voz padrão: Brooklyn. <a href="https://fish.audio/pt/m/f3282a1dd177420b852d24169e398d31/" target="_blank" rel="noopener noreferrer">Abrir voz</a> · <a href="https://fish.audio/pt/app/developers/get-started/" target="_blank" rel="noopener noreferrer">Criar API key</a></div>
     </div>
-    <label class="input-label" for="fishVoiceId">VOICE ID DO FISH AUDIO</label>
-    <input class="field" id="fishVoiceId" value="f3282a1dd177420b852d24169e398d31" placeholder="Cole o ID da voz" autocomplete="off" spellcheck="false">
-    <div class="field-hint">A voz padrão já está selecionada. <a href="https://fish.audio/pt/m/f3282a1dd177420b852d24169e398d31/" target="_blank" rel="noopener noreferrer">Ouvir/abrir essa voz no Fish Audio</a>. Você pode trocar pelo ID de outra voz da biblioteca.</div>
-    <div class="fish-key-help"><b>Como conectar a API:</b> crie uma chave no <a href="https://fish.audio/pt/app/developers/get-started/" target="_blank" rel="noopener noreferrer">Fish Audio Developers</a> e coloque-a no arquivo <code>.env</code> do servidor usando <code>FISH_AUDIO_API_KEY=sua_chave</code>. A chave fica no Node.js, nunca no navegador.</div>
-    <div class="modal-actions"><button class="btn btn-main" id="saveVoiceConfig">Salvar voz</button><button class="btn" id="testVoiceBtn">Testar narrador</button></div>
+    <div id="elevenVoiceSettings" hidden>
+      <label class="input-label" for="elevenApiKey">ELEVENLABS API KEY</label>
+      <input class="field" id="elevenApiKey" type="password" placeholder="Cole sua API key da ElevenLabs" autocomplete="off" spellcheck="false">
+      <label class="input-label" for="elevenVoiceId">VOICE ID DA ELEVENLABS</label>
+      <input class="field" id="elevenVoiceId" placeholder="Cole o Voice ID da sua biblioteca" autocomplete="off" spellcheck="false">
+      <div class="field-hint">Use uma voz disponível na sua conta ElevenLabs. <a href="https://elevenlabs.io/app/voice-library" target="_blank" rel="noopener noreferrer">Abrir biblioteca de vozes</a> · <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener noreferrer">Criar API key</a></div>
+    </div>
+    <div class="fish-key-help"><b>Privacidade:</b> as API keys são guardadas apenas neste navegador/aparelho. Elas são enviadas ao seu backend somente durante a geração de voz, por HTTPS, e não são salvas no servidor nem compartilhadas com outros dispositivos.</div>
+    <div class="modal-actions"><button class="btn btn-main" id="saveVoiceConfig">Salvar neste aparelho</button><button class="btn" id="testVoiceBtn">Testar narrador</button></div>
     <label class="voice-toggle-row"><input id="narratorToggle" type="checkbox"><span>Narrar eliminações, entradas, presentes, power-ups, eventos e mudanças de líder.</span></label>
-    <div class="voice-status" id="voiceStatus">Verificando conexão com Fish Audio...</div>
-    <div class="audio-footnote">O servidor usa o modelo Fish Audio S2.1 Pro Free por padrão para testes. A geração de cada fala consome a cota/limites da sua conta. Para produção, configure FISH_AUDIO_MODEL=s2.1-pro no .env.</div>
+    <div class="voice-status" id="voiceStatus">Carregando configurações de voz deste aparelho...</div>
+    <div class="audio-footnote">O Hume AI encerrou as APIs hospedadas Octave TTS e EVI em 13/11/2026; essa integração não está mais disponível. Fish Audio e ElevenLabs continuam selecionáveis.</div>
   </div>
 </section>
 <section class="king" id="kingPanel"><div class="king-crown" aria-hidden="true">TOP</div><div class="king-avatar" id="kingAvatar">?</div><div class="king-info"><div class="king-label">LÍDER DA LIVE</div><div class="king-name" id="kingName">Aguardando espectadores...</div><div class="king-meta" id="kingMeta">Comente na live para entrar na arena</div></div><div class="king-value"><strong id="kingScore">—</strong><small>PONTOS</small></div></section>
@@ -1223,37 +1235,60 @@ document.addEventListener('DOMContentLoaded',()=>{
   function soundEffect(kind){if(!musicEnabled||!audioContext||fxVolume<=0)return;const v=fxVolume;if(kind==='kill'){playTone(392,.15,'triangle',.045*v);playTone(261.63,.26,'sine',.035*v,.08);playTone(196,.32,'sine',.025*v,.16)}else if(kind==='gift'){playTone(880,.22,'sine',.06*v);playTone(1174.66,.25,'triangle',.05*v,.07);playTone(1567.98,.36,'sine',.04*v,.14)}else if(kind==='join'){playTone(659.25,.12,'triangle',.035*v);playTone(880,.16,'sine',.03*v,.08)}else if(kind==='camera'){playTone(523.25,.09,'sine',.025*v);playTone(784,.13,'triangle',.028*v,.08)}else if(kind==='comment'){playTone(740,.07,'sine',.018*v)}else{playTone(740,.07,'sine',.018*v)}}
 
   const FISH_DEFAULT_VOICE_ID='f3282a1dd177420b852d24169e398d31';
-  let fishVoiceId=FISH_DEFAULT_VOICE_ID,fishAudioConfigured=false,narratorEnabled=false,voiceBusy=false,lastNarrationAt=0,lastPowerNarrationAt=0;
-  const narrationQueue=[];let narrationPumpRunning=false;let joinNames=[],joinNarrationTimer=null;
-  function queueJoinNarration(name){if(!narratorEnabled||!name)return;joinNames.push(String(name).slice(0,25));if(joinNames.length>10)joinNames.shift();if(joinNarrationTimer)return;joinNarrationTimer=setTimeout(()=>{joinNarrationTimer=null;if(!joinNames.length)return;const names=joinNames.splice(0,4);const extra=Math.max(0,joinNames.length);joinNames=[];const phrase=names.length===1?`${names[0]} entrou na arena!`:names.length===2?`${names[0]} e ${names[1]} entraram na arena!`:`${names.slice(0,3).join(', ')} entraram na arena${extra?' e mais '+extra+' espectadores chegaram':''}!`;speakAnnouncement(phrase,false,1)},4200)}
-  function setVoiceStatus(message,kind=''){const el=$('voiceStatus');el.textContent=message;el.className='voice-status'+(kind?' '+kind:'')}
-
-  async function refreshFishAudioStatus(){
-    try{
-      const response=await fetch(apiUrl('/api/fish-audio/status'),{cache:'no-store'});
-      if(!response.ok)throw new Error('Não foi possível consultar o servidor de voz.');
-      const data=await response.json();fishAudioConfigured=!!data.configured;
-      let savedVoice='';try{savedVoice=localStorage.getItem('tikio.fish.voiceId')||''}catch{}if(data.defaultVoiceId&&!savedVoice){fishVoiceId=data.defaultVoiceId;$('fishVoiceId').value=fishVoiceId;}
-      if(!fishAudioConfigured)setVoiceStatus('Fish Audio ainda não configurado. Adicione FISH_AUDIO_API_KEY no .env e reinicie o servidor.','bad');
-      else setVoiceStatus('Fish Audio conectado ao servidor · '+(data.model||'S2.1 Pro Free')+'. Salve a voz e teste.','ok');
-    }catch(error){fishAudioConfigured=false;setVoiceStatus('Servidor de voz indisponível. Confira a URL do backend e tente novamente.','bad')}
-  }
-  async function requestSpeech(text){
-    if(!fishAudioConfigured)throw new Error('Configure FISH_AUDIO_API_KEY no arquivo .env do servidor.');
-    if(!/^[A-Za-z0-9_-]{20,80}$/.test(fishVoiceId))throw new Error('Voice ID Fish Audio inválido.');
-    const response=await fetch(apiUrl('/api/fish-audio/speech'),{method:'POST',headers:ownerHeaders({'Content-Type':'application/json'}),body:JSON.stringify({text,voiceId:fishVoiceId})});
-    if(!response.ok){let message='O Fish Audio não conseguiu gerar a fala.';try{const data=await response.json();message=data.error||message}catch{}const error=new Error(message);error.status=response.status;error.retryAfter=Number(response.headers.get('retry-after')||0);throw error}
-    return await response.blob();
-  }
-  const narrationDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-  async function playNarrationBlob(blob){
-    await ensureAudio();
-    const raw=await blob.arrayBuffer();
-    const decoded=await audioContext.decodeAudioData(raw.slice(0));
-    const source=audioContext.createBufferSource(),gain=audioContext.createGain();
-    source.buffer=decoded;gain.gain.value=.95;source.connect(gain);gain.connect(audioContext.destination);
-    await new Promise((resolve,reject)=>{source.addEventListener('ended',resolve,{once:true});try{source.start(0)}catch(error){reject(error)}});
-  }
+  let voiceProvider='fish',fishVoiceId=FISH_DEFAULT_VOICE_ID,elevenVoiceId='',fishApiKey='',elevenApiKey='',serverFishConfigured=false,fishAudioConfigured=false,narratorEnabled=false,voiceBusy=false,lastNarrationAt=0,lastPowerNarrationAt=0;
+    const narrationQueue=[];let narrationPumpRunning=false,joinNames=[],joinNarrationTimer=null;
+    function loadLocalVoiceSettings(){
+      try{
+        fishApiKey=localStorage.getItem('tikio.voice.fish.key')||'';
+        elevenApiKey=localStorage.getItem('tikio.voice.eleven.key')||'';
+        fishVoiceId=localStorage.getItem('tikio.fish.voiceId')||FISH_DEFAULT_VOICE_ID;
+        elevenVoiceId=localStorage.getItem('tikio.voice.eleven.voiceId')||'';
+        const savedProvider=localStorage.getItem('tikio.voice.provider')||'';
+        voiceProvider=['fish','elevenlabs'].includes(savedProvider)?savedProvider:(elevenApiKey&&!fishApiKey?'elevenlabs':'fish');
+        narratorEnabled=localStorage.getItem('tikio.narratorEnabled')==='1';
+      }catch{}
+      $('voiceProvider').value=voiceProvider;$('fishApiKey').value=fishApiKey;$('elevenApiKey').value=elevenApiKey;
+      $('fishVoiceId').value=fishVoiceId;$('elevenVoiceId').value=elevenVoiceId;$('narratorToggle').checked=narratorEnabled;
+      updateVoiceProviderFields();
+    }
+    function updateVoiceProviderFields(){
+      $('fishVoiceSettings').hidden=voiceProvider!=='fish';
+      $('elevenVoiceSettings').hidden=voiceProvider!=='elevenlabs';
+    }
+    function selectedVoiceId(){return voiceProvider==='elevenlabs'?elevenVoiceId:fishVoiceId}
+    function selectedVoiceKey(){return voiceProvider==='elevenlabs'?elevenApiKey:fishApiKey}
+    function selectedVoiceConfigured(){return voiceProvider==='fish'?Boolean(fishApiKey||serverFishConfigured):voiceProvider==='elevenlabs'?Boolean(elevenApiKey):false}
+    function setVoiceStatus(message,kind=''){const el=$('voiceStatus');el.textContent=message;el.className='voice-status'+(kind?' '+kind:'')}
+    async function refreshFishAudioStatus(){
+      try{
+        await ensureDeviceSession();
+        const response=await fetch(apiUrl('/api/voice/status'),{headers:ownerHeaders(),cache:'no-store'});
+        if(!response.ok)throw new Error('Não foi possível consultar os provedores de voz.');
+        const data=await response.json();serverFishConfigured=!!data.providers?.fishAudio?.serverConfigured;
+        fishAudioConfigured=selectedVoiceConfigured();
+        if(voiceProvider==='fish')setVoiceStatus(fishApiKey?'Fish Audio configurado localmente neste aparelho.':serverFishConfigured?'Fish Audio disponível pela configuração privada do servidor.':'Cole sua API key do Fish Audio e salve neste aparelho. ',fishAudioConfigured?'ok':'bad');
+        else if(voiceProvider==='elevenlabs')setVoiceStatus(elevenApiKey?'ElevenLabs configurado localmente neste aparelho.':'Cole sua API key e o Voice ID da ElevenLabs e salve neste aparelho.',elevenApiKey&&elevenVoiceId?'ok':'bad');
+        else setVoiceStatus('Hume AI não está disponível: a API hosted de TTS foi encerrada.','bad');
+      }catch(error){fishAudioConfigured=Boolean(selectedVoiceKey());setVoiceStatus(error.message||'Servidor de voz indisponível.','bad')}
+    }
+    async function requestSpeech(text){
+      await ensureDeviceSession();
+      const provider=voiceProvider,voiceId=selectedVoiceId(),apiKey=selectedVoiceKey();
+      if(provider==='hume')throw new Error('Hume AI encerrou sua API hosted de voz em novembro de 2026.');
+      if(provider==='elevenlabs'&&!apiKey)throw new Error('Salve sua API key da ElevenLabs neste aparelho.');
+      if(provider==='fish'&&!apiKey&&!serverFishConfigured)throw new Error('Salve uma API key do Fish Audio neste aparelho ou configure a chave privada no servidor.');
+      if(!voiceId)throw new Error('Informe o Voice ID do provedor escolhido.');
+      const headers=ownerHeaders({'Content-Type':'application/json'});if(apiKey)headers['x-provider-api-key']=apiKey;
+      const response=await fetch(apiUrl('/api/voice/speech'),{method:'POST',headers,body:JSON.stringify({provider,voiceId,text})});
+      if(!response.ok){let message='O provedor de voz não conseguiu gerar a fala.';try{const data=await response.json();message=data.error||message}catch{}const error=new Error(message);error.status=response.status;error.retryAfter=Number(response.headers.get('retry-after')||0);throw error}
+      return await response.blob();
+    }
+    const narrationDelay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+    async function playNarrationBlob(blob){
+      await ensureAudio();const raw=await blob.arrayBuffer();const decoded=await audioContext.decodeAudioData(raw.slice(0));
+      const source=audioContext.createBufferSource(),gain=audioContext.createGain();source.buffer=decoded;gain.gain.value=.95;source.connect(gain);gain.connect(audioContext.destination);
+      await new Promise((resolve,reject)=>{source.addEventListener('ended',resolve,{once:true});try{source.start(0)}catch(error){reject(error)}});
+    }
   function speakAnnouncement(text,force=false,priority=1){
     if(!fishAudioConfigured||!fishVoiceId||(!narratorEnabled&&!force))return false;
     const clean=String(text||'').replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,230);if(!clean)return false;
@@ -1287,25 +1322,33 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   function announceLeader(player,force=false){if(!player||!narratorEnabled&&!force)return;const spokenName=String(player.username||'Jogador').replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,35)||'Jogador';speakAnnouncement(`${spokenName} assumiu a liderança da partida!`,force,3)}
   async function connectVoice(){
-    const voiceId=$('fishVoiceId').value.trim()||FISH_DEFAULT_VOICE_ID;
-    if(!/^[A-Za-z0-9_-]{20,80}$/.test(voiceId)){setVoiceStatus('Informe um Voice ID válido do Fish Audio.','bad');return}
-    fishVoiceId=voiceId;try{localStorage.setItem('tikio.fish.voiceId',fishVoiceId)}catch{}
-    await refreshFishAudioStatus();
-    if(!fishAudioConfigured){setVoiceStatus('Voice ID salvo, mas falta FISH_AUDIO_API_KEY no .env do servidor.','bad');return}
+    voiceProvider=$('voiceProvider').value;
+    if(voiceProvider==='hume'){setVoiceStatus('Hume AI não está disponível: a API hosted de voz foi encerrada.','bad');return false}
+    fishApiKey=$('fishApiKey').value.trim();elevenApiKey=$('elevenApiKey').value.trim();
+    fishVoiceId=$('fishVoiceId').value.trim()||FISH_DEFAULT_VOICE_ID;elevenVoiceId=$('elevenVoiceId').value.trim();
+    if(voiceProvider==='fish'&&!/^[A-Za-z0-9_-]{20,80}$/.test(fishVoiceId)){setVoiceStatus('Informe um Voice ID válido do Fish Audio.','bad');return false}
+    if(voiceProvider==='elevenlabs'&&(!elevenApiKey||! /^[A-Za-z0-9_-]{8,100}$/.test(elevenVoiceId))){setVoiceStatus('Informe a API key e um Voice ID válido da ElevenLabs.','bad');return false}
+    try{
+      localStorage.setItem('tikio.voice.provider',voiceProvider);
+      if(fishApiKey)localStorage.setItem('tikio.voice.fish.key',fishApiKey);else localStorage.removeItem('tikio.voice.fish.key');
+      if(elevenApiKey)localStorage.setItem('tikio.voice.eleven.key',elevenApiKey);else localStorage.removeItem('tikio.voice.eleven.key');
+      localStorage.setItem('tikio.fish.voiceId',fishVoiceId);localStorage.setItem('tikio.voice.eleven.voiceId',elevenVoiceId);
+    }catch{setVoiceStatus('O navegador não permitiu salvar as configurações locais. Verifique o armazenamento do site.','bad');return false}
+    updateVoiceProviderFields();await refreshFishAudioStatus();
+    if(!selectedVoiceConfigured()){setVoiceStatus('Este provedor ainda não tem uma API key configurada.','bad');return false}
     try{await ensureAudio()}catch{}
-    setVoiceStatus('Voz salva e API conectada. Toque em “Testar narrador” para conferir.','ok');toast('Fish Audio configurado');
+    setVoiceStatus((voiceProvider==='fish'?'Fish Audio':'ElevenLabs')+' salvo somente neste aparelho.','ok');toast('Provedor de voz salvo neste aparelho');return true;
   }
   function toggleNarrator(enabled){
-    if(enabled&&(!fishAudioConfigured||!fishVoiceId)){$('narratorToggle').checked=false;setVoiceStatus('Configure a API Fish Audio no servidor antes de ativar.','bad');toast('Configure o Fish Audio primeiro');return}
+    if(enabled&&!selectedVoiceConfigured()){$('narratorToggle').checked=false;setVoiceStatus('Salve a API key do provedor escolhido antes de ativar o narrador.','bad');toast('Configure o provedor de voz primeiro');return}
     narratorEnabled=!!enabled;try{localStorage.setItem('tikio.narratorEnabled',narratorEnabled?'1':'0')}catch{}
-    if(narratorEnabled){ensureAudio().catch(()=>{});setVoiceStatus('Narrador ligado: eliminações, entradas, presentes, power-ups, eventos e liderança.','ok');announceLeader(leader(),true)}else setVoiceStatus(fishAudioConfigured?'Narrador desligado. Fish Audio configurado.':'Fish Audio desconectado.','');
+    if(narratorEnabled){ensureAudio().catch(()=>{});setVoiceStatus('Narrador ligado neste aparelho.','ok');announceLeader(leader(),true)}
+    else setVoiceStatus('Narrador desligado neste aparelho.','');
   }
   async function testVoice(){
     try{await ensureAudio()}catch(error){setVoiceStatus(error.message,'bad');return}
-    const typedId=$('fishVoiceId').value.trim();if(typedId)fishVoiceId=typedId;
-    if(!fishAudioConfigured)await refreshFishAudioStatus();
-    if(!fishAudioConfigured){setVoiceStatus('Adicione FISH_AUDIO_API_KEY no .env e reinicie o servidor.','bad');return}
-    if(!speakAnnouncement('Olá! Aqui é o narrador da arena Tik.io. Vamos ver quem vai dominar essa partida!',true,5))setVoiceStatus('Não foi possível colocar o teste na fila. Confira o Voice ID.','bad');
+    const saved=await connectVoice();if(!saved)return;
+    if(!speakAnnouncement('Olá! Aqui é o narrador da arena Tik.io. Vamos ver quem vai dominar essa partida!',true,5))setVoiceStatus('Não foi possível colocar o teste na fila. Confira o Voice ID e a API key.','bad');
   }
   function particleBurst(x,y,color,count=8){const particleLimit=mobile?30:85;for(let i=0;i<count&&state.particles.length<particleLimit;i++){const a=rand(0,Math.PI*2),speed=rand(35,145);state.particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:rand(.28,.58),max:.58,size:rand(1.6,3.8),color})}}
   function deathBurst(x,y,color='#ec496e'){
@@ -2164,7 +2207,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.addEventListener('submit',e=>{if($('audioPanel').contains(e.target)){e.preventDefault();e.stopImmediatePropagation()}},true);
   $('musicVolume').addEventListener('input',e=>{musicVolume=Number(e.target.value)/100;storyAudio.volume=musicVolume;$('musicVolumeValue').textContent=e.target.value+'%'});$('fxVolume').addEventListener('input',e=>{fxVolume=Number(e.target.value)/100;$('fxVolumeValue').textContent=e.target.value+'%'});
   $('saveVoiceConfig').addEventListener('click',connectVoice);$('testVoiceBtn').addEventListener('click',testVoice);$('narratorToggle').addEventListener('change',e=>toggleNarrator(e.target.checked));
-  try{fishVoiceId=localStorage.getItem('tikio.fish.voiceId')||FISH_DEFAULT_VOICE_ID}catch{fishVoiceId=FISH_DEFAULT_VOICE_ID}$('fishVoiceId').value=fishVoiceId;$('narratorToggle').checked=false;refreshFishAudioStatus()
+  loadLocalVoiceSettings();
+    $('voiceProvider').addEventListener('change',()=>{voiceProvider=$('voiceProvider').value;updateVoiceProviderFields();refreshFishAudioStatus()});
+    $('narratorToggle').addEventListener('change',e=>toggleNarrator(e.target.checked));
+    refreshFishAudioStatus();
   $('drawerToggle').addEventListener('click',()=>{$('drawer').classList.toggle('collapsed');$('drawerToggle').classList.toggle('active')});$('simToggle').addEventListener('click',()=>{$('simPanel').classList.toggle('open');$('audioPanel').classList.remove('open')});$('closeSim').addEventListener('click',()=>{$('simPanel').classList.remove('open')});$('disconnectLive').addEventListener('click',async()=>{
     try{
       const r=await fetch(apiUrl('/api/live/disconnect'),{method:'POST',headers:ownerHeaders()});

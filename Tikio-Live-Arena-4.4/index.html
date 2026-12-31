@@ -806,7 +806,7 @@ body.world-dark .audio-panel .field{background:#fff!important;color:#172033!impo
   .world-event-pulse{width:8px;height:8px}
 }
 </style>
-<link rel="stylesheet" href="retro.css?v=4.10.2">
+<link rel="stylesheet" href="retro.css?v=4.10.3">
 </head>
 <body>
 <canvas id="game" aria-label="Arena Tik.io"></canvas>
@@ -1903,8 +1903,12 @@ document.addEventListener('DOMContentLoaded',()=>{
       const x=(f.x-state.cameraX)*state.zoom+W/2,y=(f.y-state.cameraY)*state.zoom+H/2;
       if(x<-12||x>W+12||y<-12||y>H+12)continue;
       const palette=theme==='space'?'#83d8ff':theme==='crab'?'#63d8c9':theme==='tacos'?'#f5bd55':theme==='childhood'?'#f49bc9':theme==='treasure'?'#f3c65a':theme==='rainbow'?['#fb86bd','#a99aff','#67d6e7','#76dfaa'][Math.abs(Math.floor(f.x+f.y))%4]:f.color;
-      const size=Math.max(6.5,f.r*state.zoom*2.55),sprite=pelletSprite(palette,theme,f.variant||0);
-      ctx.drawImage(sprite,x-size/2,y-size/2,size,size);
+      const size=Math.max(9.2,f.r*state.zoom*3.15),sprite=pelletSprite(palette,theme,f.variant||0);
+      const foodColor=theme==='classic'?f.color:palette;
+      const core=ctx.createRadialGradient(x-size*.18,y-size*.22,1,x,y,size*.52);
+      core.addColorStop(0,'rgba(255,255,255,.98)');core.addColorStop(.24,foodColor);core.addColorStop(.78,foodColor);core.addColorStop(1,shade(foodColor,-34));
+      ctx.save();ctx.globalAlpha=1;ctx.fillStyle=core;ctx.beginPath();ctx.arc(x,y,size*.36,0,6.283);ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.96)';ctx.lineWidth=1.05;ctx.stroke();ctx.drawImage(sprite,x-size/2,y-size/2,size,size);ctx.restore();
     }
   }
   const ballSpriteCache=new Map();
@@ -1962,94 +1966,29 @@ document.addEventListener('DOMContentLoaded',()=>{
     return Math.max(actual,floor);
   }
   function refreshLabelPriority(){
-    const lead=leader(),killer=killLeader();
+    const leaderCell=leader();
     const visible=[];
     for(const cell of state.cells){
-      const point=worldToScreen(cell.x,cell.y),radius=cellDisplayRadius(cell,cell===lead);
-      if(point.x<-radius-70||point.x>W+radius+70||point.y<-radius-70||point.y>H+radius+70)continue;
-      visible.push({cell,point,radius});
+      const point=worldToScreen(cell.x,cell.y);
+      const radius=cellDisplayRadius(cell,cell===leaderCell);
+      if(point.x<-radius-24||point.x>W+radius+24||point.y<-radius-24||point.y>H+radius+24)continue;
+      visible.push(cell);
     }
-    if(!visible.length){state.labelIds.clear();state.labelPositions.clear();state.labelRenderList=[];return}
-    let centerX=0,centerY=0;
-    for(const item of visible){centerX+=item.point.x;centerY+=item.point.y}
-    centerX/=visible.length;centerY/=visible.length;
-    visible.sort((a,b)=>{
-      if(a.cell===lead)return -1;if(b.cell===lead)return 1;
-      if(a.cell===killer)return -1;if(b.cell===killer)return 1;
-      const score=(Number(b.cell.score)||0)-(Number(a.cell.score)||0);
-      if(Math.abs(score)>.001)return score;
-      return Math.hypot(a.point.x-centerX,a.point.y-centerY)-Math.hypot(b.point.x-centerX,b.point.y-centerY);
-    });
-    const maxLabels=mobile?38:76;
-    if(visible.length>maxLabels)visible.length=maxLabels;
-    const plannedLabelIds=new Set(visible.map(item=>item.cell.id));
-    const plannedRadius=cell=>{
-      const actual=Math.max(1,cell.radius*state.zoom),important=plannedLabelIds.has(cell.id),isLeader=cell===lead;
-      if(state.camera!=='overview')return Math.max(actual,isLeader?(mobile?19:22):important?(mobile?15:17):(mobile?12:13));
-      return Math.max(actual,isLeader?(mobile?17:19):important?(mobile?13.5:15):(mobile?10.5:11.5));
-    };
-    for(const item of visible)item.radius=plannedRadius(item.cell);
-    const gridSize=96,cellGrid=new Map(),labelGrid=new Map();
-    const gridKeys=box=>{
-      const keys=[],minX=Math.floor(box.x/gridSize),maxX=Math.floor((box.x+box.w)/gridSize),minY=Math.floor(box.y/gridSize),maxY=Math.floor((box.y+box.h)/gridSize);
-      for(let gy=minY;gy<=maxY;gy++)for(let gx=minX;gx<=maxX;gx++)keys.push(gx+','+gy);
-      return keys;
-    };
-    const insertGrid=(grid,box,item)=>{for(const key of gridKeys(box)){let bucket=grid.get(key);if(!bucket)grid.set(key,bucket=[]);bucket.push(item)}};
-    const queryGrid=(grid,box)=>{
-      const found=[],seen=new Set();
-      for(const key of gridKeys(box)){const bucket=grid.get(key);if(!bucket)continue;for(const item of bucket){if(seen.has(item.key))continue;seen.add(item.key);found.push(item)}}
-      return found;
-    };
-    const cellCircles=[];
-    for(const cell of state.cells){
-      const point=worldToScreen(cell.x,cell.y),radius=plannedRadius(cell);
-      if(point.x<-radius-90||point.x>W+radius+90||point.y<-radius-90||point.y>H+radius+90)continue;
-      const circle={key:String(cell.id),cell,x:point.x,y:point.y,r:radius};cellCircles.push(circle);
-      insertGrid(cellGrid,{x:point.x-radius,y:point.y-radius,w:radius*2,h:radius*2},circle);
-    }
-    const positions=new Map(),renderList=[];
-    const angles=mobile?12:14,rings=[0,16,34];
-    for(const item of visible){
-      const cell=item.cell,point=item.point,radius=item.radius;
-      const raw=String(cell.handle||normalizeHandle(cell.username||cell.id)),label=raw.length>16?raw.slice(0,14)+'…':raw;
-      const fontSize=clamp(radius*.29,mobile?7:7.4,mobile?8.2:9.2);
+    state.labelRenderList=visible;
+    state.labelIds=new Set(visible.map(cell=>cell.id));
+    const positions=new Map();
+    for(const cell of visible){
+      const radius=cellDisplayRadius(cell,cell===leaderCell);
+      const raw=String(cell.handle||normalizeHandle(cell.username||cell.id));
+      const label=raw.length>18?raw.slice(0,16)+'…':raw;
+      const fontSize=clamp(radius*.30,mobile?7.2:7.6,mobile?8.4:9.4);
       ctx.save();ctx.font='900 '+fontSize+'px system-ui';
-      const maxWidth=mobile?Math.min(108,W*.29):Math.min(150,W*.22);
-      const width=Math.min(Math.max(46,ctx.measureText(label).width+15),maxWidth);ctx.restore();
-      const height=Math.max(14,fontSize*1.8),halfDiag=Math.hypot(width/2,height/2);
-      let preferred=Math.atan2(point.y-centerY,point.x-centerX);
-      if(!Number.isFinite(preferred)||Math.hypot(point.x-centerX,point.y-centerY)<3)preferred=(hash(cell.id)%6283)/1000;
-      let chosen=null,chosenScore=Infinity;
-      for(const extra of rings){
-        const distance=radius+halfDiag+9+extra;
-        for(let k=0;k<angles;k++){
-          const angle=preferred+k*(Math.PI*2/angles),cx=point.x+Math.cos(angle)*distance,cy=point.y+Math.sin(angle)*distance;
-          const box={x:cx-width/2,y:cy-height/2,w:width,h:height};
-          if(box.x<3||box.y<3||box.x+box.w>W-3||box.y+box.h>H-3)continue;
-          let blocked=false;
-          for(const other of queryGrid(labelGrid,box)){
-            if(box.x<other.x+other.w+3&&box.x+box.w>other.x-3&&box.y<other.y+other.h+3&&box.y+box.h>other.y-3){blocked=true;break}
-          }
-          if(blocked)continue;
-          const nearby=queryGrid(cellGrid,{x:box.x-6,y:box.y-6,w:box.w+12,h:box.h+12});
-          for(const other of nearby){
-            if(other.cell===cell)continue;
-            const nx=clamp(other.x,box.x,box.x+box.w),ny=clamp(other.y,box.y,box.y+box.h);
-            if(Math.hypot(other.x-nx,other.y-ny)<other.r+5){blocked=true;break}
-          }
-          if(blocked)continue;
-          const edge=Math.min(box.x,box.y,W-box.x-box.w,H-box.y-box.h),score=distance+Math.max(0,20-edge)*.18+k*.035;
-          if(score<chosenScore){chosenScore=score;chosen={x:cx-point.x,y:cy-point.y,width,height,fontSize,label,box}}
-        }
-      }
-      if(chosen){
-        positions.set(cell.id,chosen);renderList.push(cell);
-        const placed={key:String(cell.id),x:chosen.box.x,y:chosen.box.y,w:chosen.box.w,h:chosen.box.h};
-        insertGrid(labelGrid,chosen.box,placed);
-      }
+      const maxWidth=mobile?Math.min(116,W*.34):Math.min(164,W*.24);
+      const width=Math.min(Math.max(46,ctx.measureText(label).width+16),maxWidth);ctx.restore();
+      const height=Math.max(14,fontSize*1.75);
+      positions.set(cell.id,{width,height,fontSize,label});
     }
-    state.labelPositions=positions;state.labelIds=new Set(positions.keys());state.labelRenderList=renderList;
+    state.labelPositions=positions;
   }
         function drawCell(c,now,best,killBest){
     const isLeader=c===best,isKillLeader=c===killBest&&(Number(c.kills)||0)>0;
@@ -2103,22 +2042,30 @@ document.addEventListener('DOMContentLoaded',()=>{
   function drawPlayerLabels(best){
     const ordered=state.labelRenderList;
     for(const cell of ordered){
-      const tag=state.labelPositions.get(cell.id),point=worldToScreen(cell.x,cell.y);
-      const box={x:point.x+tag.x-tag.width/2,y:point.y+tag.y-tag.height/2,w:tag.width,h:tag.height};
-      const nearX=clamp(point.x,box.x,box.x+box.w),nearY=clamp(point.y,box.y,box.y+box.h);
-      const dx=nearX-point.x,dy=nearY-point.y,dist=Math.hypot(dx,dy)||1;
-      const bodyRadius=cellDisplayRadius(cell,cell===best);
-      const startX=point.x+dx/dist*bodyRadius,startY=point.y+dy/dist*bodyRadius;
+      const tag=state.labelPositions.get(cell.id);if(!tag)continue;
+      const point=worldToScreen(cell.x,cell.y);
+      const radius=cellDisplayRadius(cell,cell===best);
+      const half=tag.width/2;
+      const labelX=clamp(point.x,half+3,Math.max(half+3,W-half-3));
+      let labelY=point.y+radius+tag.height/2+5;
+      let above=false;
+      if(labelY+tag.height/2>H-3){labelY=point.y-radius-tag.height/2-5;above=true}
+      labelY=clamp(labelY,tag.height/2+3,H-tag.height/2-3);
       ctx.save();
-      if(dist>bodyRadius+4){ctx.globalAlpha=.78;ctx.strokeStyle=cell===best?'rgba(255,208,104,.95)':'rgba(255,255,255,.78)';ctx.lineWidth=cell===best?1.6:1.15;ctx.beginPath();ctx.moveTo(startX,startY);ctx.lineTo(nearX,nearY);ctx.stroke()}
-      ctx.globalAlpha=1;ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=4;ctx.shadowOffsetY=1;
-      ctx.fillStyle=cell===best?'rgba(14,17,25,.98)':'rgba(6,10,16,.94)';ctx.beginPath();ctx.roundRect(box.x,box.y,box.w,box.h,Math.min(6,tag.fontSize*.52));ctx.fill();
-      ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.lineWidth=cell===best?1.25:.8;ctx.strokeStyle=cell===best?'rgba(255,210,116,.98)':'rgba(255,255,255,.86)';ctx.stroke();
-      ctx.font='900 '+tag.fontSize+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.fillStyle='#fff';ctx.fillText(tag.label,point.x+tag.x,point.y+tag.y,Math.max(28,tag.width-8));
+      if(above){ctx.globalAlpha=.75;ctx.strokeStyle=cell===best?'rgba(255,207,112,.92)':'rgba(255,255,255,.62)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(point.x,point.y-radius);ctx.lineTo(labelX,labelY+tag.height/2);ctx.stroke()}
+      else{ctx.globalAlpha=.72;ctx.strokeStyle=cell===best?'rgba(255,207,112,.92)':'rgba(255,255,255,.62)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(point.x,point.y+radius);ctx.lineTo(labelX,labelY-tag.height/2);ctx.stroke()}
+      ctx.globalAlpha=1;
+      ctx.shadowColor='rgba(0,0,0,.24)';ctx.shadowBlur=3;ctx.shadowOffsetY=1;
+      ctx.fillStyle=cell===best?'rgba(14,17,25,.98)':'rgba(6,10,16,.96)';
+      ctx.beginPath();ctx.roundRect(labelX-tag.width/2,labelY-tag.height/2,tag.width,tag.height,Math.min(6,tag.fontSize*.52));ctx.fill();
+      ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.lineWidth=cell===best?1.2:.8;
+      ctx.strokeStyle=cell===best?'rgba(255,210,116,.98)':'rgba(255,255,255,.86)';ctx.stroke();
+      ctx.font='900 '+tag.fontSize+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.fillStyle='#fff';
+      ctx.fillText(tag.label,labelX,labelY,Math.max(28,tag.width-8));
       ctx.restore();
     }
   }
-  const avatarCache=new Map(),avatarFailed=new Set();
+    const avatarCache=new Map(),avatarFailed=new Set();
   function avatarImage(url){
     const cacheKey=typeof url==='string'?url:String(url||'');
     let img=avatarCache.get(cacheKey);if(img)return img;

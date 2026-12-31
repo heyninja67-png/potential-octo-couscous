@@ -94,7 +94,7 @@ function flushLiveEvents(session) {
     while (chatQueue.length && chatQueue[0]._queuedAt < cutoff) chatQueue.shift();
     return;
   }
-  const batch = giftsQueue.splice(0, 30).concat(chatQueue.splice(0, 60));
+  const batch = giftsQueue.splice(0, 30).concat(chatQueue.splice(0, 14));
   const raw = JSON.stringify({ type: 'events', events: batch });
   for (const socket of session.clients) if (socket.readyState === WebSocket.OPEN && socket.bufferedAmount < 768 * 1024) socket.send(raw);
 }
@@ -221,8 +221,10 @@ function firstImageUrl(value, depth = 0, seen = new Set()) {
 function userData(user, fallback = {}) {
   const nested = user?.user && typeof user.user === 'object' ? user.user : null;
   const u = nested || (user && typeof user === 'object' ? user : fallback);
-  const uniqueId = String(u.uniqueId || u.unique_id || u.displayId || u.display_id || u.userId || u.user_id || u.id || u.secUid || u.sec_uid || u.nickname || fallback.uniqueId || fallback.unique_id || fallback.displayId || fallback.display_id || fallback.userId || fallback.user_id || fallback.id || '');
-  const username = String(u.nickname || u.displayName || u.display_name || u.displayId || u.uniqueId || fallback.nickname || fallback.displayName || fallback.display_name || fallback.displayId || fallback.uniqueId || 'Espectador').slice(0, 50);
+  const username = String(u.nickname || u.displayName || u.display_name || u.displayId || u.display_id || u.uniqueId || u.unique_id || fallback.nickname || fallback.displayName || fallback.display_name || fallback.displayId || fallback.display_id || fallback.uniqueId || 'Espectador').slice(0, 50);
+  const detectedId = String(u.uniqueId || u.unique_id || u.displayId || u.display_id || u.userId || u.user_id || u.id || u.secUid || u.sec_uid || u.openId || u.open_id || u.uid || u.shortId || u.short_id || fallback.uniqueId || fallback.unique_id || fallback.displayId || fallback.display_id || fallback.userId || fallback.user_id || fallback.id || fallback.secUid || fallback.sec_uid || fallback.openId || fallback.open_id || '');
+  const safeName = username.trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '_').slice(0, 72);
+  const uniqueId = detectedId || (safeName && safeName !== 'espectador' ? `name:${safeName}` : '');
   const candidates = [
     u.avatarLarger?.urlList, u.avatarLarger?.url_list, u.avatarLarger, u.avatar_larger?.urlList, u.avatar_larger?.url_list, u.avatar_larger,
     u.profilePictureUrls, u.profile_picture_urls, u.profilePictureUrl, u.profile_picture_url,
@@ -239,15 +241,8 @@ function userData(user, fallback = {}) {
     u.avatar, fallback.avatar, u, fallback
   ];
   let avatar = '';
-  for (const candidate of candidates) {
-    avatar = firstImageUrl(candidate);
-    if (avatar) break;
-  }
-  return {
-    uniqueId: uniqueId.slice(0, 100),
-    username,
-    avatar: avatar.slice(0, 500)
-  };
+  for (const candidate of candidates) { avatar = firstImageUrl(candidate); if (avatar) break; }
+  return { uniqueId: uniqueId.slice(0, 100), username, avatar: avatar.slice(0, 500) };
 }
 
 async function disconnectLive(session) {

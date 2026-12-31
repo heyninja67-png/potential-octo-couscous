@@ -236,3 +236,15 @@ body.ui-hidden .world-event-pulse{width:6px!important;height:6px!important;backg
  body.ui-hidden .clean-global-board{width:136px!important}
  body.ui-hidden .clean-participate strong{font-size:5px!important}
 }
+
+.brand-mark{background:linear-gradient(135deg,#11c9d8 0%,#ee3b69 100%)!important;border:2px solid #111!important;box-shadow:inset 1px 1px #ffffff88,inset -2px -2px #101010!important}
+body.world-dark .brand-mark{background:linear-gradient(135deg,#11c9d8 0%,#ee3b69 100%)!important;border-color:#111!important}
+.tiktok-logo{width:31px!important;height:31px!important;display:block!important;object-fit:contain!important;background:transparent!important;filter:none!important;mix-blend-mode:normal!important}
+.clean-board-face{border-radius:50%!important;border:1px solid #111!important;overflow:hidden!important;box-shadow:none!important;padding:0!important;flex:none!important}
+.clean-board-face.has-avatar{background:transparent!important}
+.clean-board-face img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;background:transparent!important;image-rendering:auto!important}
+.clean-board-face.no-avatar{color:#fff!important}
+body.ui-hidden .clean-board-face{border-radius:50%!important;border:1px solid #111!important;box-shadow:none!important}
+.world-event-icon.has-image{display:block!important;padding:0!important;overflow:hidden!important;background:#fff!important;line-height:0!important}
+.world-event-icon.has-image::before,.world-event-icon.has-image::after{display:none!important;content:none!important}
+.world-event-icon.has-image img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;border:0!important;border-radius:inherit!important}

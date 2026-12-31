@@ -2035,9 +2035,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const data=await r.json();
       serverAuthMode='public-session';
       dot.className='status-dot ok';
-      label.textContent=data.ownerActive
-        ? 'Arena ocupada por uma LIVE. Aguarde a transmissão atual terminar.'
-        : 'Backend público online. Qualquer streamer pode conectar sem chave administrativa.';
+      label.textContent='Backend público online. Confira se sua LIVE está ativa antes de conectar.';
       if(data.status&&data.status!=='idle')setLiveStatus(data.status,data.username||data.identifier||'');
       if(data.viewers!=null)updateAudienceCount(data.viewers);
       if(data.status==='error'&&data.message){dot.className='status-dot bad';label.textContent=data.message}

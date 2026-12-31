@@ -93,14 +93,11 @@ function queueLiveEvent(event) {
 function flushLiveEvents() {
   if (!pendingGiftEvents.length && !pendingChatEvents.length) return;
   if (!clients.size) {
-    // Keep a short, bounded backlog so early LIVE messages are not lost while
-    // the phone is opening/reopening its WebSocket after the HTTP connect call.
     const cutoff = Date.now() - 30000;
     while (pendingGiftEvents.length && pendingGiftEvents[0]._queuedAt < cutoff) pendingGiftEvents.shift();
     while (pendingChatEvents.length && pendingChatEvents[0]._queuedAt < cutoff) pendingChatEvents.shift();
     return;
   }
-  // Gifts are prioritized, but chat still flows in each batch so neither can starve.
   const gifts = pendingGiftEvents.splice(0, 30);
   const comments = pendingChatEvents.splice(0, 60);
   const batch = gifts.concat(comments);
@@ -288,12 +285,8 @@ async function connectLive(rawIdentifier, identifierType) {
   liveGiftReceived = 0;
   setStatus('connecting');
 
-  // Tokio Connector aceita @nick, nick ou URL. Room ID é passado como opção
-  // para pular a busca do identificador público quando ele for informado.
   const connection = new TikTokLiveConnection(target.username || 'room', {
     ...(target.roomId ? { roomId: target.roomId } : {}),
-    // Load the recent chat backlog too. Without this, a viewer who commented
-    // just before the streamer connected would not spawn until commenting again.
     processInitialData: true,
     reconnect: { maxAttempts: 10, maxDelayMs: 60_000 }
   });
@@ -308,7 +301,6 @@ async function connectLive(rawIdentifier, identifierType) {
     queueLiveEvent({ type: 'comment', ...user, text });
   });
 
-  // Emoji-only messages use a separate event in the current Tokio Connector.
   connection.on('emote', event => {
     const user = userData(event?.user, event);
     if (!user.uniqueId) return;
@@ -318,7 +310,6 @@ async function connectLive(rawIdentifier, identifierType) {
     queueLiveEvent({ type: 'comment', ...user, text });
   });
 
-  // Keep audience count visible without forcing viewers to spawn before they comment.
   connection.on('roomUser', event => {
     const total = Number(event?.total ?? event?.totalUser ?? event?.viewerCount ?? 0);
     if (Number.isFinite(total) && total >= 0) {
@@ -335,8 +326,6 @@ async function connectLive(rawIdentifier, identifierType) {
   });
 
   connection.on('gift', event => {
-    // Do not drop non-streak gifts (including Heart Me). Only wait for the final
-    // update when the connector explicitly marks a gift as repeatable/streakable.
     const streakable = Boolean(
       event?.gift?.streakable ?? event?.gift?.repeatable ?? event?.gift?.isStreakable ??
       event?.streakable ?? event?.repeatable ?? event?.isStreakable ?? false
@@ -605,7 +594,6 @@ const server = http.createServer(async (req, res) => {
   try { pathname = decodeURIComponent(url.pathname); }
   catch { return json(res, 400, { error: 'Caminho inválido.' }); }
   if (pathname === '/') pathname = '/index.html';
-  // Never expose dotfiles such as .env, .git, or project configuration over HTTP.
   if (pathname.split('/').some(segment => segment.startsWith('.'))) {
     return json(res, 403, { error: 'Acesso negado.' });
   }
